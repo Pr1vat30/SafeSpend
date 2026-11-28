@@ -26,6 +26,12 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
+    # AI assistant (RF_PRE_5): GEMINI_API_KEY only in .env (RNF_SE_4); empty → standard reply
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-3.5-flash-lite"
+    GEMINI_THINKING_LEVEL: str = "minimal"  # empty → model default; low reasoning keeps RNF_PR_2
+    GEMINI_TIMEOUT_SECONDS: float = 10.0  # RNF_AF_4
+
 
 @lru_cache
 def get_settings() -> Settings:
