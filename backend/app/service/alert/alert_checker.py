@@ -3,7 +3,8 @@
 1. compute the current projection with the Cash Flow Engine;
 2. evaluate conditions (a), (b) and (c) of RF_CG_3 (`alert_rules.evaluate`);
 3. open or refresh the alert of every true condition, resolve the others;
-4. save today's daily STS, the reference for tomorrow's condition (c).
+4. save today's daily STS, the reference for tomorrow's condition (c), and drop the values
+   older than a week.
 
 Error flow 2.a1: if the projection cannot be computed, nothing is created or changed and the
 error is logged; the check is repeated at the next cycle. A user without a complete financial
@@ -15,6 +16,7 @@ from datetime import date, timedelta
 
 from app.config.logging import get_logger
 from app.dao.alert.alert_dao import AlertDAO, PlannedExpenseRow, RecurringExpenseRow
+from app.dao.alert.daily_sts_dao import DailyStsDAO
 from app.service.alert.alert_rules import (
     IMPENDING_DAYS,
     ProjectionSnapshot,
@@ -25,6 +27,9 @@ from app.service.alert.alert_service import AlertService
 from app.service.scheduler.occurrences import occurrences_between
 
 logger = get_logger(__name__)
+
+# Days of daily STS kept in `daily_sts`: condition (c) only needs the previous day.
+DAILY_STS_KEPT_DAYS = 7
 
 # Returns the projection of a user as of a date, or None if it is not computable yet
 # (initial configuration not completed). Any exception means "calculation failed".
@@ -52,8 +57,15 @@ def upcoming_expenses(
 
 
 class AlertChecker:
-    def __init__(self, dao: AlertDAO, service: AlertService, projector: Projector):
+    def __init__(
+        self,
+        dao: AlertDAO,
+        sts_dao: DailyStsDAO,
+        service: AlertService,
+        projector: Projector,
+    ):
         self.dao = dao
+        self.sts_dao = sts_dao
         self.service = service
         self.projector = projector
 
@@ -74,7 +86,7 @@ class AlertChecker:
             today,
             end,
         )
-        previous = await self.dao.get_previous_daily_sts(user_id, today)
+        previous = await self.sts_dao.find_previous(user_id, today)
 
         for alert_type, message in evaluate(projection, upcoming, previous, today).items():
             if message is None:
@@ -82,5 +94,6 @@ class AlertChecker:
             else:
                 await self.service.raise_alert(user_id, alert_type, message, today)
 
-        await self.dao.save_daily_sts(user_id, today, projection.daily_safe_to_spend)
+        await self.sts_dao.save(user_id, today, projection.daily_safe_to_spend)
+        await self.sts_dao.delete_older_than(user_id, today - timedelta(days=DAILY_STS_KEPT_DAYS))
         return True

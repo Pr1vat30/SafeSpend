@@ -1,20 +1,18 @@
 """Data access for alerts (SDD 4.8, AlertDAO). Queries only: `flush()`, never `commit()`.
 
 The checks read tables owned by other modules (`planned_transaction`, `recurring_rule`,
-`financial_profile`) with plain SQL, like the Scheduler does, and keep the daily STS of the
-last days in `daily_sts` to detect a drop compared with the previous day.
+`financial_profile`) with plain SQL, like the Scheduler does. The daily STS history is in
+`DailyStsDAO`.
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from decimal import Decimal
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.alert.alert_model import AlertModel
-
-DAILY_STS_KEPT_DAYS = 7
 
 
 @dataclass(frozen=True)
@@ -121,28 +119,3 @@ class AlertDAO:
             {"uid": user_id, "start": start, "end": end},
         )
         return [RecurringExpenseRow(**row) for row in result.mappings()]
-
-    async def get_previous_daily_sts(self, user_id: int, today: date) -> Decimal | None:
-        """Last daily STS saved before today (normally yesterday's)."""
-        result = await self.db.execute(
-            text(
-                "SELECT daily_sts FROM daily_sts WHERE id_user = :uid AND sts_date < :today "
-                "ORDER BY sts_date DESC LIMIT 1"
-            ),
-            {"uid": user_id, "today": today},
-        )
-        return result.scalar_one_or_none()
-
-    async def save_daily_sts(self, user_id: int, today: date, daily_sts: Decimal) -> None:
-        """Keep the latest daily STS of today; older rows beyond a week are removed."""
-        await self.db.execute(
-            text(
-                "INSERT INTO daily_sts (id_user, sts_date, daily_sts) VALUES (:uid, :day, :sts) "
-                "ON CONFLICT (id_user, sts_date) DO UPDATE SET daily_sts = EXCLUDED.daily_sts"
-            ),
-            {"uid": user_id, "day": today, "sts": daily_sts},
-        )
-        await self.db.execute(
-            text("DELETE FROM daily_sts WHERE id_user = :uid AND sts_date < :oldest"),
-            {"uid": user_id, "oldest": today - timedelta(days=DAILY_STS_KEPT_DAYS)},
-        )

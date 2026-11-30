@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from app.config.database import AsyncSessionLocal
 from app.config.logging import get_logger
 from app.dao.alert.alert_dao import AlertDAO
+from app.dao.alert.daily_sts_dao import DailyStsDAO
 from app.service.alert.alert_checker import AlertChecker
 from app.service.alert.alert_service import AlertService
 from app.service.alert.cashflow_projector import make_projector
@@ -31,7 +32,7 @@ async def _check_one(user_id: int, today: date) -> bool:
             logger.warning("Alert: Cash Flow Engine non disponibile, verifica saltata")
             return False
         dao = AlertDAO(session)
-        checker = AlertChecker(dao, AlertService(dao), projector)
+        checker = AlertChecker(dao, DailyStsDAO(session), AlertService(dao), projector)
         try:
             ok = await checker.check_user(user_id, today)
             await session.commit()

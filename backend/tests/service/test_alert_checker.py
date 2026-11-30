@@ -1,10 +1,11 @@
 """Unit tests of AlertChecker (UC_RF_CG_3) with fake DAO and projector.
 
 Covers: condition true → alert opened, condition gone → alert resolved, calculation failed →
-nothing changed (error flow 2.a1), configuration not completed → skipped, daily STS saved.
+nothing changed (error flow 2.a1), configuration not completed → skipped, daily STS saved and
+values older than a week removed.
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 from app.dao.alert.alert_dao import PlannedExpenseRow, RecurringExpenseRow
@@ -18,11 +19,9 @@ USER = 1
 
 
 class FakeDAO(FakeAlertDAO):
-    def __init__(self, upcoming=None, previous_sts=None):
+    def __init__(self, upcoming=None):
         super().__init__()
         self.upcoming = upcoming or []
-        self.previous_sts = previous_sts
-        self.saved_sts = {}
 
     async def find_planned_expenses(self, user_id, start, end):
         return [p for p in self.upcoming if start <= p.planned_date <= end]
@@ -30,11 +29,24 @@ class FakeDAO(FakeAlertDAO):
     async def find_active_expense_rules(self, user_id, start, end):
         return []
 
-    async def get_previous_daily_sts(self, user_id, today):
-        return self.previous_sts
 
-    async def save_daily_sts(self, user_id, today, daily_sts):
-        self.saved_sts[(user_id, today)] = daily_sts
+class FakeStsDAO:
+    """In-memory stand-in for DailyStsDAO: {(user, date): daily STS}."""
+
+    def __init__(self, values=None):
+        self.values = dict(values or {})
+
+    async def find_previous(self, user_id, sts_date):
+        days = [d for (u, d) in self.values if u == user_id and d < sts_date]
+        return self.values[(user_id, max(days))] if days else None
+
+    async def save(self, user_id, sts_date, daily_sts):
+        self.values[(user_id, sts_date)] = daily_sts
+
+    async def delete_older_than(self, user_id, oldest):
+        self.values = {
+            (u, d): v for (u, d), v in self.values.items() if u != user_id or d >= oldest
+        }
 
 
 def snapshot(risk="Sostenibile", minimum="500", daily="20"):
@@ -47,14 +59,14 @@ def snapshot(risk="Sostenibile", minimum="500", daily="20"):
     )
 
 
-def make_checker(dao, result):
+def make_checker(dao, result, sts_dao=None):
     async def projector(user_id, as_of):
         if isinstance(result, Exception):
             raise result
         return result
 
     service = AlertService(dao, now=lambda: datetime(2026, 11, 20, tzinfo=UTC))
-    return AlertChecker(dao, service, projector)
+    return AlertChecker(dao, sts_dao or FakeStsDAO(), service, projector)
 
 
 def open_types(dao):
@@ -63,11 +75,13 @@ def open_types(dao):
 
 async def test_true_conditions_open_alerts_and_sts_is_saved():
     insurance = PlannedExpenseRow("Assicurazione auto", Decimal("480"), date(2026, 11, 23))
-    dao = FakeDAO(upcoming=[insurance], previous_sts=Decimal("10"))
-    ok = await make_checker(dao, snapshot("Attenzione", "150", daily="5")).check_user(USER, TODAY)
+    dao = FakeDAO(upcoming=[insurance])
+    sts = FakeStsDAO({(USER, TODAY - timedelta(days=1)): Decimal("10")})
+    checker = make_checker(dao, snapshot("Attenzione", "150", daily="5"), sts)
+    ok = await checker.check_user(USER, TODAY)
     assert ok is True
     assert open_types(dao) == ["impending_expense", "risk_level", "sts_drop"]
-    assert dao.saved_sts == {(USER, TODAY): Decimal("5")}
+    assert sts.values[(USER, TODAY)] == Decimal("5")
 
 
 async def test_condition_no_longer_true_resolves_alert():
@@ -97,9 +111,10 @@ async def test_calculation_failure_changes_nothing():
 
 async def test_configuration_not_completed_is_skipped():
     dao = FakeDAO()
-    ok = await make_checker(dao, None).check_user(USER, TODAY)
+    sts = FakeStsDAO()
+    ok = await make_checker(dao, None, sts).check_user(USER, TODAY)
     assert ok is True
-    assert dao.alerts == {} and dao.saved_sts == {}
+    assert dao.alerts == {} and sts.values == {}
 
 
 def rule(first, frequency="monthly", last_processed=None, end=None, name="Affitto"):
@@ -125,3 +140,17 @@ def test_upcoming_expenses_skips_occurrences_already_registered():
 def test_upcoming_expenses_respects_end_date_of_the_rule():
     rules = [rule(date(2026, 10, 21), end=date(2026, 11, 1))]
     assert upcoming_expenses([], rules, TODAY, date(2026, 11, 30)) == []
+
+
+async def test_daily_sts_older_than_a_week_is_removed():
+    old, kept = TODAY - timedelta(days=8), TODAY - timedelta(days=7)
+    other_user = (USER + 1, old)
+    sts = FakeStsDAO(
+        {(USER, old): Decimal("30"), (USER, kept): Decimal("25"), other_user: Decimal("9")}
+    )
+    await make_checker(FakeDAO(), snapshot(daily="20"), sts).check_user(USER, TODAY)
+    assert sts.values == {
+        (USER, kept): Decimal("25"),
+        (USER, TODAY): Decimal("20"),
+        other_user: Decimal("9"),
+    }
