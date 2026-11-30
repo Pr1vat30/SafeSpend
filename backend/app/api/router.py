@@ -6,8 +6,8 @@ from app.api.controller.alert import alert_controller
 from app.api.controller.alternatives.alternatives_controller import (
     router as alternatives_router,
 )
-from app.api.controller.dashboard.dashboard_controller import router as dashboard_router
 from app.api.controller.calendar.calendar_controller import router as calendar_router
+from app.api.controller.dashboard.dashboard_controller import router as dashboard_router
 from app.api.controller.health.health_controller import router as health_router
 from app.api.controller.planned_transaction import planned_transaction_controller
 from app.api.controller.profile.router import router as profile_router

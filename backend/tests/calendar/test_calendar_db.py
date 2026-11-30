@@ -1,9 +1,12 @@
-"""Database tests of the calendar queries (RF_CG_1), on the PostgreSQL of `database/schema.sql`.
+"""Database tests of the calendar (RF_CG_1) on the PostgreSQL of `database/schema.sql`: the
+calendar reads rules, planned movements and categories through the real DAOs of SS3.
 
 Each test runs in a transaction that is rolled back, so the database is left unchanged. Without a
-reachable database the tests are skipped locally, and fail in the CI (where `CI` is set).
+reachable database the tests are skipped locally, and fail in the CI (where `CI` is set). The
+Cash Flow Engine reads from its own snapshot, which cannot see the uncommitted rows of the test,
+so it is replaced by a stub (its queries are tested by the cashflow module).
 
-Category Partition specification (RNF_OP_1) of `find_active_rules` / `find_planned`:
+Category Partition specification (RNF_OP_1) of `CalendarService.get_month` on the database:
 
 Environment (rows in the database)
   rule status         active | suspended [single] | terminated [single]
@@ -12,11 +15,12 @@ Environment (rows in the database)
   rule type           income | expense | saving
   planned status      planned | pending_confirmation | recorded | cancelled [single]
   planned date        first day | inside | last day | before | after the month
+  category            default | custom of the user
   owner               requested user | another user (RNF_SE_3)
 
 Test frames
   TF01 rules: every status, period and type     TF02 planned: every status and date
-  TF03 owner: only the requested user
+  TF03 owner: only the requested user           TF04 category names, default and custom
 """
 
 import os
@@ -29,9 +33,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.config.settings import settings
-from app.dao.calendar.calendar_dao import CalendarDAO
+from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
+from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
+from app.dao.transaction.category_dao import CategoryDAO
+from app.service.calendar.calendar_service import CalendarService
+from tests.calendar.fakes import FakeCashFlow
 
-DECEMBER = (date(2026, 12, 1), date(2026, 12, 31))
+AS_OF = date(2026, 11, 30)
 
 
 @pytest.fixture
@@ -109,7 +117,18 @@ async def add_planned(db, user, name, *, planned_date, status="planned", type="e
     )
 
 
-async def test_tf01_find_active_rules_keeps_only_the_active_rules_of_the_period(db, user):
+async def december(db: AsyncSession, user_id: int):
+    service = CalendarService(
+        RecurringRuleDAO(db), PlannedTransactionDAO(db), CategoryDAO(db), FakeCashFlow()
+    )
+    return await service.get_month(user_id, 2026, 12, as_of=AS_OF)
+
+
+def names(calendar) -> list[str]:
+    return sorted(e.name for d in calendar.days for e in d.entries)
+
+
+async def test_tf01_only_the_active_rules_of_the_month_are_shown(db, user):
     await add_rule(db, user, "Palestra", first=date(2026, 11, 10))
     await add_rule(db, user, "Stipendio", type="income", first=date(2026, 10, 27))
     await add_rule(db, user, "Inizia a fine mese", first=date(2026, 12, 31))
@@ -121,23 +140,22 @@ async def test_tf01_find_active_rules_keeps_only_the_active_rules_of_the_period(
     await add_rule(db, user, "Inizia a gennaio", first=date(2027, 1, 1))
     await add_rule(db, user, "Finita a novembre", first=date(2026, 1, 1), end=date(2026, 11, 30))
 
-    rules = await CalendarDAO(db).find_active_rules(user["user"], *DECEMBER)
+    calendar = await december(db, user["user"])
 
-    assert sorted(r.name for r in rules) == [
+    assert names(calendar) == [
         "Accantonamento",
         "Finisce a inizio mese",
         "Inizia a fine mese",
         "Palestra",
         "Stipendio",
     ]
-    gym = next(r for r in rules if r.name == "Palestra")
+    day_10 = next(d for d in calendar.days if d.date == date(2026, 12, 10))
+    (gym,) = day_10.entries
     assert gym.amount == Decimal("50.00")
     assert gym.frequency == "monthly"
-    assert gym.first_occurrence_date == date(2026, 11, 10)
-    assert gym.category_name == "Salute e Fitness"
 
 
-async def test_tf02_find_planned_keeps_the_movements_of_the_period_except_cancelled(db, user):
+async def test_tf02_planned_movements_of_the_month_except_cancelled(db, user):
     await add_planned(db, user, "Dentista", planned_date=date(2026, 12, 20))
     await add_planned(db, user, "Primo del mese", planned_date=date(2026, 12, 1))
     await add_planned(db, user, "Ultimo del mese", planned_date=date(2026, 12, 31))
@@ -155,22 +173,20 @@ async def test_tf02_find_planned_keeps_the_movements_of_the_period_except_cancel
     await add_planned(db, user, "Novembre", planned_date=date(2026, 11, 30))
     await add_planned(db, user, "Gennaio", planned_date=date(2027, 1, 1))
 
-    planned = await CalendarDAO(db).find_planned(user["user"], *DECEMBER)
+    calendar = await december(db, user["user"])
 
-    assert sorted(p.name for p in planned) == [
+    assert names(calendar) == [
         "Dentista",
         "Primo del mese",
         "Registrata",
         "Rimborso da confermare",
         "Ultimo del mese",
     ]
-    dentist = next(p for p in planned if p.name == "Dentista")
-    assert dentist.amount == Decimal("150.00")
-    assert dentist.planned_date == date(2026, 12, 20)
-    assert dentist.category_name == "Salute e Fitness"
+    day_20 = next(d for d in calendar.days if d.date == date(2026, 12, 20))
+    assert day_20.total_expense == Decimal("150.00")
 
 
-async def test_tf03_queries_return_only_the_movements_of_the_requested_user(db, user):
+async def test_tf03_only_the_movements_of_the_requested_user(db, user):
     await add_rule(db, user, "Palestra", first=date(2026, 11, 10))
     await add_planned(db, user, "Dentista", planned_date=date(2026, 12, 20))
     other_id = await insert(
@@ -183,6 +199,25 @@ async def test_tf03_queries_return_only_the_movements_of_the_requested_user(db, 
     await add_rule(db, other, "Affitto di un altro", first=date(2026, 11, 1))
     await add_planned(db, other, "Spesa di un altro", planned_date=date(2026, 12, 5))
 
-    dao = CalendarDAO(db)
-    assert [r.name for r in await dao.find_active_rules(user["user"], *DECEMBER)] == ["Palestra"]
-    assert [p.name for p in await dao.find_planned(user["user"], *DECEMBER)] == ["Dentista"]
+    assert names(await december(db, user["user"])) == ["Dentista", "Palestra"]
+
+
+async def test_tf04_entries_carry_the_name_of_default_and_custom_categories(db, user):
+    default_id = await insert(
+        db, "SELECT id_category FROM category WHERE id_user IS NULL ORDER BY id_category LIMIT 1"
+    )
+    default_name = await insert(
+        db, "SELECT name FROM category WHERE id_category = :id", id=default_id
+    )
+    await add_rule(db, user, "Palestra", first=date(2026, 11, 10))
+    await add_rule(
+        db, {**user, "category": default_id}, "Con categoria di sistema", first=date(2026, 11, 10)
+    )
+
+    calendar = await december(db, user["user"])
+
+    (day_10,) = calendar.days
+    assert {e.name: e.category_name for e in day_10.entries} == {
+        "Con categoria di sistema": default_name,
+        "Palestra": "Salute e Fitness",
+    }

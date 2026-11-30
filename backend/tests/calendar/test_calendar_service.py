@@ -1,8 +1,9 @@
 """Tests of the income/expense calendar (RF_CG_1): recurring rules (incomes, expenses and
-goal allocations) and planned movements.
+goal allocations), planned movements and expected end-of-day balance.
 
 Category Partition specification (RNF_OP_1) of `expand_occurrences(first, frequency, start,
-stop, end)` (occurrences of a rule in a period):
+stop, end)` (occurrences of a rule in a period; the function is shared with the Cash Flow
+Engine, `app/service/cashflow/recurrences.py`, so calendar and projection agree):
 
 Parameters
   frequency       weekly | monthly | yearly | unknown [error]
@@ -18,28 +19,44 @@ Test frames
   TF08 unknown frequency [error]             TF09 end before the period [single]
   TF10 first on the last day of the period
 
-Category Partition specification of `CalendarService.get_month(user_id, year, month)`:
+Category Partition specification of `CalendarService.get_month(user_id, year, month, as_of)`:
 
-Environment (DAO stub)
+Environment (stubs of the SS3 DAOs and of the Cash Flow Engine)
   rules           none | one | several on the same day | weekly (many occurrences)
+                  | not active [single]
   planned         none | one | on the same day as rules
+                  | status planned, pending_confirmation, recorded | cancelled [single]
   entry type      income | expense | saving
+  category        visible | unknown [single]
+  month vs as_of  past [single] | contains as_of | after as_of, inside the horizon
+                  | partly beyond the horizon
+  projection      available | profile or starting balance missing [error]
 
 Test frames
   TF11 several rules on different days, totals   TF12 weekly rule, every occurrence counted
   TF13 one planned movement                       TF14 rules and planned on the same day,
                                                        all types, order and totals
-  TF15 no rules and no planned movements
+  TF15 no rules and no planned movements          TF16 only active rules are read [single]
+  TF17 planned statuses: cancelled hidden [single] TF18 unknown category [single]
+  TF19 month containing as_of: balances from as_of on, also on days without entries
+  TF20 horizon ending inside the month            TF21 past month: no projection [single]
+  TF22 projection not available [error]: movements still shown, with the reason
 """
 
 from calendar import monthrange
 from datetime import date
 from decimal import Decimal
+from types import SimpleNamespace
 
 import pytest
 
-from app.service.calendar.calendar_service import CalendarService, expand_occurrences
-from tests.calendar.fakes import FakeCalendarDAO, planned, rule
+from app.service.cashflow.recurrences import expand_occurrences
+from tests.calendar.fakes import CATEGORIES, Stubs, balances, planned, rule
+
+
+def category(id_category: int, name: str):
+    return SimpleNamespace(id_category=id_category, name=name)
+
 
 # --- expand_occurrences ---------------------------------------------------------------------
 
@@ -121,14 +138,16 @@ def test_tf10_first_occurrence_on_the_last_day_of_the_period(frequency):
 
 # --- CalendarService.get_month --------------------------------------------------------------
 
+AS_OF = date(2026, 11, 30)  # "today" of the tests: December 2026 is a future month
 
-async def december(dao: FakeCalendarDAO):
+
+async def december(stubs: Stubs, as_of: date = AS_OF):
     """Calendar of December 2026 for user 1."""
-    return await CalendarService(dao).get_month(user_id=1, year=2026, month=12)
+    return await stubs.service.get_month(user_id=1, year=2026, month=12, as_of=as_of)
 
 
 async def test_tf11_get_month_groups_entries_by_day_with_totals():
-    dao = FakeCalendarDAO(
+    stubs = Stubs(
         rules=[
             rule(),
             rule(
@@ -137,56 +156,61 @@ async def test_tf11_get_month_groups_entries_by_day_with_totals():
                 type="income",
                 amount=Decimal("1500.00"),
                 first_occurrence_date=date(2026, 10, 27),
-                category_name="Stipendio",
+                id_category=1,
             ),
             rule(
                 id_recurring_rule=3,
                 name="Netflix",
                 amount=Decimal("12.99"),
                 first_occurrence_date=date(2026, 1, 10),
-                category_name="Abbonamenti",
+                id_category=2,
             ),
-        ]
+        ],
+        categories=[*CATEGORIES, category(1, "Stipendio"), category(2, "Abbonamenti")],
     )
-    calendar = await december(dao)
+    calendar = await december(stubs)
 
-    period = (1, date(2026, 12, 1), date(2026, 12, 31))
-    assert dao.calls == [("rules", *period), ("planned", *period)]
+    assert stubs.rules.calls == [(1, "active")]
+    assert stubs.planned.calls == [(1, date(2026, 12, 1), date(2026, 12, 31))]
+    assert stubs.categories.calls == [1]
     assert calendar.month == "2026-12"
     assert calendar.total_income == Decimal("1500.00")
     assert calendar.total_expense == Decimal("62.99")
 
     assert [d.date for d in calendar.days] == [date(2026, 12, 10), date(2026, 12, 27)]
     day_10 = calendar.days[0]
-    assert [e.name for e in day_10.entries] == ["Netflix", "Palestra"]
+    assert [(e.name, e.category_name) for e in day_10.entries] == [
+        ("Netflix", "Abbonamenti"),
+        ("Palestra", "Salute e Fitness"),
+    ]
     assert day_10.total_expense == Decimal("62.99")
     assert day_10.total_income == Decimal("0.00")
     assert calendar.days[1].total_income == Decimal("1500.00")
 
 
 async def test_tf12_get_month_counts_every_weekly_occurrence():
-    dao = FakeCalendarDAO(
+    stubs = Stubs(
         rules=[
             rule(
                 frequency="weekly", amount=Decimal("20.00"), first_occurrence_date=date(2026, 12, 2)
             )
         ]
     )
-    calendar = await december(dao)
+    calendar = await december(stubs)
 
     assert len(calendar.days) == 5  # 2, 9, 16, 23, 30 December
     assert calendar.total_expense == Decimal("100.00")
 
 
 async def test_tf13_get_month_shows_a_planned_movement_on_its_date():
-    dao = FakeCalendarDAO(planned=[planned()])
-    calendar = await december(dao)
+    calendar = await december(Stubs(planned=[planned()]))
 
     assert [d.date for d in calendar.days] == [date(2026, 12, 20)]
     (entry,) = calendar.days[0].entries
     assert entry.source == "planned"
     assert entry.source_id == 1
     assert entry.name == "Dentista"
+    assert entry.category_name == "Salute e Fitness"
     assert entry.frequency is None
     assert entry.is_installment is False
     assert calendar.total_expense == Decimal("150.00")
@@ -195,7 +219,7 @@ async def test_tf13_get_month_shows_a_planned_movement_on_its_date():
 async def test_tf14_get_month_orders_a_day_by_type_then_name_with_the_totals():
     """Recurring and planned entries of the same day, goal allocations (RF_CG_1) included:
     incomes first, then expenses, then savings; by name within each type."""
-    dao = FakeCalendarDAO(
+    stubs = Stubs(
         rules=[
             rule(),
             rule(
@@ -203,7 +227,6 @@ async def test_tf14_get_month_orders_a_day_by_type_then_name_with_the_totals():
                 name="Accantonamento Vacanze",
                 type="saving",
                 amount=Decimal("100.00"),
-                category_name="Risparmio",
             ),
         ],
         planned=[
@@ -217,7 +240,7 @@ async def test_tf14_get_month_orders_a_day_by_type_then_name_with_the_totals():
             ),
         ],
     )
-    calendar = await december(dao)
+    calendar = await december(stubs)
 
     (day_10,) = calendar.days
     assert [(e.type, e.source, e.name) for e in day_10.entries] == [
@@ -232,9 +255,93 @@ async def test_tf14_get_month_orders_a_day_by_type_then_name_with_the_totals():
 
 
 async def test_tf15_get_month_without_movements_is_empty():
-    calendar = await CalendarService(FakeCalendarDAO()).get_month(user_id=1, year=2027, month=2)
+    calendar = await Stubs().service.get_month(user_id=1, year=2027, month=2, as_of=AS_OF)
 
     assert calendar.days == []
     assert calendar.total_income == Decimal("0.00")
     assert calendar.total_expense == Decimal("0.00")
     assert calendar.total_saving == Decimal("0.00")
+
+
+@pytest.mark.parametrize("status", ["suspended", "terminated"])
+async def test_tf16_get_month_ignores_rules_that_are_not_active(status):
+    calendar = await december(Stubs(rules=[rule(status=status)]))
+
+    assert calendar.days == []
+
+
+async def test_tf17_get_month_hides_only_the_cancelled_planned_movements():
+    """Planned, pending (income to confirm) and recorded movements stay on their day."""
+    stubs = Stubs(
+        planned=[
+            planned(id_planned_transaction=1, name="Dentista", planned_date=date(2026, 12, 3)),
+            planned(
+                id_planned_transaction=2,
+                name="Rimborso da confermare",
+                type="income",
+                status="pending_confirmation",
+                planned_date=date(2026, 12, 3),
+            ),
+            planned(id_planned_transaction=3, name="Registrata", status="recorded"),
+            planned(id_planned_transaction=4, name="Annullata", status="cancelled"),
+        ]
+    )
+    calendar = await december(stubs)
+
+    names = [e.name for d in calendar.days for e in d.entries]
+    assert names == ["Rimborso da confermare", "Dentista", "Registrata"]
+
+
+async def test_tf18_get_month_with_an_unknown_category_has_no_category_name():
+    calendar = await december(Stubs(rules=[rule(id_category=99)]))
+
+    (entry,) = calendar.days[0].entries
+    assert entry.id_category == 99
+    assert entry.category_name is None
+
+
+async def test_tf19_get_month_shows_the_expected_balance_from_today_on():
+    """RF_CG_1: selecting a day shows the balance expected at the end of the day, also on the
+    days without entries; the days before today have none."""
+    today = date(2026, 12, 15)
+    projection = balances(today, *(f"{1000 - 10 * i}.00" for i in range(30)))
+    stubs = Stubs(rules=[rule()], daily_balances=projection)
+    calendar = await december(stubs, as_of=today)
+
+    assert stubs.cash_flow.calls == [(1, today)]
+    assert [b.date for b in calendar.daily_balances] == [date(2026, 12, d) for d in range(15, 32)]
+    assert calendar.daily_balances[0].balance == Decimal("1000.00")
+    assert calendar.daily_balances[-1].balance == Decimal("840.00")  # 31 December
+    assert [d.date for d in calendar.days] == [date(2026, 12, 10)]  # before today: no balance
+    assert calendar.forecast_unavailable_reason is None
+
+
+async def test_tf20_get_month_shows_the_balance_only_inside_the_horizon():
+    """A 30-day horizon from 20 November ends on 19 December."""
+    today = date(2026, 11, 20)
+    stubs = Stubs(daily_balances=balances(today, *(["500.00"] * 30)))
+    calendar = await december(stubs, as_of=today)
+
+    assert [b.date for b in calendar.daily_balances] == [date(2026, 12, d) for d in range(1, 20)]
+    january = await stubs.service.get_month(user_id=1, year=2027, month=1, as_of=today)
+    assert january.daily_balances == []
+    assert january.forecast_unavailable_reason is None
+
+
+async def test_tf21_get_month_of_a_past_month_has_no_projection():
+    stubs = Stubs(rules=[rule()], daily_balances=balances(AS_OF, "500.00"))
+    calendar = await stubs.service.get_month(user_id=1, year=2026, month=10, as_of=AS_OF)
+
+    assert stubs.cash_flow.calls == []
+    assert calendar.daily_balances == []
+    assert calendar.forecast_unavailable_reason is None
+    assert calendar.days == []  # the rule starts in November
+
+
+async def test_tf22_get_month_without_a_projection_still_shows_the_movements():
+    reason = "Inserisci il saldo iniziale per calcolare la proiezione."
+    calendar = await december(Stubs(rules=[rule()], planned=[planned()], error=reason))
+
+    assert [d.date for d in calendar.days] == [date(2026, 12, 10), date(2026, 12, 20)]
+    assert calendar.daily_balances == []
+    assert calendar.forecast_unavailable_reason == reason

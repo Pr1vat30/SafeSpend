@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.api.dto.cashflow.schema import DailyBalanceRead
+
 
 class CalendarEntry(BaseModel):
     """One income, expense or goal allocation (`saving`) on a day of the calendar.
@@ -34,10 +36,20 @@ class CalendarDay(BaseModel):
 
 
 class CalendarMonth(BaseModel):
-    """Calendar of a month. `days` lists only the days with at least one entry."""
+    """Calendar of a month. `days` lists only the days with at least one entry.
+
+    `daily_balances` is the balance expected at the end of each day of the month that falls in
+    the projection (from today to the end of the horizon, RF_CF_1), entries or not: the same
+    values of the dashboard. It is empty for a past month or a month beyond the horizon, and
+    when the projection cannot be computed yet: then `forecast_unavailable_reason` says why.
+    The balances also subtract the estimated variable expenses (RF_PRE_1), which are not
+    entries of the calendar.
+    """
 
     month: str
     total_income: Decimal
     total_expense: Decimal
     total_saving: Decimal
     days: list[CalendarDay]
+    daily_balances: list[DailyBalanceRead] = []
+    forecast_unavailable_reason: str | None = None
