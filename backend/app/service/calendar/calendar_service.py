@@ -132,7 +132,7 @@ class CalendarService:
         self.profiles = profiles
         self.cash_flow = cash_flow
 
-    async def get_month(self, user_id: int, year: int, month: int, as_of: date) -> CalendarMonth:
+    async def get_calendar(self, user_id: int, year: int, month: int, as_of: date) -> CalendarMonth:
         """Movements of the user in the days of a month that fall in the projection horizon
         (from `as_of`, today, for 30, 60 or 90 days), grouped by day, with the expected
         end-of-day balance (RF_CG_1). The other days of the month are empty."""

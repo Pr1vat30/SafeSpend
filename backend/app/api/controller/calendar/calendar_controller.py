@@ -1,6 +1,6 @@
 """Routes of the income/expense calendar (RF_CG_1). Controllers hold no business logic."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
@@ -34,7 +34,7 @@ def get_calendar_service(db: DbSession) -> CalendarService:
     )
 
 
-def today_rome():
+def today_rome() -> date:
     """The day of the calculation is defined in Europe/Rome (RNF_AF_6), as in the dashboard."""
     return datetime.now(ZoneInfo("Europe/Rome")).date()
 
@@ -52,5 +52,5 @@ async def get_calendar(
     the projection horizon, by day, with the expected end-of-day balance."""
     year, month_number = (int(part) for part in month.split("-"))
     return APIResponse.ok(
-        await service.get_month(user.id_user, year, month_number, as_of=today_rome())
+        await service.get_calendar(user.id_user, year, month_number, as_of=today_rome())
     )

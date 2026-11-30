@@ -19,7 +19,7 @@ Test frames
   TF08 unknown frequency [error]             TF09 end before the period [single]
   TF10 first on the last day of the period
 
-Category Partition specification of `CalendarService.get_month(user_id, year, month, as_of)`:
+Category Partition specification of `CalendarService.get_calendar(user_id, year, month, as_of)`:
 
 Environment (stubs of the SS3 DAOs, of the financial profile and of the Cash Flow Engine)
   rules           none | one | several on the same day | weekly (many occurrences)
@@ -140,17 +140,17 @@ def test_tf10_first_occurrence_on_the_last_day_of_the_period(frequency):
     assert occurrences == [first]
 
 
-# --- CalendarService.get_month --------------------------------------------------------------
+# --- CalendarService.get_calendar --------------------------------------------------------------
 
 AS_OF = date(2026, 11, 30)  # "today": with the default 60-day horizon December is all inside
 
 
 async def december(stubs: Stubs, as_of: date = AS_OF):
     """Calendar of December 2026 for user 1."""
-    return await stubs.service.get_month(user_id=1, year=2026, month=12, as_of=as_of)
+    return await stubs.service.get_calendar(user_id=1, year=2026, month=12, as_of=as_of)
 
 
-async def test_tf11_get_month_groups_entries_by_day_with_totals():
+async def test_tf11_get_calendar_groups_entries_by_day_with_totals():
     stubs = Stubs(
         rules=[
             rule(),
@@ -192,7 +192,7 @@ async def test_tf11_get_month_groups_entries_by_day_with_totals():
     assert calendar.days[1].total_income == Decimal("1500.00")
 
 
-async def test_tf12_get_month_counts_every_weekly_occurrence():
+async def test_tf12_get_calendar_counts_every_weekly_occurrence():
     stubs = Stubs(
         rules=[
             rule(
@@ -206,7 +206,7 @@ async def test_tf12_get_month_counts_every_weekly_occurrence():
     assert calendar.total_expense == Decimal("100.00")
 
 
-async def test_tf13_get_month_shows_a_planned_movement_on_its_date():
+async def test_tf13_get_calendar_shows_a_planned_movement_on_its_date():
     calendar = await december(Stubs(planned=[planned()]))
 
     assert [d.date for d in calendar.days] == [date(2026, 12, 20)]
@@ -220,7 +220,7 @@ async def test_tf13_get_month_shows_a_planned_movement_on_its_date():
     assert calendar.total_expense == Decimal("150.00")
 
 
-async def test_tf14_get_month_orders_a_day_by_type_then_name_with_the_totals():
+async def test_tf14_get_calendar_orders_a_day_by_type_then_name_with_the_totals():
     """Recurring and planned entries of the same day, goal allocations (RF_CG_1) included:
     incomes first, then expenses, then savings; by name within each type."""
     stubs = Stubs(
@@ -258,7 +258,7 @@ async def test_tf14_get_month_orders_a_day_by_type_then_name_with_the_totals():
     assert day_10.total_saving == calendar.total_saving == Decimal("100.00")
 
 
-async def test_tf15_get_month_without_movements_is_empty():
+async def test_tf15_get_calendar_without_movements_is_empty():
     calendar = await december(Stubs())
 
     assert calendar.days == []
@@ -268,13 +268,13 @@ async def test_tf15_get_month_without_movements_is_empty():
 
 
 @pytest.mark.parametrize("status", ["suspended", "terminated"])
-async def test_tf16_get_month_ignores_rules_that_are_not_active(status):
+async def test_tf16_get_calendar_ignores_rules_that_are_not_active(status):
     calendar = await december(Stubs(rules=[rule(status=status)]))
 
     assert calendar.days == []
 
 
-async def test_tf17_get_month_hides_only_the_cancelled_planned_movements():
+async def test_tf17_get_calendar_hides_only_the_cancelled_planned_movements():
     """Planned, pending (income to confirm) and recorded movements stay on their day."""
     stubs = Stubs(
         planned=[
@@ -296,7 +296,7 @@ async def test_tf17_get_month_hides_only_the_cancelled_planned_movements():
     assert names == ["Rimborso da confermare", "Dentista", "Registrata"]
 
 
-async def test_tf18_get_month_with_an_unknown_category_has_no_category_name():
+async def test_tf18_get_calendar_with_an_unknown_category_has_no_category_name():
     calendar = await december(Stubs(rules=[rule(id_category=99)]))
 
     (entry,) = calendar.days[0].entries
@@ -304,7 +304,7 @@ async def test_tf18_get_month_with_an_unknown_category_has_no_category_name():
     assert entry.category_name is None
 
 
-async def test_tf19_get_month_shows_entries_and_balance_from_today_on():
+async def test_tf19_get_calendar_shows_entries_and_balance_from_today_on():
     """RF_CG_1: selecting a day shows its entries and the balance expected at the end of the
     day, also on the days without entries; the days before today are empty."""
     today = date(2026, 12, 15)
@@ -328,7 +328,7 @@ async def test_tf19_get_month_shows_entries_and_balance_from_today_on():
     assert calendar.forecast_unavailable_reason is None
 
 
-async def test_tf20_get_month_stops_at_the_end_of_the_horizon():
+async def test_tf20_get_calendar_stops_at_the_end_of_the_horizon():
     """A 30-day horizon from 20 November ends on 19 December: the gym on the 10th is shown,
     the dentist on the 20th is not; January is beyond the horizon and nothing is read."""
     today = date(2026, 11, 20)
@@ -345,16 +345,16 @@ async def test_tf20_get_month_stops_at_the_end_of_the_horizon():
     assert [b.date for b in calendar.daily_balances] == [date(2026, 12, d) for d in range(1, 20)]
 
     january_stubs = Stubs(rules=[rule()], horizon_days=30)
-    january = await january_stubs.service.get_month(user_id=1, year=2027, month=1, as_of=today)
+    january = await january_stubs.service.get_calendar(user_id=1, year=2027, month=1, as_of=today)
     assert january.days == []
     assert january.daily_balances == []
     assert january.forecast_unavailable_reason is None
     assert not january_stubs.read_movements
 
 
-async def test_tf21_get_month_of_a_past_month_is_empty():
+async def test_tf21_get_calendar_of_a_past_month_is_empty():
     stubs = Stubs(rules=[rule(first_occurrence_date=date(2026, 1, 10))], planned=[planned()])
-    calendar = await stubs.service.get_month(user_id=1, year=2026, month=10, as_of=AS_OF)
+    calendar = await stubs.service.get_calendar(user_id=1, year=2026, month=10, as_of=AS_OF)
 
     assert calendar.days == []
     assert calendar.daily_balances == []
@@ -363,7 +363,7 @@ async def test_tf21_get_month_of_a_past_month_is_empty():
     assert not stubs.read_movements
 
 
-async def test_tf22_get_month_without_a_projection_still_shows_the_movements():
+async def test_tf22_get_calendar_without_a_projection_still_shows_the_movements():
     reason = "Inserisci il saldo iniziale per calcolare la proiezione."
     calendar = await december(Stubs(rules=[rule()], planned=[planned()], error=reason))
 
@@ -372,7 +372,7 @@ async def test_tf22_get_month_without_a_projection_still_shows_the_movements():
     assert calendar.forecast_unavailable_reason == reason
 
 
-async def test_tf23_get_month_without_a_profile_uses_the_default_horizon_of_30_days():
+async def test_tf23_get_calendar_without_a_profile_uses_the_default_horizon_of_30_days():
     reason = "Completa il profilo finanziario per calcolare la proiezione."
     stubs = Stubs(rules=[rule()], planned=[planned()], horizon_days=None, error=reason)
     calendar = await december(stubs)
