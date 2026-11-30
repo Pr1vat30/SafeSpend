@@ -66,6 +66,8 @@ async def test_tf02_get_calendar_returns_the_month_of_the_authenticated_user(
     assert body["success"] is True
     assert body["data"] == {
         "month": "2026-12",
+        "horizon_start": "2026-11-30",
+        "horizon_end": "2027-01-28",
         "total_income": "0.00",
         "total_expense": "200.00",
         "total_saving": "0.00",
@@ -118,6 +120,7 @@ async def test_tf02_get_calendar_returns_the_month_of_the_authenticated_user(
     assert stubs.rules.calls == [(42, "active")]
     assert stubs.planned.calls == [(42, date(2026, 12, 1), date(2026, 12, 31))]
     assert stubs.categories.calls == [42]
+    assert stubs.profiles.calls == [42]
     assert stubs.cash_flow.calls == [(42, TODAY)]
 
 

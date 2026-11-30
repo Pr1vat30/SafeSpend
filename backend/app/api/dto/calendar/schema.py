@@ -36,17 +36,20 @@ class CalendarDay(BaseModel):
 
 
 class CalendarMonth(BaseModel):
-    """Calendar of a month. `days` lists only the days with at least one entry.
+    """Calendar of a month, limited to the days in the projection horizon (RF_CG_1).
 
-    `daily_balances` is the balance expected at the end of each day of the month that falls in
-    the projection (from today to the end of the horizon, RF_CF_1), entries or not: the same
-    values of the dashboard. It is empty for a past month or a month beyond the horizon, and
-    when the projection cannot be computed yet: then `forecast_unavailable_reason` says why.
-    The balances also subtract the estimated variable expenses (RF_PRE_1), which are not
-    entries of the calendar.
+    `horizon_start` (today) and `horizon_end` are the first and last day of the projection
+    (30, 60 or 90 days, RF_CF_5): the days of the month outside them have no entry and no
+    balance, so a past month or a month beyond the horizon is empty. `days` lists only the days
+    with at least one entry. `daily_balances` is the balance expected at the end of every day
+    of the month in the horizon, entries or not: the same values of the dashboard, which also
+    subtract the estimated variable expenses (RF_PRE_1), not shown as entries. When the
+    projection cannot be computed yet it is empty and `forecast_unavailable_reason` says why.
     """
 
     month: str
+    horizon_start: date
+    horizon_end: date
     total_income: Decimal
     total_expense: Decimal
     total_saving: Decimal

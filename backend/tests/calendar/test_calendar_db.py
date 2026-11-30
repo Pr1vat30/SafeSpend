@@ -6,7 +6,8 @@ reachable database the tests are skipped locally, and fail in the CI (where `CI`
 Cash Flow Engine reads from its own snapshot, which cannot see the uncommitted rows of the test,
 so it is replaced by a stub (its queries are tested by the cashflow module).
 
-Category Partition specification (RNF_OP_1) of `CalendarService.get_month` on the database:
+Category Partition specification (RNF_OP_1) of `CalendarService.get_month` on the database
+(financial profile with a 60-day horizon from 30 November 2026, so all of December is inside):
 
 Environment (rows in the database)
   rule status         active | suspended [single] | terminated [single]
@@ -17,10 +18,12 @@ Environment (rows in the database)
   planned date        first day | inside | last day | before | after the month
   category            default | custom of the user
   owner               requested user | another user (RNF_SE_3)
+  horizon             60 days (all December) | 30 days (ends on 29 December)
 
 Test frames
   TF01 rules: every status, period and type     TF02 planned: every status and date
   TF03 owner: only the requested user           TF04 category names, default and custom
+  TF05 horizon of 30 days in the profile: days after 29 December are empty
 """
 
 import os
@@ -34,6 +37,7 @@ from sqlalchemy.pool import NullPool
 
 from app.config.settings import settings
 from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
+from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.category_dao import CategoryDAO
 from app.service.calendar.calendar_service import CalendarService
@@ -70,7 +74,7 @@ async def insert(db: AsyncSession, sql: str, **values) -> int:
 
 @pytest.fixture
 async def user(db) -> dict[str, int]:
-    """A new user with an expense category; returns their ids."""
+    """A new user with a category and a 60-day horizon; returns their ids."""
     user_id = await insert(
         db,
         "INSERT INTO _user (name, surname, email, password, privacy_accepted_at,"
@@ -82,6 +86,11 @@ async def user(db) -> dict[str, int]:
         "INSERT INTO category (id_user, name, type) VALUES (:user, 'Salute e Fitness', 'both')"
         " RETURNING id_category",
         user=user_id,
+    )
+    # 60-day horizon from AS_OF (30 November): the whole of December is in the calendar.
+    await db.execute(
+        text("INSERT INTO financial_profile (id_user, horizon_days) VALUES (:user, 60)"),
+        {"user": user_id},
     )
     return {"user": user_id, "category": category_id}
 
@@ -119,7 +128,11 @@ async def add_planned(db, user, name, *, planned_date, status="planned", type="e
 
 async def december(db: AsyncSession, user_id: int):
     service = CalendarService(
-        RecurringRuleDAO(db), PlannedTransactionDAO(db), CategoryDAO(db), FakeCashFlow()
+        RecurringRuleDAO(db),
+        PlannedTransactionDAO(db),
+        CategoryDAO(db),
+        FinancialProfileDAO(db),
+        FakeCashFlow(),
     )
     return await service.get_month(user_id, 2026, 12, as_of=AS_OF)
 
@@ -221,3 +234,18 @@ async def test_tf04_entries_carry_the_name_of_default_and_custom_categories(db, 
         "Con categoria di sistema": default_name,
         "Palestra": "Salute e Fitness",
     }
+
+
+async def test_tf05_the_horizon_of_the_profile_limits_the_month(db, user):
+    await db.execute(
+        text("UPDATE financial_profile SET horizon_days = 30 WHERE id_user = :user"),
+        {"user": user["user"]},
+    )
+    await add_planned(db, user, "Ultimo giorno dell'orizzonte", planned_date=date(2026, 12, 29))
+    await add_planned(db, user, "Oltre l'orizzonte", planned_date=date(2026, 12, 30))
+    await add_rule(db, user, "Il 31", first=date(2026, 10, 31))
+
+    calendar = await december(db, user["user"])
+
+    assert calendar.horizon_end == date(2026, 12, 29)
+    assert names(calendar) == ["Ultimo giorno dell'orizzonte"]

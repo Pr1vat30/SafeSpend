@@ -12,6 +12,7 @@ from app.api.dto.common.response import APIResponse
 from app.core.dependencies import DbSession
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
+from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.category_dao import CategoryDAO
 from app.service.calendar.calendar_service import CalendarService
@@ -28,6 +29,7 @@ def get_calendar_service(db: DbSession) -> CalendarService:
         RecurringRuleDAO(db),
         PlannedTransactionDAO(db),
         CategoryDAO(db),
+        FinancialProfileDAO(db),
         CashFlowService(CashFlowDAO(db)),
     )
 
@@ -46,8 +48,8 @@ async def get_calendar(
     user: CurrentUser,
     month: Annotated[str, Query(pattern=MONTH_PATTERN, description="Month as YYYY-MM")],
 ):
-    """Recurring and planned incomes, expenses and goal allocations of the month, by day, with
-    the expected end-of-day balance of the days inside the projection horizon."""
+    """Recurring and planned incomes, expenses and goal allocations of the days of the month in
+    the projection horizon, by day, with the expected end-of-day balance."""
     year, month_number = (int(part) for part in month.split("-"))
     return APIResponse.ok(
         await service.get_month(user.id_user, year, month_number, as_of=today_rome())

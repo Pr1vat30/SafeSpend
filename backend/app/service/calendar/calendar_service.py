@@ -1,8 +1,9 @@
 """Income/expense calendar (RF_CG_1).
 
-The calendar shows the recurring rules (incomes, expenses and goal allocations) and the planned
-movements of a month and, for the days of the month inside the projection horizon, the balance
-expected at the end of the day.
+The calendar shows, for the days of a month that fall in the projection horizon (from today for
+30, 60 or 90 days, RF_CF_5), the occurrences of the recurring rules (incomes, expenses and goal
+allocations), the planned movements and the balance expected at the end of the day. The days
+outside the horizon are empty: the past is in the transactions, not in the calendar.
 
 The calendar owns no table (SDD §5.2): it reads the rules, the planned movements and the
 categories through the DAOs of SS3, and takes the expected balance from the Cash Flow Engine of
@@ -13,7 +14,7 @@ nothing is written to the database.
 
 from calendar import monthrange
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Protocol
 
@@ -28,10 +29,11 @@ from app.service.cashflow.recurrences import expand_occurrences
 ZERO = Decimal("0.00")
 # Order of the entries of a day: incomes, expenses, then goal allocations.
 TYPE_ORDER = {"income": 0, "expense": 1, "saving": 2}
-# Every planned movement of the month except the cancelled ones: like the occurrences of the
-# recurring rules, `recorded` movements stay on their day (the calendar does not read the
-# transactions, so nothing is shown twice).
+# Every planned movement of the horizon except the cancelled ones: a `pending_confirmation`
+# income of today stays on its day, as in the projection.
 HIDDEN_PLANNED_STATUS = "cancelled"
+# Horizon of the projection when the user has no financial profile yet (RF_CF_5 default).
+DEFAULT_HORIZON_DAYS = 30
 
 
 class RuleReader(Protocol):
@@ -59,6 +61,12 @@ class CategoryReader(Protocol):
     """What the calendar needs from `CategoryDAO` (SS3): default plus custom categories."""
 
     async def list_visible(self, user_id: int) -> list: ...
+
+
+class ProfileReader(Protocol):
+    """What the calendar needs from `FinancialProfileDAO` (SS1): the projection horizon."""
+
+    async def get(self, id_user: int): ...
 
 
 class CashFlow(Protocol):
@@ -115,34 +123,34 @@ class CalendarService:
         rules: RuleReader,
         planned: PlannedReader,
         categories: CategoryReader,
+        profiles: ProfileReader,
         cash_flow: CashFlow,
     ):
         self.rules = rules
         self.planned = planned
         self.categories = categories
+        self.profiles = profiles
         self.cash_flow = cash_flow
 
     async def get_month(self, user_id: int, year: int, month: int, as_of: date) -> CalendarMonth:
-        """Recurring and planned movements of the user in a month, grouped by day, with the
-        expected end-of-day balance of the days from `as_of` (today) to the end of the horizon."""
-        start = date(year, month, 1)
-        stop = date(year, month, monthrange(year, month)[1])
-        categories = {c.id_category: c.name for c in await self.categories.list_visible(user_id)}
+        """Movements of the user in the days of a month that fall in the projection horizon
+        (from `as_of`, today, for 30, 60 or 90 days), grouped by day, with the expected
+        end-of-day balance (RF_CG_1). The other days of the month are empty."""
+        horizon_start, horizon_end = await self._horizon(user_id, as_of)
+        lower = max(date(year, month, 1), horizon_start)
+        upper = min(date(year, month, monthrange(year, month)[1]), horizon_end)
 
-        by_day: dict[date, list[CalendarEntry]] = defaultdict(list)
-        for rule in await self.rules.list_by_user(user_id, status="active"):
-            for day in expand_occurrences(
-                rule.first_occurrence_date, rule.frequency, start, stop, rule.end_date
-            ):
-                by_day[day].append(_rule_entry(rule, categories))
-        for planned in await self.planned.list_by_user(user_id, date_from=start, date_to=stop):
-            if planned.status != HIDDEN_PLANNED_STATUS:
-                by_day[planned.planned_date].append(_planned_entry(planned, categories))
+        days: list[CalendarDay] = []
+        balances: list[DailyBalanceRead] = []
+        unavailable = None
+        if lower <= upper:  # the month overlaps the horizon
+            days = await self._days(user_id, lower, upper)
+            balances, unavailable = await self._expected_balances(user_id, lower, upper, as_of)
 
-        days = [_day(day, by_day[day]) for day in sorted(by_day)]
-        balances, unavailable = await self._expected_balances(user_id, start, stop, as_of)
         return CalendarMonth(
             month=f"{year:04d}-{month:02d}",
+            horizon_start=horizon_start,
+            horizon_end=horizon_end,
             total_income=sum((d.total_income for d in days), ZERO),
             total_expense=sum((d.total_expense for d in days), ZERO),
             total_saving=sum((d.total_saving for d in days), ZERO),
@@ -151,20 +159,41 @@ class CalendarService:
             forecast_unavailable_reason=unavailable,
         )
 
-    async def _expected_balances(
-        self, user_id: int, start: date, stop: date, as_of: date
-    ) -> tuple[list[DailyBalanceRead], str | None]:
-        """End-of-day balances of the projection (RF_CF_1) that fall in the month.
+    async def _horizon(self, user_id: int, as_of: date) -> tuple[date, date]:
+        """First and last day of the projection: `horizon_days` of the financial profile
+        (RF_CF_5), the same the Cash Flow Engine uses; 30 days without a profile."""
+        profile = await self.profiles.get(user_id)
+        horizon_days = DEFAULT_HORIZON_DAYS if profile is None else profile.horizon_days
+        return as_of, as_of + timedelta(days=horizon_days - 1)
 
-        A past month has no projection. When the projection cannot be computed yet (no
-        financial profile or no starting balance) the calendar still shows the movements, with
-        the reason instead of the balances.
+    async def _days(self, user_id: int, lower: date, upper: date) -> list[CalendarDay]:
+        """Occurrences of the active rules and planned movements between `lower` and `upper`."""
+        categories = {c.id_category: c.name for c in await self.categories.list_visible(user_id)}
+
+        by_day: dict[date, list[CalendarEntry]] = defaultdict(list)
+        for rule in await self.rules.list_by_user(user_id, status="active"):
+            for day in expand_occurrences(
+                rule.first_occurrence_date, rule.frequency, lower, upper, rule.end_date
+            ):
+                by_day[day].append(_rule_entry(rule, categories))
+        for planned in await self.planned.list_by_user(user_id, date_from=lower, date_to=upper):
+            if planned.status != HIDDEN_PLANNED_STATUS:
+                by_day[planned.planned_date].append(_planned_entry(planned, categories))
+
+        return [_day(day, by_day[day]) for day in sorted(by_day)]
+
+    async def _expected_balances(
+        self, user_id: int, lower: date, upper: date, as_of: date
+    ) -> tuple[list[DailyBalanceRead], str | None]:
+        """End-of-day balances of the projection (RF_CF_1) between `lower` and `upper`.
+
+        When the projection cannot be computed yet (no financial profile or no starting
+        balance) the calendar still shows the movements, with the reason instead of the
+        balances.
         """
-        if stop < as_of:
-            return [], None
         try:
             result = await self.cash_flow.calculate_cash_flow_result(user_id, as_of)
         except ConflictError as exc:
             return [], exc.message
         balances = result.projection.daily_balances
-        return [b for b in balances if start <= b.date <= stop], None
+        return [b for b in balances if lower <= b.date <= upper], None

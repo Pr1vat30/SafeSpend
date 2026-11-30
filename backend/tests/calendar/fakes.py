@@ -98,6 +98,20 @@ class FakeCategoryDAO:
         return self.categories
 
 
+class FakeProfileDAO:
+    """Like `FinancialProfileDAO.get`: a profile with `horizon_days`, or None (no profile)."""
+
+    def __init__(self, horizon_days: int | None):
+        self.horizon_days = horizon_days
+        self.calls: list[int] = []
+
+    async def get(self, id_user: int):
+        self.calls.append(id_user)
+        if self.horizon_days is None:
+            return None
+        return SimpleNamespace(id_user=id_user, horizon_days=self.horizon_days)
+
+
 class FakeCashFlow:
     """Returns a projection with the given daily balances, or fails with `error` (409)."""
 
@@ -127,17 +141,34 @@ class FakeCashFlow:
 
 
 class Stubs:
-    """The four stubs of a calendar, and the service built on them."""
+    """The stubs of a calendar, and the service built on them. The default horizon of 60 days
+    from 30 November 2026 covers the whole of December."""
 
-    def __init__(self, rules=(), planned=(), categories=CATEGORIES, daily_balances=(), error=None):
+    def __init__(
+        self,
+        rules=(),
+        planned=(),
+        categories=CATEGORIES,
+        horizon_days: int | None = 60,
+        daily_balances=(),
+        error=None,
+    ):
         self.rules = FakeRuleDAO(rules)
         self.planned = FakePlannedDAO(planned)
         self.categories = FakeCategoryDAO(categories)
+        self.profiles = FakeProfileDAO(horizon_days)
         self.cash_flow = FakeCashFlow(daily_balances, error)
-        self.service = CalendarService(self.rules, self.planned, self.categories, self.cash_flow)
+        self.service = CalendarService(
+            self.rules, self.planned, self.categories, self.profiles, self.cash_flow
+        )
 
     @property
     def read_anything(self) -> bool:
+        return bool(self.profiles.calls or self.read_movements)
+
+    @property
+    def read_movements(self) -> bool:
+        """Whether the calendar read rules, planned movements, categories or the projection."""
         return bool(
             self.rules.calls or self.planned.calls or self.categories.calls or self.cash_flow.calls
         )
