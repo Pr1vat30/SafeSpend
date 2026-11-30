@@ -1,13 +1,16 @@
 from calendar import monthrange
+from contextlib import nullcontext
 from dataclasses import dataclass
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
 from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
-from app.core.exceptions import ConflictError
+from app.core.exceptions import AppException, ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement
 from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.service.cashflow.forecast_engine import ForecastEngine
+from app.service.cashflow.forecast_strategy import Percentile75Strategy
 from app.service.cashflow.recurrences import expand_occurrences
 
 
@@ -35,31 +38,66 @@ class RecurringAmountChange:
 CashFlowScenario = HypotheticalExpense | HypotheticalRecurringRule | RecurringAmountChange
 
 
-class CashFlowService:
-    def __init__(self, dao: CashFlowDAO):
-        self.dao = dao
+@dataclass
+class CashFlowResult:
+    projection: ProjectionRead
+    safety_buffer: Decimal
+    planned_movements: list[PlannedMovement]
+    recurring_rules: list[RecurringRuleModel]
 
-    async def calculate_cash_flow(
+
+class CashFlowService:
+    def __init__(self, dao: CashFlowDAO, forecast_engine: ForecastEngine | None = None):
+        self.dao = dao
+        if forecast_engine is None:
+            forecast_engine = ForecastEngine(dao, Percentile75Strategy())
+        self.forecast_engine = forecast_engine
+
+    async def calculate_cash_flow_result(
         self,
         id_user: int,
         as_of: date,
         *,
         forecast_expenses: dict[date, Decimal] | None = None,
+        last_installment_date: date | None = None,
         scenario: CashFlowScenario | None = None,
-    ) -> ProjectionRead:
-        async with self.dao.projection_reader() as reader:
-            settings = await reader.get_projection_settings(id_user)
+        reader: CashFlowDAO | None = None,
+    ) -> CashFlowResult:
+        context = self.dao.projection_reader() if reader is None else nullcontext(reader)
+        async with context as snapshot:
+            settings = await snapshot.get_projection_settings(id_user)
             if settings is None:
                 raise ConflictError("Completa il profilo finanziario per calcolare la proiezione.")
 
-            starting_balance = await reader.get_starting_balance(id_user, as_of)
+            starting_balance = await snapshot.get_starting_balance(id_user, as_of)
             if starting_balance is None:
                 raise ConflictError("Inserisci il saldo iniziale per calcolare la proiezione.")
 
             end_date = as_of + timedelta(days=settings.horizon_days - 1)
-            planned_movements = await reader.get_planned_transactions(id_user, as_of, end_date)
-            recurring_rules = await reader.get_recurring_rules(id_user, as_of, end_date)
-            income_rules = await reader.get_income_rules(id_user, as_of)
+
+            if last_installment_date is not None:
+                limit_year = as_of.year + 2
+                limit_day = min(as_of.day, monthrange(limit_year, as_of.month)[1])
+                latest_allowed = date(limit_year, as_of.month, limit_day)
+
+                if last_installment_date > latest_allowed:
+                    raise AppException("L'ultima rata supera il limite di 24 mesi.")
+
+                end_date = max(end_date, last_installment_date)
+
+            horizon_days = (end_date - as_of).days + 1
+
+            planned_movements = await snapshot.get_planned_transactions(id_user, as_of, end_date)
+            recurring_rules = await snapshot.get_recurring_rules(id_user, as_of, end_date)
+            income_rules = await snapshot.get_income_rules(id_user, as_of)
+
+            if forecast_expenses is None:
+                forecast_expenses = await self.forecast_engine.forecast_daily_expenses(
+                    reader=snapshot,
+                    id_user=id_user,
+                    as_of=as_of,
+                    horizon_days=horizon_days,
+                )
 
         amount_change = None
         if isinstance(scenario, RecurringAmountChange):
@@ -106,19 +144,24 @@ class CashFlowService:
             variable_expenses = forecast_expenses
         elif monthly_estimate is not None:
             variable_expenses = self.distribute_monthly_estimate(
-                monthly_estimate, as_of, settings.horizon_days
+                monthly_estimate, as_of, horizon_days
             )
         else:
             variable_expenses = {}
 
         daily_balances = self.project_daily_balances(
-            starting_balance, as_of, settings.horizon_days, daily_changes, variable_expenses
+            starting_balance, as_of, horizon_days, daily_changes, variable_expenses
         )
         projection = self.summarize_projection(
             daily_balances, settings.safety_buffer, next_income_date
         )
         projection.variable_expense_estimate_missing = estimate_missing
-        return projection
+        return CashFlowResult(
+            projection=projection,
+            safety_buffer=settings.safety_buffer,
+            planned_movements=planned_movements,
+            recurring_rules=recurring_rules,
+        )
 
     @staticmethod
     def classify_risk(
@@ -201,7 +244,7 @@ class CashFlowService:
         next_income_date: date | None,
     ) -> ProjectionRead:
         minimum_day = min(daily_balances, key=lambda day: (day.balance, day.date))
-        safe_to_spend = max(Decimal("0.00"), minimum_day.balance - safety_buffer)
+        safe_to_spend = self.calculate_sts(minimum_day.balance, safety_buffer)
 
         days = len(daily_balances)
         if next_income_date is not None:
@@ -227,7 +270,6 @@ class CashFlowService:
 
         for rule in income_rules:
             start = max(as_of + timedelta(days=1), rule.first_occurrence_date)
-
             if rule.last_processed_occurrence_date is not None:
                 start = max(start, rule.last_processed_occurrence_date + timedelta(days=1))
 
@@ -265,3 +307,25 @@ class CashFlowService:
             estimates[day] = Decimal(daily_cents).scaleb(-2)
 
         return estimates
+
+    @staticmethod
+    def calculate_sts(minimum_balance: Decimal, safety_buffer: Decimal) -> Decimal:
+        return max(Decimal("0.00"), minimum_balance - safety_buffer)
+
+    async def calculate_cash_flow(
+        self,
+        id_user: int,
+        as_of: date,
+        *,
+        forecast_expenses: dict[date, Decimal] | None = None,
+        last_installment_date: date | None = None,
+        scenario: CashFlowScenario | None = None,
+    ) -> ProjectionRead:
+        result = await self.calculate_cash_flow_result(
+            id_user,
+            as_of,
+            forecast_expenses=forecast_expenses,
+            last_installment_date=last_installment_date,
+            scenario=scenario,
+        )
+        return result.projection
