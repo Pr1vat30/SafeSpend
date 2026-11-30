@@ -3,6 +3,9 @@
 from fastapi import APIRouter
 
 from app.api.controller.alert import alert_controller
+from app.api.controller.alternatives.alternatives_controller import (
+    router as alternatives_router,
+)
 from app.api.controller.dashboard.dashboard_controller import router as dashboard_router
 from app.api.controller.health.health_controller import router as health_router
 from app.api.controller.planned_transaction import planned_transaction_controller
@@ -15,6 +18,7 @@ api_router = APIRouter()
 api_router.include_router(alert_controller.router)
 api_router.include_router(health_router)
 api_router.include_router(planned_transaction_controller.router)
+api_router.include_router(alternatives_router)
 api_router.include_router(profile_router)
 api_router.include_router(recurring_rule_controller.router)
 api_router.include_router(dashboard_router)
