@@ -1,7 +1,7 @@
-"""Test data and stubs shared by the calendar tests (RF_CG_1).
+"""Test data and stubs of the calendar unit tests (RF_CG_1).
 
-The stubs replace the SS3 DAOs (rules, planned movements, categories) and the Cash Flow Engine
-of SS2, and record how the calendar calls them.
+The stubs replace the SS3 DAOs (rules, planned movements, categories), the financial profile
+(SS1) and the Cash Flow Engine (SS2), and record how the calendar calls them.
 """
 
 from datetime import date, timedelta
@@ -161,10 +161,6 @@ class Stubs:
         self.service = CalendarService(
             self.rules, self.planned, self.categories, self.profiles, self.cash_flow
         )
-
-    @property
-    def read_anything(self) -> bool:
-        return bool(self.profiles.calls or self.read_movements)
 
     @property
     def read_movements(self) -> bool:
