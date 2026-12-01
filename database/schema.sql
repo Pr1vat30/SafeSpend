@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS _user (
                        disclaimer_accepted_at TIMESTAMPTZ NOT NULL,
                        failed_login_attempts INTEGER NOT NULL DEFAULT 0,
                        locked_until TIMESTAMPTZ,
+                       tokens_valid_after TIMESTAMPTZ,
                        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
                        CONSTRAINT pk_user PRIMARY KEY (id_user),
@@ -200,6 +201,18 @@ CREATE TABLE IF NOT EXISTS alert (
                        CONSTRAINT chk_alert_resolution CHECK ((status = 'resolved') = (resolved_at IS NOT NULL))
 );
 
+-- Daily STS of the last days, used only to detect a drop of more than 30% compared with the
+-- previous day (RF_CG_3, condition c). Written by the alert checks, kept for one week.
+CREATE TABLE IF NOT EXISTS daily_sts (
+                           id_user BIGINT NOT NULL,
+                           sts_date DATE NOT NULL,
+                           daily_sts NUMERIC(12,2) NOT NULL,
+
+                           CONSTRAINT pk_daily_sts PRIMARY KEY (id_user, sts_date),
+                           CONSTRAINT fk_daily_sts_user FOREIGN KEY (id_user) REFERENCES _user ON DELETE CASCADE,
+                           CONSTRAINT chk_daily_sts_value CHECK (daily_sts >= 0 AND daily_sts <> 'NaN'::numeric)
+);
+
 CREATE TABLE IF NOT EXISTS achievement (
                              id_achievement BIGINT GENERATED ALWAYS AS IDENTITY,
                              name VARCHAR(100) NOT NULL,
@@ -236,5 +249,32 @@ CREATE INDEX IF NOT EXISTS idx_alert_user_status ON alert (id_user, status);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_alert_user_type_open ON alert (id_user, type)
     WHERE status IN ('active', 'read');
 CREATE INDEX IF NOT EXISTS idx_snapshot_user_date ON balance_snapshot (id_user, reconciliation_date DESC);
+
+-- SDD v0.7: one adjustment transaction belongs to at most one snapshot.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_snapshot_adjustment_transaction ON balance_snapshot (id_adjustment_transaction);
+
+-- SDD v0.7: columns added after the first release. CREATE TABLE IF NOT EXISTS skips existing tables,
+-- so these ALTER statements bring an existing database up to date without losing data.
+-- tokens_valid_after: tokens issued (claim iat) before this instant are rejected (logout, RNF_SE_1).
+ALTER TABLE _user ADD COLUMN IF NOT EXISTS tokens_valid_after TIMESTAMPTZ;
+
+-- Default categories (B-06, RF_TRA): shared by every user (id_user IS NULL, is_default = TRUE).
+-- Idempotent: a row is inserted only when it does not exist yet, so re-applying never duplicates it.
+INSERT INTO category (id_user, name, type, is_default)
+SELECT NULL, v.name, v.type, TRUE
+FROM (VALUES
+          ('Alimentari', 'expense'),
+          ('Casa', 'expense'),
+          ('Trasporti', 'expense'),
+          ('Salute', 'expense'),
+          ('Abbigliamento', 'expense'),
+          ('Svago', 'expense'),
+          ('Altro', 'expense'),
+          ('Stipendio', 'income'),
+          ('Altro', 'income')
+     ) AS v(name, type)
+WHERE NOT EXISTS (
+    SELECT 1 FROM category c WHERE c.id_user IS NULL AND c.name = v.name AND c.type = v.type
+);
 
 COMMIT;
