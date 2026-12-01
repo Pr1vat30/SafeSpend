@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 
 from app.api.controller.transaction.dependencies import CurrentUserId
 from app.api.dto.common.response import APIResponse
@@ -16,6 +16,7 @@ from app.api.dto.transaction.reconciliation_schema import (
 from app.core.dependencies import DbSession
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
 from app.dao.transaction.transaction_dao import TransactionDAO
+from app.service.alert.alert_job import refresh_user_alerts
 from app.service.transaction import messages
 from app.service.transaction.reconciliation_service import ReconciliationService
 
@@ -65,12 +66,16 @@ async def list_reconciliations(service: Service, user_id: CurrentUserId):
     "", response_model=APIResponse[ReconciliationRead], status_code=status.HTTP_201_CREATED
 )
 async def create_reconciliation(
-    payload: ReconciliationCreate, service: Service, user_id: CurrentUserId
+    payload: ReconciliationCreate,
+    service: Service,
+    user_id: CurrentUserId,
+    background: BackgroundTasks,
 ):
     """Record a balance snapshot and, if needed, an adjustment transaction."""
     snapshot, adjusted = await service.reconcile(
         user_id, payload.real_balance, payload.reconciliation_date, payload.description
     )
+    background.add_task(refresh_user_alerts, user_id)  # RF_CG_3
     message = messages.RECONCILIATION_CREATED if adjusted else messages.RECONCILIATION_NO_ADJUSTMENT
     return APIResponse.ok(ReconciliationRead.model_validate(snapshot), message)
 
