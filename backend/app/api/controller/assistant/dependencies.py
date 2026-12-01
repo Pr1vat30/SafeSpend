@@ -7,10 +7,15 @@ from fastapi import Depends
 
 from app.config.settings import settings
 from app.core.dependencies import DbSession
+from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.profile.profile_dao import FinancialProfileDAO
+from app.dao.simulation.simulation_dao import SimulationDAO
 from app.service.assistant.assistant_service import AssistantService
-from app.service.assistant.financial_data import FinancialData, PendingFinancialData
+from app.service.assistant.engine_data import EngineFinancialData
+from app.service.assistant.financial_data import FinancialData
 from app.service.assistant.llm import LanguageModel
+from app.service.cashflow.cashflow_service import CashFlowService
+from app.service.simulation.whatif_simulator import WhatIfSimulator
 
 
 @lru_cache
@@ -26,9 +31,14 @@ def get_language_model() -> LanguageModel:
     )
 
 
-def get_financial_data(_: DbSession) -> FinancialData:
-    # TODO(#39, #37): replace with the adapter over CashFlowService and the simulators.
-    return PendingFinancialData()
+def get_financial_data(db: DbSession) -> FinancialData:
+    """The engines of SS2 and SS6 on the request session."""
+    cashflow_dao = CashFlowDAO(db)
+    return EngineFinancialData(
+        cashflow_dao,
+        CashFlowService(cashflow_dao),
+        WhatIfSimulator(cashflow_dao, SimulationDAO(db)),
+    )
 
 
 def get_assistant_service(

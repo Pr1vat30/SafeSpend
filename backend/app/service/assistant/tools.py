@@ -42,8 +42,8 @@ TOOL_SPECS: tuple[ToolSpec, ...] = (
         description=(
             "Situazione attuale dell'utente: saldo previsto oggi, Saldo Minimo e Data Critica "
             "dell'orizzonte, Safe-to-Spend totale e giornaliero, livello di rischio, Safety "
-            "Buffer, data della prossima entrata, totale delle uscite previste e totali per "
-            "categoria. Usala per domande su saldo, STS e scadenze."
+            "Buffer, data della prossima entrata e totale delle uscite previste nell'orizzonte. "
+            "Usala per domande su saldo, STS e scadenze."
         ),
         parameters={"type": "object", "properties": {}},
     ),
@@ -261,14 +261,6 @@ def _situation_values(s: FinancialSituation) -> _Values:
     b.money("buffer_shortfall", s.buffer_shortfall)
     b.date("next_income_date", s.next_income_date)
     b.money("upcoming_outflows_total", s.upcoming_outflows_total)
-    if s.category_totals:
-        b.payload["category_totals"] = {k: money(v) for k, v in s.category_totals.items()}
-        b.display.extend(
-            DisplayValue(
-                key="category_total", label=f"Uscite previste – {k}", value=format_money(v)
-            )
-            for k, v in s.category_totals.items()
-        )
     return b.build()
 
 

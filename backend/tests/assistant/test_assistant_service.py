@@ -35,10 +35,17 @@ import pytest
 from app.service.assistant import messages as msg
 from app.service.assistant.assistant_service import MAX_FUNCTION_ROUNDS, AssistantService
 from app.service.assistant.exceptions import ConsentRequiredError
-from app.service.assistant.financial_data import PendingFinancialData
 from app.service.assistant.llm import ChatTurn, FunctionResult, ModelUnavailableError
 from app.service.assistant.tools import GET_SITUATION, SIMULATE_EXPENSE
-from tests.assistant.fakes import TODAY, FakeModel, FakeProfiles, ScenarioData, calls, text
+from tests.assistant.fakes import (
+    TODAY,
+    FakeModel,
+    FakeProfiles,
+    ScenarioData,
+    UnavailableData,
+    calls,
+    text,
+)
 
 QUESTION = "Vorrei comprare un computer da 600 €, riesco a coprire l'affitto a fine mese?"
 ANSWER = (
@@ -145,7 +152,7 @@ async def test_unavailable_model_shows_current_sts_and_risk(model):
 
 
 async def test_tf12_unavailable_model_and_engine_shows_only_the_message():
-    reply = await ask(service(FakeModel(ModelUnavailableError("503")), PendingFinancialData()))
+    reply = await ask(service(FakeModel(ModelUnavailableError("503")), UnavailableData()))
     assert (reply.outcome, reply.text, reply.values) == (
         "unavailable",
         msg.UNAVAILABLE_NO_VALUES,
@@ -156,7 +163,7 @@ async def test_tf12_unavailable_model_and_engine_shows_only_the_message():
 async def test_tf13_engine_not_available_yet_the_model_gets_the_error():
     model = FakeModel(calls((GET_SITUATION, {})), text("Il calcolo non è ancora disponibile."))
 
-    reply = await ask(service(model, PendingFinancialData()), "Quanto posso spendere?")
+    reply = await ask(service(model, UnavailableData()), "Quanto posso spendere?")
 
     assert model.sent[1][0].payload == {"error": msg.TOOL_DATA_UNAVAILABLE}
     assert reply.outcome == "answer"

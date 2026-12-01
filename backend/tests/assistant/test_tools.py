@@ -26,7 +26,7 @@ import pytest
 
 from app.core.exceptions import ConflictError
 from app.service.assistant import messages as msg
-from app.service.assistant.financial_data import AlternativesRequest, PendingFinancialData
+from app.service.assistant.financial_data import AlternativesRequest
 from app.service.assistant.llm import FunctionCall
 from app.service.assistant.tools import (
     COMPARE_ALTERNATIVES,
@@ -34,7 +34,7 @@ from app.service.assistant.tools import (
     SIMULATE_EXPENSE,
     AssistantTools,
 )
-from tests.assistant.fakes import TODAY, ScenarioData
+from tests.assistant.fakes import TODAY, ScenarioData, UnavailableData
 
 USER = 7
 
@@ -143,9 +143,7 @@ async def test_tf14_situation_sends_only_aggregated_values():
         "buffer_shortfall",
         "next_income_date",
         "upcoming_outflows_total",
-        "category_totals",
     }
-    assert result.payload["category_totals"] == {"Casa": "650.00"}
     assert result.payload["buffer_shortfall"] == "0.00"
 
 
@@ -214,7 +212,7 @@ async def test_tf26_unknown_function():
 
 @pytest.mark.parametrize("name", [GET_SITUATION, SIMULATE_EXPENSE, COMPARE_ALTERNATIVES])
 async def test_tf27_engine_not_available_yet(name):
-    result = await run(name, PendingFinancialData(), amount=10)
+    result = await run(name, UnavailableData(), amount=10)
     assert result.payload == {"error": msg.TOOL_DATA_UNAVAILABLE}
 
 
@@ -236,5 +234,5 @@ async def test_tf28_engine_errors_are_returned_to_the_model():
 
 
 async def test_tf29_current_situation_only_when_the_engine_answers():
-    assert await tools(PendingFinancialData()).current_situation() is None
+    assert await tools(UnavailableData()).current_situation() is None
     assert (await tools().current_situation()).payload["risk_level"] == "Sostenibile"

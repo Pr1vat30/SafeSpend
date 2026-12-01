@@ -5,12 +5,12 @@ The assistant never computes balances, STS or risk: it reads them from the Cash 
 `buffer_shortfall` (Safety Buffer − Saldo Minimo, never negative), needed by SC_RF_PRE_5
 ("intaccherebbe il Safety Buffer di 120 €"): it is computed here, in code, never by the model.
 
-`PendingFinancialData` is the provisional implementation used until the engines are on `main`
-(Cash Flow Engine PR #39, alternatives PR #37): every function reports that data is not
-available yet, and the assistant says so instead of inventing values.
+The implementation over the engines is `EngineFinancialData` (`engine_data.py`). When an engine
+cannot answer, it raises `FinancialDataUnavailableError` and the assistant says that the value
+is not available instead of inventing it.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from typing import Literal, Protocol
@@ -47,7 +47,6 @@ class FinancialSituation:
     horizon_end_date: date
     next_income_date: date | None
     upcoming_outflows_total: Decimal
-    category_totals: dict[str, Decimal] = field(default_factory=dict)
 
     @property
     def buffer_shortfall(self) -> Decimal:
@@ -118,20 +117,3 @@ class FinancialData(Protocol):
     async def compare_alternatives(
         self, id_user: int, today: date, request: AlternativesRequest
     ) -> AlternativesComparison: ...
-
-
-class PendingFinancialData:
-    """Provisional implementation until PR #39 and #37 are merged."""
-
-    async def situation(self, id_user: int, today: date) -> FinancialSituation:
-        raise FinancialDataUnavailableError("Cash Flow Engine non ancora disponibile")
-
-    async def simulate_expense(
-        self, id_user: int, today: date, amount: Decimal, expense_date: date
-    ) -> ExpenseSimulation:
-        raise FinancialDataUnavailableError("What-if Simulator non ancora disponibile")
-
-    async def compare_alternatives(
-        self, id_user: int, today: date, request: AlternativesRequest
-    ) -> AlternativesComparison:
-        raise FinancialDataUnavailableError("Alternative Simulator non ancora disponibile")

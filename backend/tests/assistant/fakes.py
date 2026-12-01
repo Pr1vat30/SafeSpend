@@ -16,6 +16,7 @@ from app.service.assistant.financial_data import (
     AlternativesComparison,
     AlternativesRequest,
     ExpenseSimulation,
+    FinancialDataUnavailableError,
     FinancialSituation,
     ProjectionSummary,
 )
@@ -36,6 +37,23 @@ BEFORE = ProjectionSummary(D("780.00"), CRITICAL_DATE, D("480.00"), "Sostenibile
 AFTER = ProjectionSummary(D("180.00"), CRITICAL_DATE, D("0.00"), "Attenzione")
 
 
+class UnavailableData:
+    """FinancialData whose engines cannot answer (e.g. the Alternative Simulator today)."""
+
+    async def situation(self, id_user: int, today: date) -> FinancialSituation:
+        raise FinancialDataUnavailableError("situation")
+
+    async def simulate_expense(
+        self, id_user: int, today: date, amount: Decimal, expense_date: date
+    ) -> ExpenseSimulation:
+        raise FinancialDataUnavailableError("simulation")
+
+    async def compare_alternatives(
+        self, id_user: int, today: date, request: AlternativesRequest
+    ) -> AlternativesComparison:
+        raise FinancialDataUnavailableError("alternatives")
+
+
 class ScenarioData:
     """FinancialData returning the values of SC_RF_PRE_5; records the calls."""
 
@@ -53,7 +71,6 @@ class ScenarioData:
             horizon_end_date=date(2026, 12, 19),
             next_income_date=NEXT_INCOME,
             upcoming_outflows_total=D("920.00"),
-            category_totals={"Casa": D("650.00")},
         )
 
     async def simulate_expense(
