@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 
 from app.api.controller.transaction.dependencies import CurrentUserId
 from app.api.dto.common.response import APIResponse
@@ -19,6 +19,7 @@ from app.core.dependencies import DbSession
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
 from app.dao.transaction.category_dao import CategoryDAO
 from app.dao.transaction.transaction_dao import TransactionDAO
+from app.service.alert.alert_job import refresh_user_alerts
 from app.service.transaction.transaction_service import TransactionService
 
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
@@ -53,7 +54,12 @@ async def list_transactions(
 
 
 @router.post("", response_model=APIResponse[TransactionRead], status_code=status.HTTP_201_CREATED)
-async def create_transaction(payload: TransactionCreate, service: Service, user_id: CurrentUserId):
+async def create_transaction(
+    payload: TransactionCreate,
+    service: Service,
+    user_id: CurrentUserId,
+    background: BackgroundTasks,
+):
     transaction, message = await service.create_transaction(
         user_id,
         payload.type,
@@ -62,6 +68,7 @@ async def create_transaction(payload: TransactionCreate, service: Service, user_
         payload.id_category,
         payload.description,
     )
+    background.add_task(refresh_user_alerts, user_id)  # RF_CG_3
     return APIResponse.ok(TransactionRead.model_validate(transaction), message)
 
 
@@ -73,7 +80,11 @@ async def get_transaction(transaction_id: int, service: Service, user_id: Curren
 
 @router.put("/{transaction_id}", response_model=APIResponse[TransactionRead])
 async def update_transaction(
-    transaction_id: int, payload: TransactionUpdate, service: Service, user_id: CurrentUserId
+    transaction_id: int,
+    payload: TransactionUpdate,
+    service: Service,
+    user_id: CurrentUserId,
+    background: BackgroundTasks,
 ):
     transaction, message = await service.update_transaction(
         user_id,
@@ -84,10 +95,14 @@ async def update_transaction(
         payload.id_category,
         payload.description,
     )
+    background.add_task(refresh_user_alerts, user_id)  # RF_CG_3
     return APIResponse.ok(TransactionRead.model_validate(transaction), message)
 
 
 @router.delete("/{transaction_id}", response_model=APIResponse[None])
-async def delete_transaction(transaction_id: int, service: Service, user_id: CurrentUserId):
+async def delete_transaction(
+    transaction_id: int, service: Service, user_id: CurrentUserId, background: BackgroundTasks
+):
     message = await service.delete_transaction(user_id, transaction_id)
+    background.add_task(refresh_user_alerts, user_id)  # RF_CG_3
     return APIResponse.ok(None, message)
