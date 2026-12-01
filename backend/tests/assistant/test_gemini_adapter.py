@@ -1,22 +1,26 @@
-"""GeminiAdapter (RNF_IN_1, RNF_AF_4) on the real SDK types, without network.
+"""GeminiAdapter (RNF_IN_1, RNF_AF_4) on the real SDK types, without network: the client call
+is replaced with canned `GenerateContentResponse`s.
 
-The client call is replaced with canned `GenerateContentResponse`s. Skipped when the
-`google-genai` package is not installed.
+Category Partition specification (RNF_OP_1) of `GeminiChatSession.send_message` /
+`send_function_results`:
+
+Environment
+  API key        configured | missing [error]
+  Gemini reply   function call, then text with a hidden thought | API error [error]
+                 | no candidates [error]
+
+Test frames
+  TF01 function call and final text: history, thought signature, config of the request
+  TF02 API error or empty response [error] → ModelUnavailableError (fallback, RNF_AF_4)
+  TF03 missing API key [error] → ModelUnavailableError, no request sent
 """
 
 import pytest
+from google.genai import types
 
-pytest.importorskip("google.genai")
-
-from google.genai import types  # noqa: E402
-
-from app.service.assistant.gemini_adapter import GeminiAdapter  # noqa: E402
-from app.service.assistant.llm import (  # noqa: E402
-    ChatTurn,
-    FunctionResult,
-    ModelUnavailableError,
-)
-from app.service.assistant.tools import TOOL_SPECS  # noqa: E402
+from app.service.assistant.gemini_adapter import GeminiAdapter
+from app.service.assistant.llm import ChatTurn, FunctionResult, ModelUnavailableError
+from app.service.assistant.tools import TOOL_SPECS
 
 
 def response(*parts: types.Part) -> types.GenerateContentResponse:
@@ -40,7 +44,7 @@ def adapter_with(monkeypatch, *replies) -> tuple[GeminiAdapter, list]:
     return adapter, sent
 
 
-async def test_function_calling_round_trip(monkeypatch):
+async def test_tf01_function_calling_round_trip(monkeypatch):
     call_part = types.Part(
         function_call=types.FunctionCall(id="c1", name="simulate_expense", args={"amount": 600}),
         thought_signature=b"sig",
@@ -80,13 +84,13 @@ async def test_function_calling_round_trip(monkeypatch):
     [RuntimeError("503 UNAVAILABLE"), types.GenerateContentResponse(candidates=[])],
     ids=["api-error", "empty-response"],
 )
-async def test_failures_become_model_unavailable(monkeypatch, reply):
+async def test_tf02_failures_become_model_unavailable(monkeypatch, reply):
     adapter, _ = adapter_with(monkeypatch, reply)
     with pytest.raises(ModelUnavailableError):
         await adapter.start_chat("i", [], TOOL_SPECS).send_message("ciao")
 
 
-async def test_missing_api_key_is_model_unavailable():
+async def test_tf03_missing_api_key_is_model_unavailable():
     chat = GeminiAdapter("", "gemini-test", 10).start_chat("i", [], TOOL_SPECS)
     with pytest.raises(ModelUnavailableError):
         await chat.send_message("ciao")

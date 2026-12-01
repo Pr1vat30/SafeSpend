@@ -12,8 +12,11 @@ Parameters (one numeric value of the text)
 Environment
   results       some | none
 
-Frames: the cases of `test_values_in_the_results_are_verified` (Known) and of
-`test_values_not_in_the_results_are_reported` ([error]); TF-none covers "results: none".
+Test frames
+  TF01 every type and format, in the results [property Known] (one case per parameter)
+  TF02 values not in the results, impossible date [error] (one case per parameter)
+  TF03 results: none → every number is reported
+  TF04 type: none [single] → nothing to verify
 """
 
 import pytest
@@ -52,7 +55,7 @@ ALLOWED = AllowedValues(RESULTS)
         "",
     ],
 )
-def test_values_in_the_results_are_verified(text):
+def test_tf01_values_in_the_results_are_verified(text):
     assert unverified_values(text, ALLOWED) == []
 
 
@@ -69,13 +72,13 @@ def test_values_in_the_results_are_verified(text):
         ("Hai speso 1.500 € e ne restano 600.", ["1.500"]),
     ],
 )
-def test_values_not_in_the_results_are_reported(text, wrong):
+def test_tf02_values_not_in_the_results_are_reported(text, wrong):
     assert unverified_values(text, ALLOWED) == wrong
 
 
-def test_without_results_every_number_is_unverified():
+def test_tf03_without_results_every_number_is_unverified():
     assert unverified_values("Il tuo STS è 50 €.", AllowedValues([])) == ["50"]
 
 
-def test_text_without_numbers_needs_no_results():
+def test_tf04_text_without_numbers_needs_no_results():
     assert unverified_values("Di quale importo parliamo?", AllowedValues([])) == []
