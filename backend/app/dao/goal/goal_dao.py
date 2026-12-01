@@ -2,10 +2,12 @@
 
 from decimal import Decimal
 
-from sqlalchemy import select, text
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.goals.goal_model import Goal
+from app.models.goal.goal_model import Goal
+from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.transaction.transaction_model import Transaction
 
 
 class GoalDAO:
@@ -27,28 +29,31 @@ class GoalDAO:
         return result.scalar_one_or_none()
 
     async def get_saved_amount(self, goal_id: int, user_id: int) -> Decimal:
-        """Computes saved amount from recurring saving occurrences linked to this goal."""
-        result = await self.db.execute(
-            text(
-                "SELECT COALESCE(SUM(t.amount), 0) "
-                "FROM transaction t "
-                "JOIN recurring_rule r ON t.id_recurring_rule = r.id_recurring_rule "
-                "WHERE r.id_goal = :goal_id AND t.id_user = :user_id"
-            ),
-            {"goal_id": goal_id, "user_id": user_id},
+        """Computes saved amount from transactions linked to this goal's recurring rule."""
+        stmt = (
+            select(func.coalesce(func.sum(Transaction.amount), 0))
+            .join(
+                RecurringRuleModel,
+                Transaction.id_recurring_rule == RecurringRuleModel.id_recurring_rule,
+            )
+            .where(
+                RecurringRuleModel.id_goal == goal_id,
+                Transaction.id_user == user_id,
+            )
         )
-        val = result.scalar_one()
-        return Decimal(str(val))
+        val = await self.db.scalar(stmt)
+        return Decimal(str(val or 0)).quantize(Decimal("0.01"))
 
     async def get_linked_rule_id(self, goal_id: int, user_id: int) -> int | None:
-        result = await self.db.execute(
-            text(
-                "SELECT id_recurring_rule FROM recurring_rule "
-                "WHERE id_goal = :goal_id AND id_user = :user_id"
-            ),
-            {"goal_id": goal_id, "user_id": user_id},
+        stmt = (
+            select(RecurringRuleModel.id_recurring_rule)
+            .where(
+                RecurringRuleModel.id_goal == goal_id,
+                RecurringRuleModel.id_user == user_id,
+            )
+            .limit(1)
         )
-        return result.scalar_one_or_none()
+        return await self.db.scalar(stmt)
 
     async def create(self, goal: Goal) -> Goal:
         self.db.add(goal)

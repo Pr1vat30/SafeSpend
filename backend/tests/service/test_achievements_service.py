@@ -1,11 +1,14 @@
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from app.service.achievements.achievements_service import AchievementService
+
+ROME_TZ = ZoneInfo("Europe/Rome")
 
 
 @pytest.mark.asyncio
@@ -22,16 +25,15 @@ async def test_check_and_unlock_buffer_intact_30d() -> None:
     ]
 
     ach_dao = AsyncMock()
-    ach_dao.get_all_definitions.return_value = catalog
-    ach_dao.get_unlocked_map.return_value = {}
-    ach_dao.unlock_if_not_exists.return_value = True
+    ach_dao.list_all.return_value = catalog
+    ach_dao.list_unlocked_by_user.return_value = {}
+    ach_dao.unlock.return_value = SimpleNamespace(id_user=1, id_achievement=1)
 
     profile_dao = AsyncMock()
     profile_dao.get.return_value = SimpleNamespace(safety_buffer=Decimal("1000.00"))
 
-    daily_balances = {ref_date - timedelta(days=i): Decimal("1250.00") for i in range(30)}
-    cashflow_engine = AsyncMock()
-    cashflow_engine.get_historical_daily_balances.return_value = daily_balances
+    cashflow_dao = AsyncMock()
+    cashflow_dao.get_starting_balance.return_value = Decimal("1250.00")
 
     snapshot_dao = AsyncMock()
 
@@ -39,18 +41,18 @@ async def test_check_and_unlock_buffer_intact_30d() -> None:
         achievement_dao=ach_dao,
         snapshot_dao=snapshot_dao,
         profile_dao=profile_dao,
-        cashflow_engine=cashflow_engine,
+        cashflow_dao=cashflow_dao,
     )
 
     unlocked = await service.check_and_unlock_for_user(user_id=1, reference_date=ref_date)
 
     assert unlocked == [1]
-    ach_dao.unlock_if_not_exists.assert_awaited_once()
+    ach_dao.unlock.assert_awaited_once_with(id_user=1, id_achievement=1)
 
 
 @pytest.mark.asyncio
 async def test_reconciled_4_weeks_partial_progress() -> None:
-    ref_date = date(2026, 11, 25)
+    today = datetime.now(ROME_TZ).date()
     catalog = [
         SimpleNamespace(
             id_achievement=2,
@@ -62,25 +64,25 @@ async def test_reconciled_4_weeks_partial_progress() -> None:
     ]
 
     ach_dao = AsyncMock()
-    ach_dao.get_all_definitions.return_value = catalog
-    ach_dao.get_unlocked_map.return_value = {}
+    ach_dao.list_all.return_value = catalog
+    ach_dao.list_unlocked_by_user.return_value = {}
 
     snapshot_dao = AsyncMock()
-    snapshot_dao.find_between_dates.return_value = [
-        SimpleNamespace(reconciliation_date=ref_date - timedelta(days=1)),
-        SimpleNamespace(reconciliation_date=ref_date - timedelta(days=8)),
+    snapshot_dao.list_by_user.return_value = [
+        SimpleNamespace(reconciliation_date=today - timedelta(days=1)),
+        SimpleNamespace(reconciliation_date=today - timedelta(days=8)),
     ]
 
     service = AchievementService(
         achievement_dao=ach_dao,
         snapshot_dao=snapshot_dao,
         profile_dao=AsyncMock(),
-        cashflow_engine=AsyncMock(),
+        cashflow_dao=AsyncMock(),
     )
 
-    statuses = await service.get_user_achievements(user_id=1)
+    items = await service.get_user_achievements(user_id=1)
 
-    assert len(statuses) == 1
-    assert statuses[0].unlocked is False
-    assert statuses[0].progress_current == 2
-    assert statuses[0].progress_target == 4
+    assert len(items) == 1
+    assert items[0].unlocked is False
+    assert items[0].progress_current == 2
+    assert items[0].progress_target == 4

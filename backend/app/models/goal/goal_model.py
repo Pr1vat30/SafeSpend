@@ -1,4 +1,4 @@
-"""ORM model for savings goals (RF_OBI_1–4): table `goals`."""
+"""ORM model for savings goals (RF_OBI_1–4): table `goal`."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -21,11 +21,11 @@ from app.models.common.base import Base
 class Goal(Base):
     """Savings goals belonging to a user (RF_OBI_1–4).
 
-    `saved_amount` is never stored physically on `goals`: it is computed from the
+    `saved_amount` is never stored physically on `goal`: it is computed from the
     linked saving `recurring_rule` (or recorded occurrences/contributions).
     """
 
-    __tablename__ = "goals"
+    __tablename__ = "goal"
 
     id_goal: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     id_user: Mapped[int] = mapped_column(

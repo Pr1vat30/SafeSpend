@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 RuleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 # Mirrors NUMERIC(12,2): greater than zero, at most two decimals (RNF_IM_2).
 Money = Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=2)]
-# 'saving' rules are created by the goals module, never directly by the user.
+# 'saving' rules are created by the goal module, never directly by the user.
 RuleType = Literal["income", "expense"]
 Frequency = Literal["weekly", "monthly", "yearly"]
 RuleStatus = Literal["active", "suspended", "terminated"]
