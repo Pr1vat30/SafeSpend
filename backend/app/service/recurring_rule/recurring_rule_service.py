@@ -6,12 +6,19 @@ Raises exceptions from `app.core.exceptions`, never `HTTPException`.
 from collections.abc import Callable
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Protocol
 from zoneinfo import ZoneInfo
 
-from app.api.dto.recurring_rule.schema import RecurringRuleCreate, RecurringRuleUpdate
+from app.api.dto.cashflow.schema import ProjectionRead
+from app.api.dto.recurring_rule.schema import (
+    RecurringRuleCreate,
+    RecurringRuleUpdate,
+    RulePreviewRead,
+)
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.models.recurring_rule.recurring_rule_model import RecurringRule
+from app.service.cashflow.cashflow_service import HypotheticalRecurringRule, RecurringAmountChange
 from app.service.recurring_rule import messages as msg
 
 # Which category types may be used by a rule of each type.
@@ -23,10 +30,64 @@ def rome_today() -> date:
     return datetime.now(ZoneInfo("Europe/Rome")).date()
 
 
+class ImpactSimulator(Protocol):
+    """SS6 (What-if Simulator) as seen by SS3: projection without and with a rule."""
+
+    async def evaluate_rule_impact(
+        self, id_user: int, today: date, scenario: HypotheticalRecurringRule | RecurringAmountChange
+    ) -> tuple[ProjectionRead, ProjectionRead]: ...
+
+
 class RecurringRuleService:
-    def __init__(self, dao: RecurringRuleDAO, today: Callable[[], date] = rome_today):
+    def __init__(
+        self,
+        dao: RecurringRuleDAO,
+        today: Callable[[], date] = rome_today,
+        simulator: ImpactSimulator | None = None,
+    ):
         self.dao = dao
         self._today = today
+        self.simulator = simulator
+
+    async def preview_impact(
+        self,
+        user_id: int,
+        data: RecurringRuleCreate | None = None,
+        *,
+        rule_id: int | None = None,
+        amount: Decimal | None = None,
+    ) -> RulePreviewRead:
+        """SDD 4.3 previewImpact (RF_CF_2): STS and risk before and after a new rule (`data`) or
+        a new amount of an existing one (`rule_id`, `amount`), simulated in memory by SS6. The
+        same checks as the save run first, so the preview never shows an impossible rule."""
+        assert self.simulator is not None, "preview_impact needs the What-if Simulator (SS6)"
+        scenario: HypotheticalRecurringRule | RecurringAmountChange
+        if data is not None:
+            await self._check_category(user_id, data.id_category, data.type)
+            self._check_first_date(data.first_occurrence_date)
+            self._check_end_date(data.first_occurrence_date, data.end_date)
+            scenario = HypotheticalRecurringRule(
+                type=data.type,
+                amount=data.amount,
+                frequency=data.frequency,
+                first_occurrence_date=data.first_occurrence_date,
+                end_date=data.end_date,
+            )
+        else:
+            assert rule_id is not None and amount is not None
+            rule = await self._get_editable(user_id, rule_id)
+            scenario = RecurringAmountChange(rule.id_recurring_rule, amount)
+
+        before, after = await self.simulator.evaluate_rule_impact(user_id, self._today(), scenario)
+        return RulePreviewRead(
+            safe_to_spend_before=before.safe_to_spend,
+            risk_level_before=before.risk_level,
+            safe_to_spend_after=after.safe_to_spend,
+            risk_level_after=after.risk_level,
+            minimum_balance_after=after.minimum_balance,
+            critical_date_after=after.critical_date,
+            needs_confirmation=after.risk_level in ("Attenzione", "Critico"),
+        )
 
     async def create(self, user_id: int, data: RecurringRuleCreate) -> RecurringRule:
         await self._check_category(user_id, data.id_category, data.type)

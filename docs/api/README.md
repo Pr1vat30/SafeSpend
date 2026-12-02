@@ -146,6 +146,9 @@ Modifica parziale del profilo: Safety Buffer (RF_CF_3), stima delle spese variab
 (RF_PRE_1), orizzonte di 30, 60 o 90 giorni (RF_CF_5), consenso all'assistente AI (RNF_PV_2).
 Vengono modificati solo i campi inviati.
 
+409 se il nuovo Safety Buffer porta lo STS a zero e `confirm_zero_sts` è falso: dopo la
+conferma dell'utente si ripete la richiesta con `confirm_zero_sts` vero.
+
 **Corpo:** `ProfileUpdate`
 
 | Codice | Descrizione |
@@ -399,6 +402,41 @@ transazione di rettifica (RF_SAL_1).
 ## Recurring rules
 
 SS3 – Voci ricorrenti (RF_CF_2).
+
+### `POST /api/v1/recurring-rules/preview` 🔒
+
+Anteprima di una nuova voce ricorrente prima del salvataggio (RF_CF_2): STS e livello di
+rischio prima e dopo, simulati in memoria. Con esito Attenzione o Critico
+`needs_confirmation` è vero: l'interfaccia mostra la Data Critica e chiede conferma. Nessun
+dato viene salvato (RNF_AF_1).
+
+400 e 404 come per la creazione.
+
+**Corpo:** `RecurringRuleCreate`
+
+| Codice | Descrizione |
+|---|---|
+| 200 | Operazione riuscita |
+| 401 | Token mancante, non valido, scaduto o revocato |
+| 409 | Saldo iniziale non ancora inserito |
+| 422 | Dati della richiesta non validi: `data` elenca i campi errati |
+
+### `POST /api/v1/recurring-rules/{rule_id}/preview` 🔒
+
+Anteprima della modifica dell'importo di una voce (RF_CF_2): STS e livello di rischio prima
+e dopo, simulati in memoria. Nessun dato viene salvato (RNF_AF_1).
+
+**Parametri:** `rule_id` (path, obbligatorio)
+
+**Corpo:** `AmountChangePreview`
+
+| Codice | Descrizione |
+|---|---|
+| 200 | Operazione riuscita |
+| 401 | Token mancante, non valido, scaduto o revocato |
+| 404 | Risorsa inesistente o appartenente a un altro utente |
+| 409 | Voce gestita da un obiettivo o da un piano a rate, o saldo iniziale mancante |
+| 422 | Dati della richiesta non validi: `data` elenca i campi errati |
 
 ### `POST /api/v1/recurring-rules` 🔒
 

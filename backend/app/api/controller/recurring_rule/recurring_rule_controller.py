@@ -7,25 +7,63 @@ from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from app.api.controller.profile.dependencies import CurrentUser
 from app.api.dto.common.response import APIResponse
 from app.api.dto.recurring_rule.schema import (
+    AmountChangePreview,
     RecurringRuleCreate,
     RecurringRuleRead,
     RecurringRuleUpdate,
+    RulePreviewRead,
     RuleStatus,
 )
 from app.core.dependencies import DbSession
+from app.core.openapi import error_responses
+from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
+from app.dao.simulation.simulation_dao import SimulationDAO
 from app.service.alert.alert_job import refresh_user_alerts
 from app.service.recurring_rule import messages as msg
 from app.service.recurring_rule.recurring_rule_service import RecurringRuleService
+from app.service.simulation.whatif_simulator import WhatIfSimulator
 
 router = APIRouter(prefix=msg.RULE_PREFIX, tags=[msg.RULE_TAG])
 
 
 def get_recurring_rule_service(db: DbSession) -> RecurringRuleService:
-    return RecurringRuleService(RecurringRuleDAO(db))
+    simulator = WhatIfSimulator(CashFlowDAO(db), SimulationDAO(db))
+    return RecurringRuleService(RecurringRuleDAO(db), simulator=simulator)
 
 
 Service = Annotated[RecurringRuleService, Depends(get_recurring_rule_service)]
+
+
+@router.post(
+    "/preview",
+    response_model=APIResponse[RulePreviewRead],
+    responses=error_responses({409: "Saldo iniziale non ancora inserito"}),
+)
+async def preview_new_rule(body: RecurringRuleCreate, user: CurrentUser, service: Service):
+    """Anteprima di una nuova voce ricorrente prima del salvataggio (RF_CF_2): STS e livello di
+    rischio prima e dopo, simulati in memoria. Con esito Attenzione o Critico
+    `needs_confirmation` è vero: l'interfaccia mostra la Data Critica e chiede conferma. Nessun
+    dato viene salvato (RNF_AF_1).
+
+    400 e 404 come per la creazione."""
+    return APIResponse.ok(await service.preview_impact(user.id_user, body))
+
+
+@router.post(
+    "/{rule_id}/preview",
+    response_model=APIResponse[RulePreviewRead],
+    responses=error_responses(
+        {409: "Voce gestita da un obiettivo o da un piano a rate, o saldo iniziale mancante"}
+    ),
+)
+async def preview_amount_change(
+    rule_id: int, body: AmountChangePreview, user: CurrentUser, service: Service
+):
+    """Anteprima della modifica dell'importo di una voce (RF_CF_2): STS e livello di rischio prima
+    e dopo, simulati in memoria. Nessun dato viene salvato (RNF_AF_1)."""
+    preview = await service.preview_impact(user.id_user, rule_id=rule_id, amount=body.amount)
+    return APIResponse.ok(preview)
 
 
 @router.post("", response_model=APIResponse[RecurringRuleRead], status_code=status.HTTP_201_CREATED)

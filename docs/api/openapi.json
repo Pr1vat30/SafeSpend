@@ -1686,7 +1686,7 @@
           "Profile"
         ],
         "summary": "Update Profile",
-        "description": "Modifica parziale del profilo: Safety Buffer (RF_CF_3), stima delle spese variabili\n(RF_PRE_1), orizzonte di 30, 60 o 90 giorni (RF_CF_5), consenso all'assistente AI (RNF_PV_2).\nVengono modificati solo i campi inviati.",
+        "description": "Modifica parziale del profilo: Safety Buffer (RF_CF_3), stima delle spese variabili\n(RF_PRE_1), orizzonte di 30, 60 o 90 giorni (RF_CF_5), consenso all'assistente AI (RNF_PV_2).\nVengono modificati solo i campi inviati.\n\n409 se il nuovo Safety Buffer porta lo STS a zero e `confirm_zero_sts` è falso: dopo la\nconferma dell'utente si ripete la richiesta con `confirm_zero_sts` vero.",
         "operationId": "update_profile_api_v1_profile_patch",
         "requestBody": {
           "content": {
@@ -1835,6 +1835,161 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/recurring-rules/preview": {
+      "post": {
+        "tags": [
+          "Recurring rules"
+        ],
+        "summary": "Preview New Rule",
+        "description": "Anteprima di una nuova voce ricorrente prima del salvataggio (RF_CF_2): STS e livello di\nrischio prima e dopo, simulati in memoria. Con esito Attenzione o Critico\n`needs_confirmation` è vero: l'interfaccia mostra la Data Critica e chiede conferma. Nessun\ndato viene salvato (RNF_AF_1).\n\n400 e 404 come per la creazione.",
+        "operationId": "preview_new_rule_api_v1_recurring_rules_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecurringRuleCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operazione riuscita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_RulePreviewRead_"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Saldo iniziale non ancora inserito",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dati della richiesta non validi: `data` elenca i campi errati",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token mancante, non valido, scaduto o revocato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/recurring-rules/{rule_id}/preview": {
+      "post": {
+        "tags": [
+          "Recurring rules"
+        ],
+        "summary": "Preview Amount Change",
+        "description": "Anteprima della modifica dell'importo di una voce (RF_CF_2): STS e livello di rischio prima\ne dopo, simulati in memoria. Nessun dato viene salvato (RNF_AF_1).",
+        "operationId": "preview_amount_change_api_v1_recurring_rules__rule_id__preview_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AmountChangePreview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operazione riuscita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_RulePreviewRead_"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Voce gestita da un obiettivo o da un piano a rate, o saldo iniziale mancante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dati della richiesta non validi: `data` elenca i campi errati",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token mancante, non valido, scaduto o revocato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Risorsa inesistente o appartenente a un altro utente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/recurring-rules": {
@@ -4437,6 +4592,50 @@
         "type": "object",
         "title": "APIResponse[RecurringRuleRead]"
       },
+      "APIResponse_RulePreviewRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "default": "Success"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RulePreviewRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "APIResponse[RulePreviewRead]"
+      },
       "APIResponse_SimulationContextRead_": {
         "properties": {
           "success": {
@@ -5285,6 +5484,28 @@
         "title": "AlternativesRequest",
         "description": "UC_RF_PRE_3, step 3: the simulated expense and the parameters of the modes to compare.\n\nThe immediate mode is always compared; the postponed one when a date (or the next income)\nis given; the one in installments when the number of installments and the TAEG are given."
       },
+      "AmountChangePreview": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount"
+        ],
+        "title": "AmountChangePreview",
+        "description": "New amount of an existing rule, to preview before saving it (RF_CF_2)."
+      },
       "AppliedOptionRead": {
         "properties": {
           "mode": {
@@ -5904,6 +6125,14 @@
             "format": "date",
             "title": "Reconciliation Date"
           },
+          "days_since_reconciliation": {
+            "type": "integer",
+            "title": "Days Since Reconciliation"
+          },
+          "reconciliation_reminder": {
+            "type": "boolean",
+            "title": "Reconciliation Reminder"
+          },
           "safety_buffer": {
             "type": "string",
             "title": "Safety Buffer"
@@ -5928,17 +6157,24 @@
             },
             "type": "array",
             "title": "Alerts"
+          },
+          "pending_incomes": {
+            "type": "integer",
+            "title": "Pending Incomes"
           }
         },
         "type": "object",
         "required": [
           "reconciled_balance",
           "reconciliation_date",
+          "days_since_reconciliation",
+          "reconciliation_reminder",
           "safety_buffer",
           "projection",
           "sts_from_planned_income",
           "upcoming_expenses",
-          "alerts"
+          "alerts",
+          "pending_incomes"
         ],
         "title": "DashboardRead"
       },
@@ -6820,11 +7056,16 @@
               }
             ],
             "title": "Ai Consent"
+          },
+          "confirm_zero_sts": {
+            "type": "boolean",
+            "title": "Confirm Zero Sts",
+            "default": false
           }
         },
         "type": "object",
         "title": "ProfileUpdate",
-        "description": "Partial update of the financial profile. Only the fields sent are changed.\n\n- safety_buffer: RF_CF_3\n- estimated_variable_expenses: RF_AUT_5 / RF_PRE_1 (send null to remove the estimate)\n- horizon_days: RF_CF_5 (30, 60 or 90)\n- ai_consent: RNF_PV_2 (explicit and revocable)"
+        "description": "Partial update of the financial profile. Only the fields sent are changed.\n\n- safety_buffer: RF_CF_3\n- estimated_variable_expenses: RF_AUT_5 / RF_PRE_1 (send null to remove the estimate)\n- horizon_days: RF_CF_5 (30, 60 or 90)\n- ai_consent: RNF_PV_2 (explicit and revocable)\n- confirm_zero_sts: RF_CF_3, true after the user confirmed a Safety Buffer that brings\n  STS to zero (otherwise 409)"
       },
       "ProjectionRead": {
         "properties": {
@@ -7433,6 +7674,51 @@
         ],
         "title": "RegisterRequest",
         "description": "RF_AUT_1. Privacy, non-advice disclaimer and age of majority are mandatory (RNF_LE_1)."
+      },
+      "RulePreviewRead": {
+        "properties": {
+          "safe_to_spend_before": {
+            "type": "string",
+            "title": "Safe To Spend Before"
+          },
+          "risk_level_before": {
+            "type": "string",
+            "title": "Risk Level Before"
+          },
+          "safe_to_spend_after": {
+            "type": "string",
+            "title": "Safe To Spend After"
+          },
+          "risk_level_after": {
+            "type": "string",
+            "title": "Risk Level After"
+          },
+          "minimum_balance_after": {
+            "type": "string",
+            "title": "Minimum Balance After"
+          },
+          "critical_date_after": {
+            "type": "string",
+            "format": "date",
+            "title": "Critical Date After"
+          },
+          "needs_confirmation": {
+            "type": "boolean",
+            "title": "Needs Confirmation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "safe_to_spend_before",
+          "risk_level_before",
+          "safe_to_spend_after",
+          "risk_level_after",
+          "minimum_balance_after",
+          "critical_date_after",
+          "needs_confirmation"
+        ],
+        "title": "RulePreviewRead",
+        "description": "STS and risk level before and after the rule (RF_CF_2). With Attenzione or Critico the\nclient shows the Data Critica and asks for confirmation before saving."
       },
       "SimulationContextRead": {
         "properties": {

@@ -46,10 +46,12 @@ async def update_profile(body: ProfileUpdate, user: CurrentUser, service: Profil
     """Modifica parziale del profilo: Safety Buffer (RF_CF_3), stima delle spese variabili
     (RF_PRE_1), orizzonte di 30, 60 o 90 giorni (RF_CF_5), consenso all'assistente AI (RNF_PV_2).
     Vengono modificati solo i campi inviati.
+
+    409 se il nuovo Safety Buffer porta lo STS a zero e `confirm_zero_sts` è falso: dopo la
+    conferma dell'utente si ripete la richiesta con `confirm_zero_sts` vero.
     """
-    return APIResponse.ok(
-        await service.update_profile(user, body.changes()), message=msg.PROFILE_UPDATED
-    )
+    profile = await service.update_profile(user, body.changes(), body.confirm_zero_sts)
+    return APIResponse.ok(profile, message=msg.PROFILE_UPDATED)
 
 
 @router.get(

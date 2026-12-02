@@ -16,7 +16,12 @@ from app.api.dto.simulation.schema import SimulationContextRead, SimulationRead,
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.simulation.simulation_dao import SimulationDAO
-from app.service.cashflow.cashflow_service import CashFlowService, HypotheticalExpense
+from app.service.cashflow.cashflow_service import (
+    CashFlowService,
+    HypotheticalExpense,
+    HypotheticalRecurringRule,
+    RecurringAmountChange,
+)
 from app.service.simulation import messages as msg
 
 
@@ -85,6 +90,22 @@ class WhatIfSimulator:
             suggest_alternatives=with_expense.risk_level != "Sostenibile",
         )
 
+    async def evaluate_rule_impact(
+        self,
+        id_user: int,
+        today: date,
+        scenario: HypotheticalRecurringRule | RecurringAmountChange,
+    ) -> tuple[ProjectionRead, ProjectionRead]:
+        """Projection without and with a new recurring rule, or a new amount of an existing one,
+        on the same data: the preview of SS3 before saving (RF_CF_2, SDD 4.3 previewImpact).
+        Nothing is saved (RNF_AF_1)."""
+        async with self.cashflow_dao.projection_reader() as reader:
+            if await reader.get_reconciled_balance(id_user, today) is None:
+                raise ConflictError(msg.SETUP_REQUIRED)
+            before = await self.evaluate_scenario(id_user, today, None, reader)
+            after = await self.evaluate_scenario(id_user, today, scenario, reader)
+        return before, after
+
     @staticmethod
     def create_scenario(data: SimulationRequest) -> HypotheticalExpense:
         """In-memory scenario: never saved (RNF_AF_1)."""
@@ -94,7 +115,7 @@ class WhatIfSimulator:
         self,
         id_user: int,
         today: date,
-        scenario: HypotheticalExpense | None,
+        scenario: HypotheticalExpense | HypotheticalRecurringRule | RecurringAmountChange | None,
         reader: CashFlowDAO,
     ) -> ProjectionRead:
         """Projection, Saldo Minimo, Data Critica, STS and risk level (RF_CF_1, RF_PRE_4)."""

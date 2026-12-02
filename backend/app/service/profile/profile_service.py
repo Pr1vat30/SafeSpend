@@ -2,6 +2,7 @@
 
 import csv
 import io
+from collections.abc import Awaitable, Callable
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -32,11 +33,16 @@ class ProfileService:
         profiles: FinancialProfileDAO,
         snapshots: BalanceSnapshotReader,
         export: UserDataExportDAO,
+        minimum_balance: Callable[[int], Awaitable[Decimal | None]] | None = None,
     ):
+        """`minimum_balance(id_user)` is the Saldo Minimo of the current projection, from the Cash
+        Flow Engine (SS2), or None without an initial balance; it is injected so SS1 does not
+        depend on SS2 (SDD 3.2)."""
         self.users = users
         self.profiles = profiles
         self.snapshots = snapshots
         self.export = export
+        self.minimum_balance = minimum_balance
 
     async def _profile_of(self, user: User) -> FinancialProfile:
         profile = await self.profiles.get(user.id_user)
@@ -71,14 +77,26 @@ class ProfileService:
         await self.snapshots.create_first_snapshot(user.id_user, data.current_balance, today_rome())
         return await self.get_profile(user)
 
-    async def update_profile(self, user: User, changes: dict) -> ProfileRead:
+    async def update_profile(
+        self, user: User, changes: dict, confirm_zero_sts: bool = False
+    ) -> ProfileRead:
         """Partial update: Safety Buffer (RF_CF_3), estimate (RF_PRE_1), horizon (RF_CF_5),
         AI consent (RNF_PV_2, revocable at any time).
 
-        RF_CF_3 also asks for a confirmation when the new Safety Buffer brings STS to zero: that
-        check needs the Cash Flow Engine (B-01, LT) and is added once it is available.
+        RF_CF_3: a new Safety Buffer that brings STS (Saldo Minimo − Safety Buffer) to zero is
+        saved only after the user's confirmation (409 otherwise).
         """
         profile = await self._profile_of(user)
+        new_buffer = changes.get("safety_buffer")
+        if (
+            new_buffer is not None
+            and new_buffer != profile.safety_buffer
+            and not confirm_zero_sts
+            and self.minimum_balance is not None
+        ):
+            minimum = await self.minimum_balance(user.id_user)
+            if minimum is not None and minimum - new_buffer <= 0:
+                raise ConflictError(msg.ZERO_STS_CONFIRM)
         for field, value in changes.items():
             setattr(profile, field, value)
         if changes:

@@ -34,3 +34,6 @@ SETUP_ALREADY_DONE = (
 AMOUNT_NOT_NEGATIVE = "L'importo deve essere maggiore o uguale a zero"
 AMOUNT_TWO_DECIMALS = "L'importo può avere al massimo due decimali"
 HORIZON_NOT_ALLOWED = "L'orizzonte deve essere di 30, 60 o 90 giorni"
+ZERO_STS_CONFIRM = (
+    "Con questo Safety Buffer il Safe-to-Spend diventa zero: conferma per salvarlo comunque"
+)

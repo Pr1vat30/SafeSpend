@@ -165,12 +165,15 @@ class ProfileUpdate(BaseModel):
     - estimated_variable_expenses: RF_AUT_5 / RF_PRE_1 (send null to remove the estimate)
     - horizon_days: RF_CF_5 (30, 60 or 90)
     - ai_consent: RNF_PV_2 (explicit and revocable)
+    - confirm_zero_sts: RF_CF_3, true after the user confirmed a Safety Buffer that brings
+      STS to zero (otherwise 409)
     """
 
     safety_buffer: Decimal | None = None
     estimated_variable_expenses: Decimal | None = None
     horizon_days: int | None = None
     ai_consent: bool | None = None
+    confirm_zero_sts: bool = False
 
     @field_validator("safety_buffer", "estimated_variable_expenses")
     @classmethod
@@ -194,7 +197,11 @@ class ProfileUpdate(BaseModel):
 
     def changes(self) -> dict:
         """Only the fields actually sent by the client."""
-        return {field: getattr(self, field) for field in self.model_fields_set}
+        return {
+            field: getattr(self, field)
+            for field in self.model_fields_set
+            if field != "confirm_zero_sts"
+        }
 
 
 class DeleteAccountRequest(BaseModel):
