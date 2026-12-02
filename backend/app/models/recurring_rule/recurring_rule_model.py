@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.common.base import Base
 
 
-class RecurringRuleModel(Base):
+class RecurringRule(Base):
     __tablename__ = "recurring_rule"
 
     id_recurring_rule: Mapped[int] = mapped_column(

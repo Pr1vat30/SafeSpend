@@ -7,7 +7,7 @@ from decimal import Decimal
 from sqlalchemy import or_, select, text
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession
 
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 
 
 @dataclass(frozen=True)
@@ -124,8 +124,8 @@ class CashFlowDAO:
 
     async def get_recurring_rules(
         self, id_user: int, start_date: date, end_date: date
-    ) -> list[RecurringRuleModel]:
-        rule = RecurringRuleModel
+    ) -> list[RecurringRule]:
+        rule = RecurringRule
 
         query = (
             select(rule)
@@ -145,8 +145,8 @@ class CashFlowDAO:
         result = await self.db.scalars(query)
         return list(result.all())
 
-    async def get_income_rules(self, id_user: int, as_of: date) -> list[RecurringRuleModel]:
-        rule = RecurringRuleModel
+    async def get_income_rules(self, id_user: int, as_of: date) -> list[RecurringRule]:
+        rule = RecurringRule
 
         query = select(rule).where(
             rule.id_user == id_user,

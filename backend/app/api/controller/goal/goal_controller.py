@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status
 
 from app.api.controller.profile.dependencies import CurrentUser
-from app.api.dto.goal.goals_dto import (
+from app.api.dto.goal.schema import (
     GoalContributionDTO,
     GoalCreateDTO,
     GoalExtendDeadlineDTO,
@@ -15,7 +15,7 @@ from app.dao.goal.goal_dao import GoalDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.category_dao import CategoryDAO
 from app.dao.transaction.transaction_dao import TransactionDAO
-from app.service.goal.goals_service import GoalService
+from app.service.goal.goal_service import GoalService
 
 
 def get_goal_service(db: DbSession) -> GoalService:

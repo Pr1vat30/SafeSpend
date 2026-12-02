@@ -1,22 +1,30 @@
-"""Import every model here so metadata is complete (e.g. for future migrations)."""
+"""Import every model here so metadata is complete (e.g. for future migrations).
 
-from app.models.achievements import Achievement, UserAchievement  # noqa: F401
-from app.models.alert.alert_model import AlertModel  # noqa: F401
+The table `daily_sts` has no ORM model: DailyStsDAO accesses it with plain SQL.
+"""
+
+from app.models.achievement import Achievement, UserAchievement
+from app.models.alert.alert_model import Alert
 from app.models.common.base import Base
-from app.models.goal import Goal  # noqa: F401
-from app.models.planned_transaction import planned_transaction_model  # noqa: F401
+from app.models.goal import Goal
+from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
 from app.models.profile.profile_model import FinancialProfile, User
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.models.transaction.balance_snapshot_model import BalanceSnapshot
 from app.models.transaction.category_model import Category
 from app.models.transaction.transaction_model import Transaction
 
 __all__ = [
+    "Achievement",
+    "Alert",
     "BalanceSnapshot",
     "Base",
     "Category",
     "FinancialProfile",
-    "RecurringRuleModel",
+    "Goal",
+    "PlannedTransaction",
+    "RecurringRule",
     "Transaction",
     "User",
+    "UserAchievement",
 ]

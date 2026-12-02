@@ -6,11 +6,11 @@ from unittest.mock import AsyncMock
 import pytest
 from httpx import AsyncClient
 
-from app.api.controller.achievements.achievements_controller import get_achievement_service
-from app.api.controller.goal.goals_controller import get_goal_service
+from app.api.controller.achievement.achievement_controller import get_achievement_service
+from app.api.controller.goal.goal_controller import get_goal_service
 from app.api.controller.profile.dependencies import get_current_user
-from app.api.dto.achievements.achievements_dto import AchievementStatusDTO
-from app.api.dto.goal.goals_dto import GoalListResponseDTO, GoalResponseDTO
+from app.api.dto.achievement.schema import AchievementStatusDTO
+from app.api.dto.goal.schema import GoalListResponseDTO, GoalResponseDTO
 from app.main import app
 
 

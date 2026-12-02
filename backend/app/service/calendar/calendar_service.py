@@ -21,8 +21,8 @@ from typing import Protocol
 from app.api.dto.calendar.schema import CalendarDay, CalendarEntry, CalendarMonth
 from app.api.dto.cashflow.schema import DailyBalanceRead
 from app.core.exceptions import ConflictError
-from app.models.planned_transaction.planned_transaction_model import PlannedTransactionModel
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import CashFlowResult
 from app.service.cashflow.recurrences import expand_occurrences
 
@@ -41,7 +41,7 @@ class RuleReader(Protocol):
 
     async def list_by_user(
         self, user_id: int, status: str | None = None
-    ) -> list[RecurringRuleModel]: ...
+    ) -> list[RecurringRule]: ...
 
 
 class PlannedReader(Protocol):
@@ -54,7 +54,7 @@ class PlannedReader(Protocol):
         type: str | None = None,
         date_from: date | None = None,
         date_to: date | None = None,
-    ) -> list[PlannedTransactionModel]: ...
+    ) -> list[PlannedTransaction]: ...
 
 
 class CategoryReader(Protocol):
@@ -75,7 +75,7 @@ class CashFlow(Protocol):
     async def calculate_cash_flow_result(self, id_user: int, as_of: date) -> CashFlowResult: ...
 
 
-def _rule_entry(rule: RecurringRuleModel, categories: dict[int, str]) -> CalendarEntry:
+def _rule_entry(rule: RecurringRule, categories: dict[int, str]) -> CalendarEntry:
     return CalendarEntry(
         source="recurring",
         source_id=rule.id_recurring_rule,
@@ -89,7 +89,7 @@ def _rule_entry(rule: RecurringRuleModel, categories: dict[int, str]) -> Calenda
     )
 
 
-def _planned_entry(planned: PlannedTransactionModel, categories: dict[int, str]) -> CalendarEntry:
+def _planned_entry(planned: PlannedTransaction, categories: dict[int, str]) -> CalendarEntry:
     return CalendarEntry(
         source="planned",
         source_id=planned.id_planned_transaction,

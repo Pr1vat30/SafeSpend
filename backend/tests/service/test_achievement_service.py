@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from app.service.achievements.achievements_service import AchievementService
+from app.service.achievement.achievement_service import AchievementService
 
 ROME_TZ = ZoneInfo("Europe/Rome")
 

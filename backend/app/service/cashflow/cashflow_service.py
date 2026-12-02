@@ -8,7 +8,7 @@ from typing import Literal
 from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
 from app.core.exceptions import AppException, ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.forecast_engine import ForecastEngine
 from app.service.cashflow.forecast_strategy import Percentile75Strategy
 from app.service.cashflow.recurrences import expand_occurrences
@@ -43,7 +43,7 @@ class CashFlowResult:
     projection: ProjectionRead
     safety_buffer: Decimal
     planned_movements: list[PlannedMovement]
-    recurring_rules: list[RecurringRuleModel]
+    recurring_rules: list[RecurringRule]
 
 
 class CashFlowService:
@@ -110,7 +110,7 @@ class CashFlowService:
             if scenario.end_date is not None and scenario.end_date < scenario.first_occurrence_date:
                 raise ValueError("La data di fine precede la prima occorrenza.")
 
-            proposed_rule = RecurringRuleModel(
+            proposed_rule = RecurringRule(
                 type=scenario.type,
                 amount=scenario.amount,
                 frequency=scenario.frequency,
@@ -195,7 +195,7 @@ class CashFlowService:
     @staticmethod
     def build_daily_changes(
         planned_movements: list[PlannedMovement],
-        recurring_rules: list[RecurringRuleModel],
+        recurring_rules: list[RecurringRule],
         start_date: date,
         end_date: date,
         *,
@@ -264,7 +264,7 @@ class CashFlowService:
         )
 
     @staticmethod
-    def get_next_income_date(income_rules: list[RecurringRuleModel], as_of: date) -> date | None:
+    def get_next_income_date(income_rules: list[RecurringRule], as_of: date) -> date | None:
         next_income_date = None
         max_days_between_occurrences = {"weekly": 7, "monthly": 31, "yearly": 366}
 

@@ -5,10 +5,10 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from app.api.dto.goal.goals_dto import GoalCreateDTO, GoalExtendDeadlineDTO
+from app.api.dto.goal.schema import GoalCreateDTO, GoalExtendDeadlineDTO
 from app.core.exceptions import NotFoundError
 from app.models.goal.goal_model import Goal
-from app.service.goal.goals_service import GoalService
+from app.service.goal.goal_service import GoalService
 
 
 def _build_service(goal_dao: AsyncMock) -> GoalService:

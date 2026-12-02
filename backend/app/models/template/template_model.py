@@ -6,7 +6,7 @@ Map a table defined in `database/schema.sql`, then export the class from `app/mo
 from app.models.common.base import Base
 
 
-class TemplateModel(Base):
+class Template(Base):
     __abstract__ = True  # remove when mapping a real table
 
     # __tablename__ = "<table_name>"

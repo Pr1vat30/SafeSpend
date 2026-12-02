@@ -2,8 +2,8 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from app.api.dto.achievements.achievements_dto import AchievementStatusDTO
-from app.dao.achievements.achievement_dao import AchievementDAO
+from app.api.dto.achievement.schema import AchievementStatusDTO
+from app.dao.achievement.achievement_dao import AchievementDAO
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO

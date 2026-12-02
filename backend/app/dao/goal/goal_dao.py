@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.goal.goal_model import Goal
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.models.transaction.transaction_model import Transaction
 
 
@@ -33,11 +33,11 @@ class GoalDAO:
         stmt = (
             select(func.coalesce(func.sum(Transaction.amount), 0))
             .join(
-                RecurringRuleModel,
-                Transaction.id_recurring_rule == RecurringRuleModel.id_recurring_rule,
+                RecurringRule,
+                Transaction.id_recurring_rule == RecurringRule.id_recurring_rule,
             )
             .where(
-                RecurringRuleModel.id_goal == goal_id,
+                RecurringRule.id_goal == goal_id,
                 Transaction.id_user == user_id,
             )
         )
@@ -46,10 +46,10 @@ class GoalDAO:
 
     async def get_linked_rule_id(self, goal_id: int, user_id: int) -> int | None:
         stmt = (
-            select(RecurringRuleModel.id_recurring_rule)
+            select(RecurringRule.id_recurring_rule)
             .where(
-                RecurringRuleModel.id_goal == goal_id,
-                RecurringRuleModel.id_user == user_id,
+                RecurringRule.id_goal == goal_id,
+                RecurringRule.id_user == user_id,
             )
             .limit(1)
         )

@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 from app.api.dto.recurring_rule.schema import RecurringRuleCreate, RecurringRuleUpdate
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 
 # Messages are local to the module: `constants/messages.py` is a shared file (PM approval needed).
 RULE_NOT_FOUND = "Voce ricorrente non trovata"
@@ -41,26 +41,24 @@ class RecurringRuleService:
         self.dao = dao
         self._today = today
 
-    async def create(self, user_id: int, data: RecurringRuleCreate) -> RecurringRuleModel:
+    async def create(self, user_id: int, data: RecurringRuleCreate) -> RecurringRule:
         await self._check_category(user_id, data.id_category, data.type)
         self._check_first_date(data.first_occurrence_date)
         self._check_end_date(data.first_occurrence_date, data.end_date)
-        rule = RecurringRuleModel(id_user=user_id, **data.model_dump())
+        rule = RecurringRule(id_user=user_id, **data.model_dump())
         return await self.dao.add(rule)
 
     async def list_for_user(self, user_id: int, status: str | None = None):
         return await self.dao.list_by_user(user_id, status)
 
-    async def get(self, user_id: int, rule_id: int) -> RecurringRuleModel:
+    async def get(self, user_id: int, rule_id: int) -> RecurringRule:
         rule = await self.dao.get_by_id_for_user(rule_id, user_id)
         if rule is None:
             # Also returned for rules of other users, so their existence is not revealed.
             raise NotFoundError(RULE_NOT_FOUND)
         return rule
 
-    async def update(
-        self, user_id: int, rule_id: int, data: RecurringRuleUpdate
-    ) -> RecurringRuleModel:
+    async def update(self, user_id: int, rule_id: int, data: RecurringRuleUpdate) -> RecurringRule:
         rule = await self._get_editable(user_id, rule_id)
         changes = data.model_dump(exclude_unset=True)
 
@@ -90,14 +88,14 @@ class RecurringRuleService:
             setattr(rule, field, value)
         return await self.dao.save(rule)
 
-    async def suspend(self, user_id: int, rule_id: int) -> RecurringRuleModel:
+    async def suspend(self, user_id: int, rule_id: int) -> RecurringRule:
         rule = await self._get_editable(user_id, rule_id)
         if rule.status != "active":
             raise ConflictError(ONLY_ACTIVE_CAN_SUSPEND)
         rule.status = "suspended"
         return await self.dao.save(rule)
 
-    async def resume(self, user_id: int, rule_id: int) -> RecurringRuleModel:
+    async def resume(self, user_id: int, rule_id: int) -> RecurringRule:
         rule = await self._get_editable(user_id, rule_id)
         if rule.status != "suspended":
             raise ConflictError(ONLY_SUSPENDED_CAN_RESUME)
@@ -112,7 +110,7 @@ class RecurringRuleService:
 
     # -- helpers -----------------------------------------------------------------------------
 
-    async def _get_editable(self, user_id: int, rule_id: int) -> RecurringRuleModel:
+    async def _get_editable(self, user_id: int, rule_id: int) -> RecurringRule:
         rule = await self.get(user_id, rule_id)
         if rule.is_installment or rule.id_goal is not None:
             raise ConflictError(MANAGED_ELSEWHERE)

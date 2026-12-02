@@ -1,13 +1,13 @@
 from fastapi import APIRouter, Depends, status
 
 from app.api.controller.profile.dependencies import CurrentUser
-from app.api.dto.achievements.achievements_dto import AchievementListResponseDTO
+from app.api.dto.achievement.schema import AchievementListResponseDTO
 from app.core.dependencies import DbSession
-from app.dao.achievements.achievement_dao import AchievementDAO
+from app.dao.achievement.achievement_dao import AchievementDAO
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
-from app.service.achievements.achievements_service import AchievementService
+from app.service.achievement.achievement_service import AchievementService
 
 
 def get_achievement_service(db: DbSession) -> AchievementService:

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.common.base import Base
 
 
-class PlannedTransactionModel(Base):
+class PlannedTransaction(Base):
     __tablename__ = "planned_transaction"
 
     id_planned_transaction: Mapped[int] = mapped_column(

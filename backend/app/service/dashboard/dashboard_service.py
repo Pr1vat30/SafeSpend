@@ -6,7 +6,7 @@ from app.api.dto.dashboard.schema import DashboardAlertRead, DashboardRead, Upco
 from app.core.exceptions import ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement
 from app.dao.dashboard.dashboard_dao import DashboardDAO
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import CashFlowService
 from app.service.cashflow.recurrences import expand_occurrences
 
@@ -47,7 +47,7 @@ class DashboardService:
     @staticmethod
     def get_upcoming_expenses(
         planned_movements: list[PlannedMovement],
-        recurring_rules: list[RecurringRuleModel],
+        recurring_rules: list[RecurringRule],
         start_date: date,
         end_date: date,
     ) -> list[UpcomingExpenseRead]:

@@ -3,7 +3,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from app.api.dto.goal.goals_dto import (
+from app.api.dto.goal.schema import (
     GoalContributionDTO,
     GoalCreateDTO,
     GoalExtendDeadlineDTO,
@@ -18,7 +18,7 @@ from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.category_dao import CategoryDAO
 from app.dao.transaction.transaction_dao import TransactionDAO
 from app.models.goal.goal_model import Goal
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import CashFlowService
 
 ROME_TZ = ZoneInfo("Europe/Rome")
@@ -267,9 +267,9 @@ class GoalService:
 
     async def _create_linked_saving_rule(
         self, user_id: int, goal: Goal, start_date: date
-    ) -> RecurringRuleModel:
+    ) -> RecurringRule:
         category_id = await self._get_saving_category_id(user_id)
-        rule = RecurringRuleModel(
+        rule = RecurringRule(
             id_user=user_id,
             id_category=category_id,
             id_goal=goal.id_goal,

@@ -25,7 +25,7 @@ from app.api.dto.planned_transaction.schema import (
 )
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
-from app.models.planned_transaction.planned_transaction_model import PlannedTransactionModel
+from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
 from app.service.scheduler.occurrences import add_months
 
 # Messages are local to the module: `constants/messages.py` is a shared file (PM approval needed).
@@ -66,7 +66,7 @@ class PlannedTransactionService:
     async def create(self, user_id: int, data: PlannedTransactionCreate) -> PlannedTransactionRead:
         await self._check_category(user_id, data.id_category, data.type)
         self._check_date(data.planned_date)
-        planned = PlannedTransactionModel(id_user=user_id, status="planned", **data.model_dump())
+        planned = PlannedTransaction(id_user=user_id, status="planned", **data.model_dump())
         planned = await self.dao.add(planned)
         return PlannedTransactionRead.model_validate(planned)
 
@@ -155,7 +155,7 @@ class PlannedTransactionService:
 
     # -- helpers -----------------------------------------------------------------------------
 
-    async def _get_model(self, user_id: int, planned_id: int) -> PlannedTransactionModel:
+    async def _get_model(self, user_id: int, planned_id: int) -> PlannedTransaction:
         planned = await self.dao.get_by_id_for_user(planned_id, user_id)
         if planned is None:
             # Also returned for transactions of other users, so their existence is not revealed.
