@@ -61,8 +61,8 @@ class WhatIfSimulator:
                 raise ConflictError(msg.SETUP_REQUIRED)
 
             # Step 4: validate and build the scenario in memory
-            await self._check_category(reader, id_user, data.id_category)
-            self._check_date(data.expense_date, today, settings.horizon_days)
+            await self.check_category(reader, id_user, data.id_category)
+            self.check_date(data.expense_date, today, settings.horizon_days)
             scenario = self.create_scenario(data)
 
             # Steps 5–6: projection without and with the expense, on the same data
@@ -108,13 +108,13 @@ class WhatIfSimulator:
         """The scenario lives only in memory: once the request ends it is gone."""
         del scenario
 
-    async def _check_category(self, reader: CashFlowDAO, id_user: int, id_category: int) -> None:
+    async def check_category(self, reader: CashFlowDAO, id_user: int, id_category: int) -> None:
         dao = SimulationDAO(reader.db)  # same consistent read as the projection
         if not await dao.is_usable_expense_category(id_user, id_category):
             raise NotFoundError(msg.CATEGORY_NOT_FOUND)
 
     @classmethod
-    def _check_date(cls, expense_date: date, today: date, horizon_days: int) -> None:
+    def check_date(cls, expense_date: date, today: date, horizon_days: int) -> None:
         # 4.b1: date before today or after the end of the horizon
         if not today <= expense_date <= cls._horizon_end(today, horizon_days):
             raise SimulationInputError(msg.DATE_OUT_OF_HORIZON)

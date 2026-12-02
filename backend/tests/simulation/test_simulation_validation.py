@@ -62,7 +62,7 @@ def test_amount_not_a_number(amount):
     ],
 )
 def test_date_inside_the_horizon(expense_date, horizon_days):
-    WhatIfSimulator._check_date(expense_date, TODAY, horizon_days)
+    WhatIfSimulator.check_date(expense_date, TODAY, horizon_days)
 
 
 @pytest.mark.parametrize(
@@ -75,7 +75,7 @@ def test_date_inside_the_horizon(expense_date, horizon_days):
 )
 def test_date_outside_the_horizon(expense_date, horizon_days):
     with pytest.raises(SimulationInputError, match=msg.DATE_OUT_OF_HORIZON):
-        WhatIfSimulator._check_date(expense_date, TODAY, horizon_days)
+        WhatIfSimulator.check_date(expense_date, TODAY, horizon_days)
 
 
 def test_scenario_is_only_in_memory():
