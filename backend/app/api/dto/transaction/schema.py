@@ -1,4 +1,4 @@
-"""Transaction DTOs: input validation and response bodies."""
+"""Transaction DTOs (RF_TRA_1-4): input validation and response bodies."""
 
 from datetime import date, datetime
 from decimal import Decimal

@@ -1,7 +1,16 @@
-"""User-facing messages of the transaction module."""
+"""User-facing messages and route metadata of the transaction module (SS3), in Italian
+(RNF_IN_2)."""
 
 from datetime import date
 from decimal import Decimal
+
+RECONCILIATION_TAG = "Reconciliations"
+RECONCILIATION_PREFIX = "/reconciliations"
+CATEGORY_TAG = "Categories"
+CATEGORY_PREFIX = "/categories"
+TRANSACTION_TAG = "Transactions"
+TRANSACTION_PREFIX = "/transactions"
+
 
 CATEGORY_NOT_FOUND = "Categoria non trovata"
 CATEGORY_TYPE_MISMATCH = "La categoria scelta non è valida per questo tipo di transazione"

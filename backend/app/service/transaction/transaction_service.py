@@ -1,4 +1,4 @@
-"""Transaction business logic: validation against categories, filters and totals.
+"""Transaction business logic (RF_TRA_1-4): validation against categories, filters and totals.
 
 INTEGRATION WITH THE CASH FLOW ENGINE (not in `main` yet; nothing is implemented or stubbed here)
 Balance, Safe-to-Spend (STS) and projections are not computed by this module. The `transaction`

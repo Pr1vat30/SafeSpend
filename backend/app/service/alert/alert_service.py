@@ -17,9 +17,7 @@ from datetime import UTC, date, datetime
 from app.core.exceptions import ConflictError, NotFoundError
 from app.dao.alert.alert_dao import AlertDAO
 from app.models.alert.alert_model import Alert
-
-ALERT_NOT_FOUND = "Avviso non trovato"
-ALERT_ALREADY_RESOLVED = "L'avviso è già stato risolto"
+from app.service.alert import messages as msg
 
 
 class AlertService:
@@ -36,9 +34,9 @@ class AlertService:
         alert = await self.dao.get_by_id_for_user(alert_id, user_id)
         if alert is None:
             # Also returned for alerts of other users, so their existence is not revealed.
-            raise NotFoundError(ALERT_NOT_FOUND)
+            raise NotFoundError(msg.ALERT_NOT_FOUND)
         if alert.status == "resolved":
-            raise ConflictError(ALERT_ALREADY_RESOLVED)
+            raise ConflictError(msg.ALERT_ALREADY_RESOLVED)
         if alert.status == "read":
             return alert  # idempotent
         return await self.dao.update_status(alert, "read")

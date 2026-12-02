@@ -1,4 +1,4 @@
-"""Category DTOs."""
+"""Category DTOs (RF_TRA_6)."""
 
 from datetime import datetime
 

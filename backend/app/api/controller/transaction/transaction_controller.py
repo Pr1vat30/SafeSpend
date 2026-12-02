@@ -1,4 +1,4 @@
-"""Transaction routes: HTTP layer only, business rules live in `TransactionService`."""
+"""Transaction routes (RF_TRA_1-4): HTTP layer only, business rules live in `TransactionService`."""
 
 from datetime import date
 from typing import Annotated
@@ -20,9 +20,10 @@ from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
 from app.dao.transaction.category_dao import CategoryDAO
 from app.dao.transaction.transaction_dao import TransactionDAO
 from app.service.alert.alert_job import refresh_user_alerts
+from app.service.transaction import messages as msg
 from app.service.transaction.transaction_service import TransactionService
 
-router = APIRouter(prefix="/transactions", tags=["Transactions"])
+router = APIRouter(prefix=msg.TRANSACTION_PREFIX, tags=[msg.TRANSACTION_TAG])
 
 
 def get_transaction_service(db: DbSession) -> TransactionService:

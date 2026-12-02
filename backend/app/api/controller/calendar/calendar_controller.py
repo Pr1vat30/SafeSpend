@@ -15,10 +15,11 @@ from app.dao.planned_transaction.planned_transaction_dao import PlannedTransacti
 from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.category_dao import CategoryDAO
+from app.service.calendar import messages as msg
 from app.service.calendar.calendar_service import CalendarService
 from app.service.cashflow.cashflow_service import CashFlowService
 
-router = APIRouter(prefix="/calendar", tags=["Calendar"])
+router = APIRouter(prefix=msg.CALENDAR_PREFIX, tags=[msg.CALENDAR_TAG])
 
 # Year from 1000: `date` has no year 0, so "0000-05" would otherwise fail with a 500.
 MONTH_PATTERN = r"^[1-9]\d{3}-(0[1-9]|1[0-2])$"

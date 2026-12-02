@@ -19,9 +19,10 @@ from app.api.dto.planned_transaction.schema import (
 from app.core.dependencies import DbSession
 from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
 from app.service.alert.alert_job import refresh_user_alerts
+from app.service.planned_transaction import messages as msg
 from app.service.planned_transaction.planned_transaction_service import PlannedTransactionService
 
-router = APIRouter(prefix="/planned-transactions", tags=["Planned transactions"])
+router = APIRouter(prefix=msg.PLANNED_PREFIX, tags=[msg.PLANNED_TAG])
 
 
 def get_planned_transaction_service(db: DbSession) -> PlannedTransactionService:

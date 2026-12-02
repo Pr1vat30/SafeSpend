@@ -15,9 +15,10 @@ from app.api.dto.recurring_rule.schema import (
 from app.core.dependencies import DbSession
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.service.alert.alert_job import refresh_user_alerts
+from app.service.recurring_rule import messages as msg
 from app.service.recurring_rule.recurring_rule_service import RecurringRuleService
 
-router = APIRouter(prefix="/recurring-rules", tags=["Recurring rules"])
+router = APIRouter(prefix=msg.RULE_PREFIX, tags=[msg.RULE_TAG])
 
 
 def get_recurring_rule_service(db: DbSession) -> RecurringRuleService:

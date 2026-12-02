@@ -12,7 +12,7 @@ Parameters
   day of month    1–28 | 29–31 in a shorter month (falls on its last day) | 29 February (leap)
 
 Test frames
-  TF01 monthly, first before, end none, day 1–28 (SC_RF_GES_10)
+  TF01 monthly, first before, end none, day 1–28 (SC_RF_CF_2)
   TF02 monthly, day 31 in shorter months     TF03 weekly across two months
   TF04 yearly, 29 February, leap/not leap    TF05 yearly outside its month
   TF06 end inside the period                 TF07 first after the period [single]
@@ -66,7 +66,7 @@ def category(id_category: int, name: str):
 
 
 def test_tf01_monthly_rule_on_day_10_in_every_future_month():
-    """SC_RF_GES_10: the gym expense appears on day 10 of every future month."""
+    """SC_RF_CF_2: the gym expense appears on day 10 of every future month."""
     first = date(2026, 11, 10)
     for year, month in ((2026, 12), (2027, 1), (2027, 2)):
         start, stop = date(year, month, 1), date(year, month, monthrange(year, month)[1])

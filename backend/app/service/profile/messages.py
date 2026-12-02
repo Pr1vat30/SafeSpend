@@ -1,9 +1,9 @@
 """User-facing messages of SS1 (account and profile), in Italian (RNF_IN_2)."""
 
 # Routes
-AUTH_TAG = "Autenticazione"
+AUTH_TAG = "Authentication"
 AUTH_PREFIX = "/auth"
-PROFILE_TAG = "Profilo"
+PROFILE_TAG = "Profile"
 PROFILE_PREFIX = "/profile"
 
 # Registration (RF_AUT_1, RNF_LE_1)

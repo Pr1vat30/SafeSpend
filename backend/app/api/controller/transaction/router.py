@@ -1,4 +1,4 @@
-"""Single router of the transaction module (transactions, categories and reconciliations)."""
+"""Single router of the transaction module (SS3): transactions, categories, reconciliations."""
 
 from fastapi import APIRouter
 

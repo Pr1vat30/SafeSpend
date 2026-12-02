@@ -20,7 +20,7 @@ from app.service.alert.alert_job import refresh_user_alerts
 from app.service.transaction import messages
 from app.service.transaction.reconciliation_service import ReconciliationService
 
-router = APIRouter(prefix="/reconciliations", tags=["Reconciliations"])
+router = APIRouter(prefix=messages.RECONCILIATION_PREFIX, tags=[messages.RECONCILIATION_TAG])
 
 
 def get_reconciliation_service(db: DbSession) -> ReconciliationService:

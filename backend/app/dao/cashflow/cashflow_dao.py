@@ -38,10 +38,10 @@ class CashFlowDAO:
 
     @asynccontextmanager
     async def projection_reader(self) -> AsyncIterator["CashFlowDAO"]:
-        """Legge una proiezione da una fotografia coerente dei dati confermati."""
+        """Read a projection from a consistent snapshot of the committed data (REPEATABLE READ)."""
         bind = self.db.bind
         if bind is None:
-            raise RuntimeError("La sessione del cashflow non è associata a un database.")
+            raise RuntimeError("The cash flow session is not bound to a database")
 
         engine = bind.engine if isinstance(bind, AsyncConnection) else bind
         read_engine = engine.execution_options(isolation_level="REPEATABLE READ")

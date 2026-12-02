@@ -19,7 +19,7 @@ CATEGORIES = [SimpleNamespace(id_category=3, name="Salute e Fitness")]
 
 
 def rule(**overrides) -> RecurringRule:
-    """Recurring rule of the scenario SC_RF_GES_10 (gym, 50 € on day 10), with `overrides`."""
+    """Recurring rule of the scenario SC_RF_CF_2 (gym, 50 € on day 10), with `overrides`."""
     values = {
         "id_recurring_rule": 1,
         "id_user": 1,

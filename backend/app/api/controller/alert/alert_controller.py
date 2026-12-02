@@ -9,9 +9,10 @@ from app.api.dto.alert.schema import AlertRead
 from app.api.dto.common.response import APIResponse
 from app.core.dependencies import DbSession
 from app.dao.alert.alert_dao import AlertDAO
+from app.service.alert import messages as msg
 from app.service.alert.alert_service import AlertService
 
-router = APIRouter(prefix="/alerts", tags=["Alerts"])
+router = APIRouter(prefix=msg.ALERT_PREFIX, tags=[msg.ALERT_TAG])
 
 
 def get_alert_service(db: DbSession) -> AlertService:

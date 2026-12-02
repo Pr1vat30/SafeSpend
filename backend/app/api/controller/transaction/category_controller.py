@@ -1,4 +1,4 @@
-"""Category routes: HTTP layer only, business rules live in `CategoryService`."""
+"""Category routes (RF_TRA_6): HTTP layer only, business rules live in `CategoryService`."""
 
 from typing import Annotated
 
@@ -17,7 +17,7 @@ from app.dao.transaction.category_dao import CategoryDAO
 from app.service.transaction import messages
 from app.service.transaction.category_service import CategoryService
 
-router = APIRouter(prefix="/categories", tags=["Categories"])
+router = APIRouter(prefix=messages.CATEGORY_PREFIX, tags=[messages.CATEGORY_TAG])
 
 
 def get_category_service(db: DbSession) -> CategoryService:
