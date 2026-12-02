@@ -50,6 +50,7 @@ class TransactionService:
         transaction_date: date,
         id_category: int,
         description: str | None,
+        origin: str = "manual",
     ) -> tuple[Transaction, str]:
         await self._check_category(user_id, id_category, transaction_type)
         created = await self.dao.create(
@@ -59,7 +60,7 @@ class TransactionService:
             transaction_date=transaction_date,
             id_category=id_category,
             description=description,
-            origin="manual",
+            origin=origin,
         )
         notice = await self._message_for_dates(
             user_id, messages.TRANSACTION_CREATED, transaction_date

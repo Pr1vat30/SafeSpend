@@ -68,6 +68,7 @@ async def create_transaction(
         payload.transaction_date,
         payload.id_category,
         payload.description,
+        payload.origin,
     )
     background.add_task(refresh_user_alerts, user_id)  # RF_CG_3
     return APIResponse.ok(TransactionRead.model_validate(transaction), message)

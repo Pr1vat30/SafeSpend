@@ -33,6 +33,14 @@ RECONCILIATION_CREATED = "Saldo riconciliato"
 RECONCILIATION_NO_ADJUSTMENT = "Saldo già allineato: nessuna rettifica necessaria"
 FUTURE_RECONCILIATION_DATE = "La data di riconciliazione non può essere futura"
 
+OCR_UNSUPPORTED_FILE = (
+    "Formato non supportato: carica un'immagine JPG o PNG o un PDF di una pagina, massimo 10 MB"
+)
+OCR_UNREADABLE = (
+    "Impossibile leggere l'immagine. Riprova con una foto più nitida o inserisci la transazione"
+    " manualmente"
+)
+
 
 def reconciliation_description(calculated: Decimal, real: Decimal) -> str:
     """Default description for an automatic balance reconciliation adjustment (max 140 chars)."""
