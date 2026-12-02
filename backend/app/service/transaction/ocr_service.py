@@ -229,3 +229,11 @@ def extract_receipt_data(data: bytes) -> ReceiptData:
     return build_receipt_data(
         lines, line_confidences, confidence, today_rome(), settings.OCR_MIN_CONFIDENCE
     )
+
+
+class OcrService:
+    """OcrService (SS3, RF_TRA_5): the control class of the OCR, used by the route."""
+
+    @staticmethod
+    def extract_receipt_data(data: bytes) -> ReceiptData:
+        return extract_receipt_data(data)

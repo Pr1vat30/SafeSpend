@@ -12,7 +12,7 @@ from app.api.dto.common.response import APIResponse
 from app.api.dto.transaction.ocr_schema import ReceiptData
 from app.core.openapi import error_responses
 from app.service.transaction import messages
-from app.service.transaction.ocr_service import MAX_UPLOAD_BYTES, extract_receipt_data
+from app.service.transaction.ocr_service import MAX_UPLOAD_BYTES, OcrService
 
 router = APIRouter(prefix=messages.OCR_PREFIX, tags=[messages.TRANSACTION_TAG])
 
@@ -31,5 +31,5 @@ async def extract_receipt(_user_id: CurrentUserId, file: UploadFile = File(...))
 
     400 file non supportato o nessun testo riconosciuto."""
     data = await file.read(MAX_UPLOAD_BYTES + 1)
-    receipt = await asyncio.to_thread(extract_receipt_data, data)
+    receipt = await asyncio.to_thread(OcrService.extract_receipt_data, data)
     return APIResponse.ok(receipt)
