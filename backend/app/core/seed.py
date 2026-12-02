@@ -1,4 +1,4 @@
-"""Demo data (T-04): two example users built on the RAD scenarios, for the demo and manual tests.
+"""Demo data (TST-04): example users built on the RAD scenarios, for the demo and manual tests.
 
 Run via (after init_db):
     uv run python -m app.core.seed
@@ -7,10 +7,18 @@ Run via (after init_db):
   the dashboard shows a risk alert (RF_CG_3 a/b) as soon as the Scheduler runs.
 - Marco (SC_RF_CF_4): a student with a small budget. Registering a 45 EUR expense makes the daily
   STS drop by more than 30% and triggers the STS drop alert (RF_CG_3 c).
+- Gilberto (SC_RF_PRE_2, SC_RF_PRE_3, SC_RF_CF_1): fixed salary, rent before payday; simulating
+  a 900 EUR laptop shows the immediate purchase as Critico and the postponed one as Sostenibile.
+- Luca (SC_RF_CF_5): freelancer with irregular income: a tax payment due in 75 days, visible only
+  with the 90-day horizon, and an invoice to collect as a planned income.
+
+Every user starts from a reconciled balance (B0, RF_AUT_5), so dashboard and simulations work
+right after the seed.
 
 Dates are relative to today, so the scenarios stay meaningful whenever the seed is run.
-The script is idempotent: a user whose email already exists is skipped entirely, so running it
-twice (or on a database with real data) never duplicates or overwrites anything and never deletes.
+The script is idempotent: a user whose email already exists is skipped, so running it twice (or on
+a database with real data) never duplicates or overwrites anything and never deletes. The only
+exception: a demo user created by an older version of the seed without B0 gets it added.
 Both accounts use the password in DEMO_PASSWORD. They are demo accounts: never use them in
 production.
 """
@@ -67,6 +75,7 @@ class DemoUser:
     safety_buffer: str
     horizon_days: int
     variable_expenses: str
+    initial_balance: str  # B0, reconciled the day before the oldest transaction
     transactions: list[Tx] = field(default_factory=list)
     rules: list[Rule] = field(default_factory=list)
     planned: list[Planned] = field(default_factory=list)
@@ -80,6 +89,7 @@ DEMO_USERS = [
         safety_buffer="200.00",
         horizon_days=30,
         variable_expenses="10.00",
+        initial_balance="152.70",  # 720 € today: 150 € after shoes and insurance,
         transactions=[
             Tx(24, "Stipendio", "income", "1500.00", "Stipendio del mese scorso"),
             Tx(22, "Casa", "expense", "650.00", "Affitto"),
@@ -108,7 +118,8 @@ DEMO_USERS = [
         email="marco.demo@safespend.test",
         safety_buffer="50.00",
         horizon_days=30,
-        variable_expenses="8.00",
+        variable_expenses="240.00",  # 8 € a day (SC_RF_CF_4)
+        initial_balance="0.00",  # 310 € today
         transactions=[
             Tx(11, "Stipendio", "income", "650.00", "Assegno del mese"),
             Tx(11, "Casa", "expense", "250.00", "Affitto"),
@@ -120,6 +131,45 @@ DEMO_USERS = [
             Rule("Affitto", "Casa", "expense", "250.00", "monthly", 19),
         ],
         planned=[],
+    ),
+    DemoUser(
+        name="Gilberto",
+        surname="Demo",
+        email="gilberto.demo@safespend.test",
+        safety_buffer="300.00",
+        horizon_days=30,
+        variable_expenses="350.00",
+        initial_balance="275.00",  # 1500 € today (SC_RF_PRE_3),
+        transactions=[
+            Tx(12, "Stipendio", "income", "1400.00", "Stipendio"),
+            Tx(9, "Alimentari", "expense", "70.00", "Spesa settimanale"),
+            Tx(4, "Trasporti", "expense", "45.00", "Carburante"),
+            Tx(2, "Alimentari", "expense", "60.00", "Spesa settimanale"),
+        ],
+        rules=[
+            Rule("Stipendio", "Stipendio", "income", "1400.00", "monthly", 17),
+            Rule("Affitto", "Casa", "expense", "650.00", "monthly", 5),
+        ],
+        planned=[],
+    ),
+    DemoUser(
+        name="Luca",
+        surname="Demo",
+        email="luca.demo@safespend.test",
+        safety_buffer="500.00",
+        horizon_days=30,
+        variable_expenses="0.00",
+        initial_balance="1565.00",  # 2250 € today: 650 € after the tax payment (SC_RF_CF_5)
+        transactions=[
+            Tx(20, "Stipendio", "income", "1200.00", "Fattura cliente incassata"),
+            Tx(15, "Casa", "expense", "420.00", "Affitto studio"),
+            Tx(7, "Alimentari", "expense", "95.00", "Spesa"),
+        ],
+        rules=[],
+        planned=[
+            Planned("Acconto imposte", "Altro", "expense", "1600.00", 75, "Acconto IRPEF"),
+            Planned("Fattura cliente", "Stipendio", "income", "2000.00", 50, "Incasso a 60 gg"),
+        ],
     ),
 ]
 
@@ -165,6 +215,8 @@ async def _seed_user(
             user.horizon_days,
             Decimal(user.variable_expenses),
         )
+
+        await _insert_initial_balance(conn, user_id, user, today)
 
         for t in user.transactions:
             await conn.execute(
@@ -215,6 +267,45 @@ async def _seed_user(
     return True
 
 
+def _initial_balance_date(user: DemoUser, today: date) -> date:
+    oldest = max((t.days_ago for t in user.transactions), default=0)
+    return today - timedelta(days=oldest + 1)
+
+
+async def _insert_initial_balance(
+    conn: asyncpg.Connection, user_id: int, user: DemoUser, today: date
+) -> None:
+    """B0 (RF_AUT_5): first reconciliation, with no adjustment."""
+    await conn.execute(
+        """
+        INSERT INTO balance_snapshot (id_user, real_balance, calculated_balance,
+                                      reconciliation_date)
+        VALUES ($1, $2, $2, $3)
+        """,
+        user_id,
+        Decimal(user.initial_balance),
+        _initial_balance_date(user, today),
+    )
+
+
+async def _add_missing_initial_balance(
+    conn: asyncpg.Connection, user: DemoUser, today: date
+) -> bool:
+    """Demo users created before B0 was seeded get it now. Returns True if added."""
+    user_id = await conn.fetchval(
+        """
+        SELECT u.id_user FROM _user u
+        WHERE u.email = $1
+          AND NOT EXISTS (SELECT 1 FROM balance_snapshot s WHERE s.id_user = u.id_user)
+        """,
+        user.email,
+    )
+    if user_id is None:
+        return False
+    await _insert_initial_balance(conn, user_id, user, today)
+    return True
+
+
 async def seed() -> None:
     url = make_url(settings.DATABASE_URL)
     conn = await asyncpg.connect(
@@ -232,8 +323,13 @@ async def seed() -> None:
             sys.exit(1)
         today = date.today()
         for user in DEMO_USERS:
-            created = await _seed_user(conn, user, cats, today)
-            print(f"{user.email}: {'created' if created else 'already present, skipped'}")
+            if await _seed_user(conn, user, cats, today):
+                status = "created"
+            elif await _add_missing_initial_balance(conn, user, today):
+                status = "already present, initial balance added"
+            else:
+                status = "already present, skipped"
+            print(f"{user.email}: {status}")
         print(f"Demo password: {DEMO_PASSWORD}")
     finally:
         await conn.close()

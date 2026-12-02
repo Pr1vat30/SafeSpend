@@ -55,7 +55,7 @@ async def test_scenario_sc_rf_pre_3(api, user, sql, finances, monthly_income):
     assert options["postponed"]["payment_date"] == day(17).isoformat()
     assert (options["postponed"]["risk_level"], options["postponed"]["minimum_balance"]) == (
         "Sostenibile",
-        "700.00",  # all modes run up to the last installment: rent again on day 35
+        "850.00",
     )
     installments = options["installments"]
     assert (installments["risk_level"], installments["minimum_balance"]) == (

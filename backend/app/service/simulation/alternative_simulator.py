@@ -8,9 +8,11 @@ What-if simulation, and nothing is saved until the user applies one (RNF_AF_1):
 - installments: 2-24 monthly installments at the TAEG given by the user, the first on the date
   of the simulation.
 
-All modes are evaluated on the same read of the data and on the same period, extended up to
-the last installment or the postponed date when they fall beyond the horizon (max 24 months),
-so their Saldo Minimo can be compared. The mode with the highest Saldo Minimo is highlighted.
+All modes are evaluated on the same read of the data and on the same period, the user's
+horizon, extended to the postponed date when it falls beyond (max 24 months), so their Saldo
+Minimo can be compared; as in the scenario SC_RF_PRE_3, installments due after that period are
+counted in the total cost, not in the projection. The mode with the highest Saldo Minimo is
+highlighted.
 
 Applying a mode saves a planned expense (origin 'alternative_simulator') or a recurring rule of
 installments with an end date, through the services of SS3 (RF_CF_6).
@@ -94,8 +96,6 @@ class AlternativeSimulator:
             # Step 5: every mode on the same data and the same period
             horizon_end = today + timedelta(days=settings.horizon_days - 1)
             last_day = max(dates.values())
-            if data.installments is not None:
-                last_day = max(last_day, add_months(data.expense_date, data.installments - 1))
             extended_end = last_day if last_day > horizon_end else None
 
             options = []
