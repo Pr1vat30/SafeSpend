@@ -1,111 +1,92 @@
+"""DTOs of SS5, Gestione Obiettivi: savings goals and their progress (RF_OBI_1, RF_OBI_2)."""
+
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-GoalStatusType = Literal["active", "completed", "suspended", "expired"]
-GoalFrequencyType = Literal["weekly", "monthly"]
+from app.service.goal import messages as msg
+
+GoalStatus = Literal["active", "completed", "suspended", "expired"]
+GoalFrequency = Literal["weekly", "monthly"]
+Money = Decimal
 
 
-class GoalCreateDTO(BaseModel):
-    name: str = Field(..., min_length=1, max_length=100, description="Nome dell'obiettivo")
-    target_amount: Decimal = Field(
-        ..., gt=Decimal("0.00"), description="Importo target da raggiungere"
-    )
-    installment_frequency: GoalFrequencyType = Field(
-        default="monthly", description="Frequenza di accantonamento ('weekly' o 'monthly')"
-    )
-    installment_amount: Decimal = Field(
-        ..., gt=Decimal("0.00"), description="Quota di accantonamento per periodo"
-    )
-    deadline: date = Field(..., description="Scadenza prevista")
-    create_recurring_rule: bool = Field(
-        default=True,
-        description="Se True, crea una RecurringRule di tipo 'saving' collegata all'obiettivo",
+def _not_blank(value: str | None) -> str | None:
+    if value is None:
+        return None
+    if not value.strip():
+        raise ValueError(msg.NAME_BLANK)
+    return value.strip()
+
+
+class GoalCreate(BaseModel):
+    """New goal (RF_OBI_1). The accrual becomes a recurring 'saving' rule linked to the goal."""
+
+    name: str = Field(min_length=1, max_length=100, description="Nome dell'obiettivo")
+    target_amount: Money = Field(gt=0, max_digits=12, decimal_places=2)
+    installment_frequency: GoalFrequency = "monthly"
+    installment_amount: Money = Field(gt=0, max_digits=12, decimal_places=2)
+    deadline: date = Field(description="Scadenza, successiva a oggi")
+    confirm_risk: bool = Field(
+        default=False,
+        description="True dopo che l'utente ha confermato un accantonamento a rischio (409)",
     )
 
-    @field_validator("name")
-    @classmethod
-    def name_must_not_be_blank(cls, v: str) -> str:
-        stripped = v.strip()
-        if not stripped:
-            raise ValueError("Il nome dell'obiettivo non può essere vuoto.")
-        return stripped
-
-    @field_validator("deadline")
-    @classmethod
-    def deadline_must_be_future(cls, v: date) -> date:
-        if v <= date.today():
-            raise ValueError("La scadenza dell'obiettivo deve essere futura rispetto a oggi.")
-        return v
+    _name = field_validator("name")(_not_blank)
 
     @model_validator(mode="after")
-    def installment_cannot_exceed_target(self) -> "GoalCreateDTO":
+    def _installment_not_above_target(self) -> "GoalCreate":
         if self.installment_amount > self.target_amount:
-            raise ValueError("La rata di accantonamento non può superare l'importo target.")
+            raise ValueError(msg.INSTALLMENT_ABOVE_TARGET)
         return self
 
 
-class GoalUpdateDTO(BaseModel):
+class GoalUpdate(BaseModel):
+    """Changes to a goal (RF_OBI_1): send only the fields to change."""
+
     name: str | None = Field(default=None, min_length=1, max_length=100)
-    target_amount: Decimal | None = Field(default=None, gt=Decimal("0.00"))
-    installment_frequency: GoalFrequencyType | None = Field(default=None)
-    installment_amount: Decimal | None = Field(default=None, gt=Decimal("0.00"))
-    deadline: date | None = Field(default=None)
-    status: GoalStatusType | None = Field(default=None)
+    target_amount: Money | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
+    installment_frequency: GoalFrequency | None = None
+    installment_amount: Money | None = Field(default=None, gt=0, max_digits=12, decimal_places=2)
+    deadline: date | None = None
+    status: Literal["active", "suspended"] | None = None
+    confirm_risk: bool = False
 
-    @field_validator("name")
-    @classmethod
-    def name_must_not_be_blank(cls, v: str | None) -> str | None:
-        if v is not None and not v.strip():
-            raise ValueError("Il nome dell'obiettivo non può essere vuoto.")
-        return v.strip() if v is not None else None
+    _name = field_validator("name")(_not_blank)
 
 
-class GoalExtendDeadlineDTO(BaseModel):
-    new_deadline: date = Field(..., description="Nuova data di scadenza prorogata (RF_OBI_4)")
+class GoalExtendDeadline(BaseModel):
+    """RF_OBI_2: new deadline of an expired goal."""
 
-    @field_validator("new_deadline")
-    @classmethod
-    def new_deadline_must_be_future(cls, v: date) -> date:
-        if v <= date.today():
-            raise ValueError("La nuova scadenza deve essere successiva alla data odierna.")
-        return v
+    new_deadline: date
 
 
-class GoalContributionDTO(BaseModel):
-    amount: Decimal = Field(..., gt=Decimal("0.00"), description="Importo da accantonare")
+class GoalContributionRequest(BaseModel):
+    amount: Money = Field(gt=0, max_digits=12, decimal_places=2)
 
 
-class GoalResponseDTO(BaseModel):
+class GoalRead(BaseModel):
+    """A goal with its progress (RF_OBI_2)."""
+
     id_goal: int
     name: str
     target_amount: Decimal
-    saved_amount: Decimal = Decimal("0.00")
+    saved_amount: Decimal
     remaining_amount: Decimal
-    installment_frequency: GoalFrequencyType
+    installment_frequency: GoalFrequency
     installment_amount: Decimal
     deadline: date
-    status: GoalStatusType
-    progress_percentage: float = Field(..., ge=0.0, le=100.0)
-    estimated_completion_date: date | None = Field(
-        default=None,
-        description="Data stimata di raggiungimento in base alla rata periodica (RF_OBI_3)",
-    )
-    is_overdue: bool = Field(
-        default=False,
-        description="True se la scadenza è passata senza aver raggiunto il target (RF_OBI_4)",
-    )
-    buffer_warning: str | None = Field(
-        default=None,
-        description="Eventuale avviso se l'accantonamento viola il Safety Buffer (RF_OBI_2)",
-    )
+    status: GoalStatus
+    progress_percentage: float = Field(ge=0.0, le=100.0)
+    estimated_completion_date: date | None = None
+    is_overdue: bool = False
     id_recurring_rule: int | None = None
     created_at: datetime | None = None
 
 
-class GoalListResponseDTO(BaseModel):
-    goals: list[GoalResponseDTO]
+class GoalList(BaseModel):
+    goals: list[GoalRead]
     total_saved: Decimal
     total_target: Decimal

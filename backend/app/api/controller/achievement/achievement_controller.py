@@ -1,13 +1,21 @@
-from fastapi import APIRouter, Depends, status
+"""Routes of SS4, achievements (RF_PRE_6): /achievements. Controllers hold no business logic."""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
 
 from app.api.controller.profile.dependencies import CurrentUser
-from app.api.dto.achievement.schema import AchievementListResponseDTO
+from app.api.dto.achievement.schema import AchievementList
+from app.api.dto.common.response import APIResponse
 from app.core.dependencies import DbSession
 from app.dao.achievement.achievement_dao import AchievementDAO
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
+from app.service.achievement import messages as msg
 from app.service.achievement.achievement_service import AchievementService
+
+router = APIRouter(prefix=msg.ACHIEVEMENT_PREFIX, tags=[msg.ACHIEVEMENT_TAG])
 
 
 def get_achievement_service(db: DbSession) -> AchievementService:
@@ -19,27 +27,17 @@ def get_achievement_service(db: DbSession) -> AchievementService:
     )
 
 
-router = APIRouter(
-    prefix="/achievements",
-    tags=["Achievements"],
-)
+Service = Annotated[AchievementService, Depends(get_achievement_service)]
 
 
-@router.get(
-    "",
-    response_model=AchievementListResponseDTO,
-    status_code=status.HTTP_200_OK,
-    summary="Recupera gli achievement e i progressi dell'utente",
-)
-async def get_user_achievements(
-    user: CurrentUser,
-    achievement_service: AchievementService = Depends(get_achievement_service),
-) -> AchievementListResponseDTO:
-    items = await achievement_service.get_user_achievements(user.id_user)
-    unlocked_count = sum(1 for item in items if item.unlocked)
-
-    return AchievementListResponseDTO(
-        achievements=items,
-        unlocked_count=unlocked_count,
-        total_count=len(items),
+@router.get("", response_model=APIResponse[AchievementList])
+async def list_achievements(user: CurrentUser, service: Service):
+    """RF_PRE_6: every achievement of the catalog, unlocked or with its progress."""
+    items = await service.get_achievements(user.id_user)
+    return APIResponse.ok(
+        AchievementList(
+            achievements=items,
+            unlocked_count=sum(1 for item in items if item.unlocked),
+            total_count=len(items),
+        )
     )

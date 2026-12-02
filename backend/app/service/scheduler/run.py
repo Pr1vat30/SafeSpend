@@ -30,12 +30,21 @@ def seconds_until_next_run(now: datetime, run_at: time = RUN_AT) -> float:
 
 
 async def _daily_cycle() -> None:
-    """Register the due movements first, then check the alerts on the updated data (RF_CG_3)."""
+    """One day of the Scheduler, in this order (SDD 4.2, runDailyChecks):
+
+    1. due occurrences and planned movements (SS3), so the other checks see today's data;
+    2. goals (SS5): a completed or expired goal stops its accruals, which changes the projection;
+    3. alerts (RF_CG_3), on the updated projection;
+    4. achievements (SS4).
+    """
     from app.service.alert.alert_job import run_alert_checks
+    from app.service.scheduler.periodic_checks import run_achievement_checks, run_goal_checks
     from app.service.scheduler.unit_of_work import database_unit_of_work
 
     report = await run_daily(database_unit_of_work)
+    await run_goal_checks(report.day)
     await run_alert_checks(report.day)
+    await run_achievement_checks(report.day)
 
 
 async def _run(loop_forever: bool) -> None:

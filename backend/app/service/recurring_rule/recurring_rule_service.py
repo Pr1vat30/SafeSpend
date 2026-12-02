@@ -5,6 +5,7 @@ Raises exceptions from `app.core.exceptions`, never `HTTPException`.
 
 from collections.abc import Callable
 from datetime import date, datetime
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from app.api.dto.recurring_rule.schema import RecurringRuleCreate, RecurringRuleUpdate
@@ -107,6 +108,86 @@ class RecurringRuleService:
         if rule.is_installment or rule.id_goal is not None:
             raise ConflictError(MANAGED_ELSEWHERE)
         await self.dao.delete(rule)
+
+    # -- rules managed by other modules -------------------------------------------------------
+    # Goal accruals (SS5, RF_OBI_1) and installment plans applied from the Alternative
+    # Simulator (SS6, RF_CF_6) are recurring rules too, but the user cannot edit or delete
+    # them from this module (MANAGED_ELSEWHERE). Their owners change them only through these
+    # methods, so no other module writes to `recurring_rule` directly (SDD 3.1).
+
+    async def create_goal_accrual(
+        self,
+        user_id: int,
+        *,
+        id_goal: int,
+        id_category: int,
+        name: str,
+        amount: Decimal,
+        frequency: str,
+        first_occurrence_date: date,
+        end_date: date,
+    ) -> RecurringRule:
+        """Saving rule linked to a goal: every occurrence is an expense that reduces the STS."""
+        rule = RecurringRule(
+            id_user=user_id,
+            id_goal=id_goal,
+            id_category=id_category,
+            name=name,
+            type="saving",
+            amount=amount,
+            frequency=frequency,
+            first_occurrence_date=first_occurrence_date,
+            end_date=end_date,
+            is_installment=False,
+            status="active",
+        )
+        return await self.dao.add(rule)
+
+    async def create_installment_plan(
+        self,
+        user_id: int,
+        *,
+        id_category: int,
+        name: str,
+        amount: Decimal,
+        first_occurrence_date: date,
+        end_date: date,
+    ) -> RecurringRule:
+        """Monthly expense with an end date: the installments of a purchase (RF_PRE_3)."""
+        await self._check_category(user_id, id_category, "expense")
+        self._check_first_date(first_occurrence_date)
+        rule = RecurringRule(
+            id_user=user_id,
+            id_category=id_category,
+            name=name,
+            type="expense",
+            amount=amount,
+            frequency="monthly",
+            first_occurrence_date=first_occurrence_date,
+            end_date=end_date,
+            is_installment=True,
+            status="active",
+        )
+        return await self.dao.add(rule)
+
+    async def get_goal_accrual(self, user_id: int, goal_id: int) -> RecurringRule | None:
+        return await self.dao.get_by_goal(goal_id, user_id)
+
+    async def update_goal_accrual(
+        self, user_id: int, goal_id: int, **changes: object
+    ) -> RecurringRule | None:
+        """Apply the goal's changes (name, amount, frequency, end date, status) to its rule."""
+        rule = await self.dao.get_by_goal(goal_id, user_id)
+        if rule is None:
+            return None
+        for field, value in changes.items():
+            setattr(rule, field, value)
+        return await self.dao.save(rule)
+
+    async def delete_goal_accrual(self, user_id: int, goal_id: int) -> None:
+        rule = await self.dao.get_by_goal(goal_id, user_id)
+        if rule is not None:
+            await self.dao.delete(rule)
 
     # -- helpers -----------------------------------------------------------------------------
 

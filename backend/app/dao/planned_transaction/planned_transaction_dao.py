@@ -5,6 +5,7 @@ from datetime import date
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.dao.transaction.category_dao import CategoryDAO
 from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
 
 
@@ -60,19 +61,9 @@ class PlannedTransactionDAO:
         await self.db.flush()
 
     async def get_category_type(self, category_id: int, user_id: int) -> str | None:
-        """Type ('income', 'expense', 'both') of a category the user may use, else None.
-
-        TEMPORARY: a plain query on `category` because that module has no DAO yet.
-        Replace it with the category module's DAO once it exists.
-        """
-        row = await self.db.execute(
-            text(
-                "SELECT type FROM category "
-                "WHERE id_category = :cid AND (is_default OR id_user = :uid)"
-            ),
-            {"cid": category_id, "uid": user_id},
-        )
-        return row.scalar_one_or_none()
+        """Type ('income', 'expense', 'both') of a category the user may use, else None."""
+        category = await CategoryDAO(self.db).get_visible(user_id, category_id)
+        return category.type if category is not None else None
 
     async def confirm_income(self, planned: PlannedTransaction) -> PlannedTransaction:
         """Confirm a pending income: register it as a real transaction and mark it recorded.

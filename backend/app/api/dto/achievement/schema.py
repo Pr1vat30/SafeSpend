@@ -1,9 +1,11 @@
+"""DTOs of SS4, Gestione Achievements: catalog, state and progress (RF_PRE_6)."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field
 
 
-class AchievementStatusDTO(BaseModel):
+class AchievementRead(BaseModel):
     id_achievement: int = Field(..., description="Identificativo univoco dell'achievement")
     name: str = Field(..., max_length=100, description="Titolo del traguardo")
     description: str = Field(..., description="Descrizione della regola per sbloccarlo")
@@ -21,7 +23,7 @@ class AchievementStatusDTO(BaseModel):
     )
 
 
-class AchievementListResponseDTO(BaseModel):
-    achievements: list[AchievementStatusDTO]
+class AchievementList(BaseModel):
+    achievements: list[AchievementRead]
     unlocked_count: int = Field(..., ge=0)
     total_count: int = Field(..., ge=0)

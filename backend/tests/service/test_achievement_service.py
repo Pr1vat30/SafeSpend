@@ -80,7 +80,7 @@ async def test_reconciled_4_weeks_partial_progress() -> None:
         cashflow_dao=AsyncMock(),
     )
 
-    items = await service.get_user_achievements(user_id=1)
+    items = await service.get_achievements(user_id=1)
 
     assert len(items) == 1
     assert items[0].unlocked is False

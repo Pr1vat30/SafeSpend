@@ -1,8 +1,9 @@
 """Data access for recurring rules. Queries only: `flush()`, never `commit()`."""
 
-from sqlalchemy import select, text
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.dao.transaction.category_dao import CategoryDAO
 from app.models.recurring_rule.recurring_rule_model import RecurringRule
 
 
@@ -35,21 +36,19 @@ class RecurringRuleDAO:
         stmt = stmt.order_by(RecurringRule.first_occurrence_date, RecurringRule.id_recurring_rule)
         return list((await self.db.execute(stmt)).scalars().all())
 
+    async def get_by_goal(self, goal_id: int, user_id: int) -> RecurringRule | None:
+        """The accrual rule linked to a goal (at most one, uq_rule_goal)."""
+        stmt = select(RecurringRule).where(
+            RecurringRule.id_goal == goal_id,
+            RecurringRule.id_user == user_id,
+        )
+        return (await self.db.execute(stmt)).scalar_one_or_none()
+
     async def delete(self, rule: RecurringRule) -> None:
         await self.db.delete(rule)
         await self.db.flush()
 
     async def get_category_type(self, category_id: int, user_id: int) -> str | None:
-        """Type ('income', 'expense', 'both') of a category the user may use, else None.
-
-        TEMPORARY: a plain query on `category` because that module has no DAO yet.
-        Replace it with the category module's DAO once it exists.
-        """
-        row = await self.db.execute(
-            text(
-                "SELECT type FROM category "
-                "WHERE id_category = :cid AND (is_default OR id_user = :uid)"
-            ),
-            {"cid": category_id, "uid": user_id},
-        )
-        return row.scalar_one_or_none()
+        """Type ('income', 'expense', 'both') of a category the user may use, else None."""
+        category = await CategoryDAO(self.db).get_visible(user_id, category_id)
+        return category.type if category is not None else None
