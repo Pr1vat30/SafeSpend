@@ -38,6 +38,12 @@ Service = Annotated[PlannedTransactionService, Depends(get_planned_transaction_s
 async def create_planned(
     body: PlannedTransactionCreate, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Registra un'entrata o un'uscita futura non ricorrente (RF_CF_6): tipo, importo maggiore di
+    zero, data futura entro 24 mesi, categoria compatibile e descrizione facoltativa.
+
+    400 data passata, oltre 24 mesi o categoria incompatibile con il tipo; 404 categoria
+    inesistente; 422 dati malformati.
+    """
     planned = await service.create(user.id_user, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -52,7 +58,8 @@ async def list_planned(
     date_from: Annotated[date | None, Query(alias="dateFrom")] = None,
     date_to: Annotated[date | None, Query(alias="dateTo")] = None,
 ):
-    """Filters are optional; dates use the ISO format (2026-12-31)."""
+    """Movimenti pianificati dell'utente (RF_CF_6), filtrabili per stato, tipo e periodo (date in
+    formato ISO, es. 2026-12-31)."""
     planned_list = await service.list_transactions(
         user.id_user, planned_status, planned_type, date_from, date_to
     )
@@ -61,13 +68,17 @@ async def list_planned(
 
 @router.get("/pending-incomes", response_model=APIResponse[list[PlannedTransactionRead]])
 async def list_pending_incomes(user: CurrentUser, service: Service):
-    """List pending confirmation incomes for the current user."""
+    """Entrate pianificate giunte alla data e in attesa di conferma dell'incasso (RF_CF_6)."""
     planned_list = await service.list_pending_incomes(user.id_user)
     return APIResponse.ok(planned_list)
 
 
 @router.get("/{planned_id}", response_model=APIResponse[PlannedTransactionRead])
 async def get_planned(planned_id: int, user: CurrentUser, service: Service):
+    """Dettaglio di un movimento pianificato dell'utente (RF_CF_6).
+
+    404 se non esiste o è di un altro utente.
+    """
     planned = await service.get(user.id_user, planned_id)
     return APIResponse.ok(planned)
 
@@ -80,6 +91,11 @@ async def update_planned(
     service: Service,
     background: BackgroundTasks,
 ):
+    """Modifica un movimento ancora pianificato (RF_CF_6), con le stesse regole della creazione.
+
+    404 movimento inesistente o di un altro utente; 409 se è già registrato, annullato o in
+    attesa di conferma.
+    """
     planned = await service.update(user.id_user, planned_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -93,7 +109,8 @@ async def confirm_or_reject_income(
     service: Service,
     background: BackgroundTasks,
 ):
-    """Confirm (confirm=true) or reject (confirm=false) a pending income."""
+    """Conferma (confirm=true) o rifiuta (confirm=false) un'entrata in attesa: la conferma crea la
+    transazione reale (RF_CF_6). 409 se l'entrata non è in attesa di conferma."""
     planned = await service.confirm_or_reject_income(user.id_user, planned_id, body.confirm)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -107,7 +124,8 @@ async def postpone_income(
     service: Service,
     background: BackgroundTasks,
 ):
-    """Move a pending income to a new date ("Conferma l'incasso o sposta la data")."""
+    """Sposta a una nuova data un'entrata in attesa di conferma, che torna nella proiezione
+    (RF_CF_6)."""
     planned = await service.postpone_income(user.id_user, planned_id, body.new_date)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -117,7 +135,8 @@ async def postpone_income(
 async def cancel_planned(
     planned_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
-    """Cancel a transaction that is still planned (before its date)."""
+    """Annulla un movimento ancora pianificato, prima della sua data; resta nello storico
+    (RF_CF_6)."""
     planned = await service.cancel(user.id_user, planned_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -127,6 +146,11 @@ async def cancel_planned(
 async def delete_planned(
     planned_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Elimina un movimento pianificato dell'utente (RF_CF_6).
+
+    404 movimento inesistente o di un altro utente; 409 se è già stato registrato come
+    transazione.
+    """
     await service.delete(user.id_user, planned_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(None)

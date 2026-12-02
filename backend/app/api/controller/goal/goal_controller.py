@@ -18,6 +18,7 @@ from app.api.dto.goal.schema import (
     GoalUpdate,
 )
 from app.core.dependencies import DbSession
+from app.core.openapi import error_responses
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.goal.goal_dao import GoalDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
@@ -46,16 +47,25 @@ Service = Annotated[GoalService, Depends(get_goal_service)]
 
 @router.get("", response_model=APIResponse[GoalList])
 async def list_goals(user: CurrentUser, service: Service):
-    """RF_OBI_2: goals with saved amount, percentage and estimated completion date."""
+    """Obiettivi di risparmio con importo accantonato, percentuale di completamento e data stimata
+    di raggiungimento (RF_OBI_2)."""
     return APIResponse.ok(await service.list_goals(user.id_user))
 
 
-@router.post("", response_model=APIResponse[GoalRead], status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=APIResponse[GoalRead],
+    status_code=status.HTTP_201_CREATED,
+    responses=error_responses({409: "Accantonamento a rischio: serve confirm_risk"}),
+)
 async def create_goal(
     body: GoalCreate, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
-    """RF_OBI_1: create a goal and its accrual. 409 if the accrual makes the risk level
-    Attenzione or Critico and `confirm_risk` is false."""
+    """Crea un obiettivo e la voce ricorrente di accantonamento collegata (RF_OBI_1). Prima del
+    salvataggio simula l'accantonamento sulla proiezione.
+
+    409 se il livello di rischio diventa Attenzione o Critico e `confirm_risk` è falso: dopo la
+    conferma dell'utente si ripete la richiesta con `confirm_risk` vero."""
     goal = await service.save_goal(user.id_user, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(goal, message=msg.GOAL_CREATED)
@@ -63,11 +73,15 @@ async def create_goal(
 
 @router.get("/{goal_id}", response_model=APIResponse[GoalRead])
 async def get_goal(goal_id: int, user: CurrentUser, service: Service):
-    """RF_OBI_2: progress of one goal."""
+    """Avanzamento di un obiettivo (RF_OBI_2)."""
     return APIResponse.ok(await service.calculate_progress(user.id_user, goal_id))
 
 
-@router.patch("/{goal_id}", response_model=APIResponse[GoalRead])
+@router.patch(
+    "/{goal_id}",
+    response_model=APIResponse[GoalRead],
+    responses=error_responses({409: "Accantonamento a rischio: serve confirm_risk"}),
+)
 async def update_goal(
     goal_id: int,
     body: GoalUpdate,
@@ -75,13 +89,19 @@ async def update_goal(
     service: Service,
     background: BackgroundTasks,
 ):
-    """RF_OBI_1: change a goal; the accrual rule follows. 409 as for the creation."""
+    """Modifica un obiettivo; la voce di accantonamento si aggiorna di conseguenza (RF_OBI_1).
+
+    409 come per la creazione."""
     goal = await service.update_goal(user.id_user, goal_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(goal, message=msg.GOAL_UPDATED)
 
 
-@router.post("/{goal_id}/extend", response_model=APIResponse[GoalRead])
+@router.post(
+    "/{goal_id}/extend",
+    response_model=APIResponse[GoalRead],
+    responses=error_responses({409: "Nuova scadenza non successiva a quella attuale"}),
+)
 async def extend_goal_deadline(
     goal_id: int,
     body: GoalExtendDeadline,
@@ -89,7 +109,9 @@ async def extend_goal_deadline(
     service: Service,
     background: BackgroundTasks,
 ):
-    """RF_OBI_2: extend the deadline of an expired goal; its accruals start again."""
+    """Proroga la scadenza di un obiettivo scaduto: gli accantonamenti riprendono (RF_OBI_2).
+
+    409 se la nuova scadenza non è successiva a quella attuale e a oggi."""
     goal = await service.extend_deadline(user.id_user, goal_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(goal, message=msg.GOAL_EXTENDED)
@@ -103,7 +125,7 @@ async def contribute_to_goal(
     service: Service,
     background: BackgroundTasks,
 ):
-    """Manual contribution, not in the RAD: pending the PMs' decision."""
+    """Versamento manuale sull'obiettivo. Non previsto dal RAD: in attesa di decisione dei PM."""
     goal = await service.add_contribution(user.id_user, goal_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(goal, message=msg.GOAL_CONTRIBUTION_RECORDED)
@@ -113,7 +135,8 @@ async def contribute_to_goal(
 async def delete_goal(
     goal_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
-    """RF_OBI_1: delete a goal and its accrual rule (registered accruals stay)."""
+    """Elimina un obiettivo e la sua voce di accantonamento; gli accantonamenti già registrati
+    restano (RF_OBI_1)."""
     await service.delete_goal(user.id_user, goal_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(None, message=msg.GOAL_DELETED)

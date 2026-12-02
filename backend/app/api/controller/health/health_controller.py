@@ -13,13 +13,13 @@ router = APIRouter(prefix=HEALTH_PREFIX, tags=[HEALTH_TAG])
 
 @router.get("", response_model=APIResponse[dict])
 async def liveness():
-    """The process is up. Does not touch the database."""
+    """Il servizio è attivo; non interroga il database."""
     return APIResponse.ok({"status": "ok"})
 
 
 @router.get("/db", response_model=APIResponse[dict])
 async def readiness(db: DbSession):
-    """The database is reachable."""
+    """Il database è raggiungibile; 503 se non lo è."""
     try:
         await db.execute(text("SELECT 1"))
     except Exception:

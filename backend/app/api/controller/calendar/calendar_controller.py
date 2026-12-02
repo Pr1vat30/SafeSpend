@@ -49,8 +49,9 @@ async def get_calendar(
     user: CurrentUser,
     month: Annotated[str, Query(pattern=MONTH_PATTERN, description="Month as YYYY-MM")],
 ):
-    """Recurring and planned incomes, expenses and goal allocations of the days of the month in
-    the projection horizon, by day, with the expected end-of-day balance."""
+    """Calendario del mese (RF_CG_1): per ogni giorno nell'orizzonte della proiezione le
+    occorrenze delle voci ricorrenti, i movimenti pianificati e gli accantonamenti degli
+    obiettivi, con i totali e il saldo previsto a fine giornata."""
     year, month_number = (int(part) for part in month.split("-"))
     return APIResponse.ok(
         await service.get_calendar(user.id_user, year, month_number, as_of=today_rome())

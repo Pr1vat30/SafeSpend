@@ -32,7 +32,8 @@ Service = Annotated[AchievementService, Depends(get_achievement_service)]
 
 @router.get("", response_model=APIResponse[AchievementList])
 async def list_achievements(user: CurrentUser, service: Service):
-    """RF_PRE_6: every achievement of the catalog, unlocked or with its progress."""
+    """Achievement del catalogo («Buffer intatto», «Saldo allineato») con stato di sblocco e
+    avanzamento, e numero di traguardi sbloccati sul totale (RF_PRE_6)."""
     items = await service.get_achievements(user.id_user)
     return APIResponse.ok(
         AchievementList(

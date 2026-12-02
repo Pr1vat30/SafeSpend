@@ -32,6 +32,13 @@ Service = Annotated[RecurringRuleService, Depends(get_recurring_rule_service)]
 async def create_rule(
     body: RecurringRuleCreate, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Crea una voce ricorrente (RF_CF_2): tipo, importo maggiore di zero, categoria compatibile,
+    prima occorrenza non nel passato, frequenza settimanale, mensile o annuale ed eventuale data
+    di fine. Dopo il salvataggio gli alert vengono ricalcolati (RF_CG_3).
+
+    400 prima occorrenza nel passato, data di fine non successiva o categoria incompatibile; 404
+    categoria inesistente; 422 dati malformati.
+    """
     rule = await service.create(user.id_user, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(RecurringRuleRead.model_validate(rule))
@@ -43,12 +50,19 @@ async def list_rules(
     service: Service,
     rule_status: Annotated[RuleStatus | None, Query(alias="status")] = None,
 ):
+    """Voci ricorrenti dell'utente, filtrabili per stato con il parametro `status` (active,
+    suspended, terminated) (RF_CF_2).
+    """
     rules = await service.list_for_user(user.id_user, rule_status)
     return APIResponse.ok([RecurringRuleRead.model_validate(r) for r in rules])
 
 
 @router.get("/{rule_id}", response_model=APIResponse[RecurringRuleRead])
 async def get_rule(rule_id: int, user: CurrentUser, service: Service):
+    """Dettaglio di una voce ricorrente dell'utente (RF_CF_2).
+
+    404 se non esiste o è di un altro utente.
+    """
     rule = await service.get(user.id_user, rule_id)
     return APIResponse.ok(RecurringRuleRead.model_validate(rule))
 
@@ -61,6 +75,11 @@ async def update_rule(
     service: Service,
     background: BackgroundTasks,
 ):
+    """Modifica una voce ricorrente attiva o sospesa (RF_CF_2); gli alert vengono ricalcolati.
+
+    404 voce inesistente o di un altro utente; 409 se è terminata, gestita da un obiettivo o se
+    la modifica toccherebbe occorrenze già registrate.
+    """
     rule = await service.update(user.id_user, rule_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(RecurringRuleRead.model_validate(rule))
@@ -70,6 +89,11 @@ async def update_rule(
 async def suspend_rule(
     rule_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Sospende una voce ricorrente attiva: le occorrenze non vengono più registrate né proiettate
+    (RF_CF_2).
+
+    404 voce inesistente o di un altro utente; 409 se non è attiva.
+    """
     rule = await service.suspend(user.id_user, rule_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(RecurringRuleRead.model_validate(rule))
@@ -79,6 +103,10 @@ async def suspend_rule(
 async def resume_rule(
     rule_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Riattiva una voce ricorrente sospesa (RF_CF_2).
+
+    404 voce inesistente o di un altro utente; 409 se non è sospesa.
+    """
     rule = await service.resume(user.id_user, rule_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(RecurringRuleRead.model_validate(rule))
@@ -88,6 +116,10 @@ async def resume_rule(
 async def delete_rule(
     rule_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Elimina una voce ricorrente dell'utente (RF_CF_2); le transazioni già registrate restano.
+
+    404 voce inesistente o di un altro utente; 409 se è gestita da un obiettivo di risparmio.
+    """
     await service.delete(user.id_user, rule_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(None)

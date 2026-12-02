@@ -10,16 +10,26 @@ from fastapi import APIRouter, File, UploadFile
 from app.api.controller.transaction.dependencies import CurrentUserId
 from app.api.dto.common.response import APIResponse
 from app.api.dto.transaction.ocr_schema import ReceiptData
+from app.core.openapi import error_responses
 from app.service.transaction import messages
 from app.service.transaction.ocr_service import MAX_UPLOAD_BYTES, extract_receipt_data
 
 router = APIRouter(prefix=messages.OCR_PREFIX, tags=[messages.TRANSACTION_TAG])
 
 
-@router.post("", response_model=APIResponse[ReceiptData])
+@router.post(
+    "",
+    response_model=APIResponse[ReceiptData],
+    responses=error_responses({400: "File non supportato o illeggibile"}),
+)
 async def extract_receipt(_user_id: CurrentUserId, file: UploadFile = File(...)):
-    """Amount, date, merchant and suggested category of a JPG, PNG or one-page PDF (max 10 MB).
-    Fields below the confidence threshold are empty and listed in `fields_to_check`."""
+    """Precompila il modulo della transazione da uno scontrino o una fattura (RF_TRA_5): importo,
+    data, esercente e categoria suggerita da un JPG, PNG o PDF di una pagina (max 10 MB). I campi
+    letti con confidenza inferiore alla soglia restano vuoti e sono elencati in
+    `fields_to_check`. Non salva nulla: la transazione si crea con POST /transactions e origin
+    `ocr` dopo la conferma.
+
+    400 file non supportato o nessun testo riconosciuto."""
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     receipt = await asyncio.to_thread(extract_receipt_data, data)
     return APIResponse.ok(receipt)
