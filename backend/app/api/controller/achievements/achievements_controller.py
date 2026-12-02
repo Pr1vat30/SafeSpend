@@ -35,6 +35,10 @@ async def get_user_achievements(
     user: CurrentUser,
     achievement_service: AchievementService = Depends(get_achievement_service),
 ) -> AchievementListResponseDTO:
+    """Achievement dell'utente con stato di sblocco e avanzamento (RF_PRE_6): «Buffer intatto» e
+    «Saldo allineato», verificati con regole fisse; restituisce anche il numero di traguardi
+    sbloccati sul totale.
+    """
     items = await achievement_service.get_user_achievements(user.id_user)
     unlocked_count = sum(1 for item in items if item.unlocked)
 

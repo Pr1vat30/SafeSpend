@@ -10,6 +10,7 @@ from app.config.database import engine
 from app.config.logging import get_logger, setup_logging
 from app.config.settings import settings
 from app.core.exceptions import register_exception_handlers
+from app.core.openapi import build_openapi
 
 setup_logging()
 logger = get_logger(__name__)
@@ -40,6 +41,7 @@ def create_app() -> FastAPI:
     )
     register_exception_handlers(app)
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+    app.openapi = lambda: build_openapi(app)  # type: ignore[method-assign]
     return app
 
 

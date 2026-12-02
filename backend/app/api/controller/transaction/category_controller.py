@@ -36,6 +36,10 @@ async def list_categories(service: Service, user_id: CurrentUserId):
 
 @router.post("", response_model=APIResponse[CategoryRead], status_code=status.HTTP_201_CREATED)
 async def create_category(payload: CategoryCreate, service: Service, user_id: CurrentUserId):
+    """Crea una categoria personale di entrata, uscita o entrambe (RF_TRA_6).
+
+    409 se esiste già una categoria con lo stesso nome; 422 nome vuoto o tipo non valido.
+    """
     category = await service.create_category(user_id, payload.name, payload.type)
     return APIResponse.ok(CategoryRead.model_validate(category), messages.CATEGORY_CREATED)
 
@@ -44,6 +48,12 @@ async def create_category(payload: CategoryCreate, service: Service, user_id: Cu
 async def rename_category(
     category_id: int, payload: CategoryUpdate, service: Service, user_id: CurrentUserId
 ):
+    """Rinomina una categoria personale dell'utente (RF_TRA_6). Le categorie predefinite non sono
+    modificabili.
+
+    403 categoria predefinita; 404 categoria inesistente o di un altro utente; 409 nome già
+    usato.
+    """
     category = await service.rename_category(user_id, category_id, payload.name)
     return APIResponse.ok(CategoryRead.model_validate(category), messages.CATEGORY_RENAMED)
 

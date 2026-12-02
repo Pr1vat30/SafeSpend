@@ -82,5 +82,10 @@ async def create_reconciliation(
 
 @router.get("/{snapshot_id}", response_model=APIResponse[ReconciliationRead])
 async def get_reconciliation(snapshot_id: int, service: Service, user_id: CurrentUserId):
+    """Dettaglio di una riconciliazione dell'utente: saldo reale, saldo calcolato, data ed eventuale
+    transazione di rettifica (RF_SAL_1).
+
+    404 se non esiste o è di un altro utente.
+    """
     snapshot = await service.get_reconciliation(user_id, snapshot_id)
     return APIResponse.ok(ReconciliationRead.model_validate(snapshot))

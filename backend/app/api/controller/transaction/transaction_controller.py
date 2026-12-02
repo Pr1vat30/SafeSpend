@@ -60,6 +60,12 @@ async def create_transaction(
     user_id: CurrentUserId,
     background: BackgroundTasks,
 ):
+    """Registra una transazione (RF_TRA_1): tipo entrata o uscita, importo maggiore di zero con al
+    massimo due decimali, data non successiva a oggi, categoria compatibile e descrizione
+    facoltativa. STS e proiezione vengono ricalcolati.
+
+    400 categoria incompatibile con il tipo; 404 categoria inesistente; 422 dati non validi.
+    """
     transaction, message = await service.create_transaction(
         user_id,
         payload.type,
@@ -74,6 +80,10 @@ async def create_transaction(
 
 @router.get("/{transaction_id}", response_model=APIResponse[TransactionRead])
 async def get_transaction(transaction_id: int, service: Service, user_id: CurrentUserId):
+    """Dettaglio di una transazione dell'utente (RF_TRA_2).
+
+    404 se non esiste o è di un altro utente.
+    """
     transaction = await service.get_transaction(user_id, transaction_id)
     return APIResponse.ok(TransactionRead.model_validate(transaction))
 
@@ -86,6 +96,13 @@ async def update_transaction(
     user_id: CurrentUserId,
     background: BackgroundTasks,
 ):
+    """Modifica una transazione con le stesse regole della registrazione (RF_TRA_3). Le rettifiche
+    di riconciliazione non sono modificabili; se la data è anteriore all'ultima riconciliazione
+    il saldo di partenza non cambia e viene proposta una nuova riconciliazione (RF_SAL_1).
+
+    400 transazione non modificabile o categoria incompatibile; 404 transazione o categoria
+    inesistente; 422 dati non validi.
+    """
     transaction, message = await service.update_transaction(
         user_id,
         transaction_id,
@@ -103,6 +120,11 @@ async def update_transaction(
 async def delete_transaction(
     transaction_id: int, service: Service, user_id: CurrentUserId, background: BackgroundTasks
 ):
+    """Cancella una transazione dell'utente (RF_TRA_4); STS e proiezione vengono ricalcolati. Le
+    rettifiche di riconciliazione non sono cancellabili.
+
+    400 transazione non cancellabile; 404 transazione inesistente o di un altro utente.
+    """
     message = await service.delete_transaction(user_id, transaction_id)
     background.add_task(refresh_user_alerts, user_id)  # RF_CG_3
     return APIResponse.ok(None, message)

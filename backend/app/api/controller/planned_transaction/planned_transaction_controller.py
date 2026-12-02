@@ -37,6 +37,12 @@ Service = Annotated[PlannedTransactionService, Depends(get_planned_transaction_s
 async def create_planned(
     body: PlannedTransactionCreate, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Registra un'entrata o un'uscita futura non ricorrente (RF_CF_6): tipo, importo maggiore di
+    zero, data futura entro 24 mesi, categoria compatibile e descrizione facoltativa.
+
+    400 data passata, oltre 24 mesi o categoria incompatibile con il tipo; 404 categoria
+    inesistente; 422 dati malformati.
+    """
     planned = await service.create(user.id_user, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -67,6 +73,10 @@ async def list_pending_incomes(user: CurrentUser, service: Service):
 
 @router.get("/{planned_id}", response_model=APIResponse[PlannedTransactionRead])
 async def get_planned(planned_id: int, user: CurrentUser, service: Service):
+    """Dettaglio di un movimento pianificato dell'utente (RF_CF_6).
+
+    404 se non esiste o è di un altro utente.
+    """
     planned = await service.get(user.id_user, planned_id)
     return APIResponse.ok(planned)
 
@@ -79,6 +89,11 @@ async def update_planned(
     service: Service,
     background: BackgroundTasks,
 ):
+    """Modifica un movimento ancora pianificato (RF_CF_6), con le stesse regole della creazione.
+
+    404 movimento inesistente o di un altro utente; 409 se è già registrato, annullato o in
+    attesa di conferma.
+    """
     planned = await service.update(user.id_user, planned_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(planned)
@@ -126,6 +141,11 @@ async def cancel_planned(
 async def delete_planned(
     planned_id: int, user: CurrentUser, service: Service, background: BackgroundTasks
 ):
+    """Elimina un movimento pianificato dell'utente (RF_CF_6).
+
+    404 movimento inesistente o di un altro utente; 409 se è già stato registrato come
+    transazione.
+    """
     await service.delete(user.id_user, planned_id)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(None)

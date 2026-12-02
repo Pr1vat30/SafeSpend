@@ -44,6 +44,9 @@ async def get_user_goals(
     user: CurrentUser,
     goal_service: GoalService = Depends(get_goal_service),
 ) -> GoalListResponseDTO:
+    """Obiettivi di risparmio dell'utente con importo accantonato, percentuale di completamento e
+    data stimata di raggiungimento (RF_OBI_2).
+    """
     return await goal_service.list_goals(user.id_user)
 
 
@@ -58,6 +61,12 @@ async def create_goal(
     user: CurrentUser,
     goal_service: GoalService = Depends(get_goal_service),
 ) -> GoalResponseDTO:
+    """Crea un obiettivo di risparmio e la voce ricorrente di accantonamento collegata (RF_OBI_1).
+    Prima del salvataggio simula l'accantonamento sulla proiezione: se porta il saldo sotto il
+    Safety Buffer, la risposta contiene l'avviso nel campo `buffer_warning`.
+
+    422 dati non validi (importo, scadenza, frequenza).
+    """
     return await goal_service.create_goal(user.id_user, payload)
 
 
@@ -73,6 +82,11 @@ async def update_goal(
     user: CurrentUser,
     goal_service: GoalService = Depends(get_goal_service),
 ) -> GoalResponseDTO:
+    """Modifica nome, importo, scadenza o accantonamento di un obiettivo dell'utente (RF_OBI_1).
+
+    400 accantonamento superiore all'importo da raggiungere; 404 obiettivo inesistente o di un
+    altro utente; 422 dati non validi.
+    """
     return await goal_service.update_goal(user.id_user, goal_id, payload)
 
 
@@ -88,6 +102,11 @@ async def contribute_to_goal(
     user: CurrentUser,
     goal_service: GoalService = Depends(get_goal_service),
 ) -> GoalResponseDTO:
+    """Registra un versamento manuale sull'obiettivo e ne aggiorna l'avanzamento; al raggiungimento
+    dell'importo l'obiettivo risulta completato (RF_OBI_2).
+
+    404 obiettivo inesistente o di un altro utente; 422 importo non valido.
+    """
     return await goal_service.add_contribution(user.id_user, goal_id, payload)
 
 
@@ -103,6 +122,11 @@ async def extend_goal_deadline(
     user: CurrentUser,
     goal_service: GoalService = Depends(get_goal_service),
 ) -> GoalResponseDTO:
+    """Proroga la scadenza di un obiettivo scaduto o non ancora raggiunto (RF_OBI_2).
+
+    404 obiettivo inesistente o di un altro utente; 409 se la nuova scadenza non è successiva a
+    quella attuale.
+    """
     return await goal_service.extend_deadline(user.id_user, goal_id, payload)
 
 
@@ -116,4 +140,9 @@ async def delete_goal(
     user: CurrentUser,
     goal_service: GoalService = Depends(get_goal_service),
 ) -> None:
+    """Elimina un obiettivo dell'utente e interrompe gli accantonamenti collegati (RF_OBI_1).
+    Risposta 204 senza contenuto.
+
+    404 obiettivo inesistente o di un altro utente.
+    """
     await goal_service.delete_goal(user.id_user, goal_id)
