@@ -10,7 +10,7 @@ from app.core.exceptions import AppException, ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement
 from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.forecast_engine import ForecastEngine
-from app.service.cashflow.forecast_strategy import Percentile75Strategy
+from app.service.cashflow.forecast_strategy import PercentileStrategy
 from app.service.cashflow.recurrences import expand_occurrences
 
 
@@ -50,7 +50,7 @@ class CashFlowService:
     def __init__(self, dao: CashFlowDAO, forecast_engine: ForecastEngine | None = None):
         self.dao = dao
         if forecast_engine is None:
-            forecast_engine = ForecastEngine(dao, Percentile75Strategy())
+            forecast_engine = ForecastEngine(dao, PercentileStrategy())
         self.forecast_engine = forecast_engine
 
     async def calculate_cash_flow_result(

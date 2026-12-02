@@ -9,7 +9,7 @@ class ForecastStrategy(ABC):
         ...
 
 
-class Percentile75Strategy(ForecastStrategy):
+class PercentileStrategy(ForecastStrategy):
     def estimate(self, daily_expenses: list[Decimal]) -> Decimal:
         if not daily_expenses:
             raise ValueError("At least one observed day is required.")
