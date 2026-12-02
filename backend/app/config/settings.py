@@ -26,6 +26,10 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60
 
+    # OCR (RF_TRA_5, SDD 4.3): a field is prefilled only if the mean Tesseract confidence of its
+    # words reaches this threshold (0-100)
+    OCR_MIN_CONFIDENCE: float = 60.0
+
 
 @lru_cache
 def get_settings() -> Settings:

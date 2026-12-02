@@ -8,10 +8,20 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 from sqlalchemy import text
 
+from app.service.transaction import ocr_service
 from app.service.transaction.ocr_service import MAX_UPLOAD_BYTES
 from tests.transaction.helpers import headers
 
 URL = "/api/v1/transactions/ocr"
+
+
+def _tesseract_italian() -> bool:
+    """Tesseract with the Italian language (installed in Docker and in the CI, RNF_IM_3)."""
+    if shutil.which("tesseract") is None:
+        return False
+    import pytesseract
+
+    return "ita" in pytesseract.get_languages(config="")
 
 
 def _make_receipt_png() -> bytes:
@@ -71,7 +81,7 @@ async def test_ocr_rejects_two_page_pdf(db_client, user_id):
     assert response.json()["success"] is False
 
 
-@pytest.mark.skipif(shutil.which("tesseract") is None, reason="Tesseract non disponibile")
+@pytest.mark.skipif(not _tesseract_italian(), reason="Tesseract con lingua ita non disponibile")
 async def test_ocr_extracts_draft_from_png_without_saving_to_db(db_client, db_session, user_id):
     response = await db_client.post(
         URL,
@@ -87,5 +97,28 @@ async def test_ocr_extracts_draft_from_png_without_saving_to_db(db_client, db_se
     count = await db_session.scalar(
         text("SELECT count(*) FROM transaction WHERE id_user = :u"),
         {"u": user_id},
+    )
+    assert count == 0
+
+
+async def test_ocr_flags_unreliable_fields_without_saving(
+    db_client, db_session, user_id, monkeypatch
+):
+    """Tesseract simulated: the date line is below the threshold, so only the date is empty."""
+    lines = ["SUPERMERCATO ROSSI", "11/11/2026", "TOTALE 86,40"]
+    monkeypatch.setattr(ocr_service, "_ocr", lambda _image: (lines, [92.0, 35.0, 88.0], 71.7))
+
+    response = await db_client.post(
+        URL,
+        files={"file": ("receipt.png", _make_receipt_png(), "image/png")},
+        headers=headers(user_id),
+    )
+
+    assert response.status_code == 200, response.text
+    data = response.json()["data"]
+    assert (data["amount"], data["transaction_date"]) == ("86.40", None)
+    assert data["fields_to_check"] == ["transaction_date"]
+    count = await db_session.scalar(
+        text("SELECT count(*) FROM transaction WHERE id_user = :u"), {"u": user_id}
     )
     assert count == 0

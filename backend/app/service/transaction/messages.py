@@ -10,6 +10,7 @@ CATEGORY_TAG = "Categories"
 CATEGORY_PREFIX = "/categories"
 TRANSACTION_TAG = "Transactions"
 TRANSACTION_PREFIX = "/transactions"
+OCR_PREFIX = "/transactions/ocr"
 
 
 CATEGORY_NOT_FOUND = "Categoria non trovata"

@@ -3,7 +3,11 @@
 from datetime import date
 from decimal import Decimal
 
+import pytest
+
+from app.core.exceptions import AppException
 from app.service.transaction.ocr_service import (
+    build_receipt_data,
     parse_amount,
     parse_date,
     parse_merchant,
@@ -52,3 +56,38 @@ def test_parse_merchant_extracts_first_text_line():
 def test_suggest_category_matches_keywords_or_falls_back():
     assert suggest_category("\n".join(RECEIPT)) == "Alimentari"
     assert suggest_category("Acquisto generico") == "Altro"
+
+
+# -- per-field confidence (SDD 4.3, OCR_MIN_CONFIDENCE) -------------------------------------
+
+
+def test_every_field_prefilled_when_reliable():
+    data = build_receipt_data(RECEIPT, [90, 85, 80, 95], 87.5, TODAY, 60)
+
+    assert (data.amount, data.transaction_date, data.description) == (
+        Decimal("86.40"),
+        date(2026, 11, 11),
+        "SUPERMERCATO ROSSI",
+    )
+    assert data.fields_to_check == []
+    assert data.suggested_category_name == "Alimentari"
+
+
+def test_field_below_threshold_is_left_empty_and_flagged():
+    # The total line is blurred (40 < 60): the other fields are still prefilled
+    data = build_receipt_data(RECEIPT, [90, 85, 80, 40], 73.8, TODAY, 60)
+
+    assert data.amount is None
+    assert data.transaction_date == date(2026, 11, 11)
+    assert data.fields_to_check == ["amount"]
+
+
+def test_missing_fields_are_flagged_too():
+    data = build_receipt_data(["SUPERMERCATO ROSSI"], [90], 90, TODAY, 60)
+
+    assert data.fields_to_check == ["amount", "transaction_date"]
+
+
+def test_no_text_recognized_is_unreadable():
+    with pytest.raises(AppException):
+        build_receipt_data([], [], 0, TODAY, 60)
