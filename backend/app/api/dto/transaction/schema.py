@@ -20,6 +20,7 @@ class TransactionCreate(BaseModel):
     transaction_date: date
     id_category: int = Field(gt=0)
     description: str | None = Field(default=None, max_length=140)
+    origin: Literal["manual", "ocr"] = "manual"
 
     @field_validator("transaction_date")
     @classmethod
