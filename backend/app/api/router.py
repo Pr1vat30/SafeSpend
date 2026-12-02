@@ -6,6 +6,7 @@ from app.api.controller.achievement.achievement_controller import (
     router as achievement_router,
 )
 from app.api.controller.alert import alert_controller
+from app.api.controller.assistant.assistant_controller import router as assistant_router
 from app.api.controller.calendar.calendar_controller import router as calendar_router
 from app.api.controller.dashboard.dashboard_controller import router as dashboard_router
 from app.api.controller.goal.goal_controller import router as goals_router
@@ -28,4 +29,5 @@ api_router.include_router(recurring_rule_controller.router)
 api_router.include_router(dashboard_router)
 api_router.include_router(simulation_router)
 api_router.include_router(transaction_router)
+api_router.include_router(assistant_router)
 # api_router.include_router(<module>_router)
