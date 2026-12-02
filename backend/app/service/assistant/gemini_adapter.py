@@ -16,7 +16,7 @@ from app.service.assistant.llm import (
     ChatTurn,
     FunctionCall,
     FunctionResult,
-    ModelTurn,
+    GeminiReply,
     ModelUnavailableError,
     ToolSpec,
 )
@@ -88,10 +88,10 @@ class GeminiChatSession:
         self._config = config
         self._contents = contents
 
-    async def send_message(self, text: str) -> ModelTurn:
+    async def send(self, text: str) -> GeminiReply:
         return await self._send(types.Content(role="user", parts=[types.Part(text=text)]))
 
-    async def send_function_results(self, results: Sequence[FunctionResult]) -> ModelTurn:
+    async def send_result(self, results: Sequence[FunctionResult]) -> GeminiReply:
         parts = [
             types.Part(
                 function_response=types.FunctionResponse(
@@ -102,7 +102,7 @@ class GeminiChatSession:
         ]
         return await self._send(types.Content(role="user", parts=parts))
 
-    async def _send(self, content: types.Content) -> ModelTurn:
+    async def _send(self, content: types.Content) -> GeminiReply:
         if self._client is None:
             raise ModelUnavailableError("GEMINI_API_KEY non configurata")
         self._contents.append(content)
@@ -131,4 +131,4 @@ class GeminiChatSession:
         text = "".join(
             part.text for part in candidate.content.parts if part.text and not part.thought
         )
-        return ModelTurn(text=text.strip(), function_calls=calls)
+        return GeminiReply(text=text.strip(), function_calls=calls)

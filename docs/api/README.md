@@ -57,6 +57,7 @@ campi non validi.
 - [Calendar](#calendar) — SS9 – Calendario di entrate e uscite (RF_CG_1).
 - [Alerts](#alerts) — SS9 – Alert di rischio, scadenze e calo dello STS (RF_CG_3).
 - [Simulation](#simulation) — SS6 – Simulazione di una spesa ipotetica (What-if, RF_PRE_2, RF_PRE_4) e confronto tra modalità di pagamento immediata, posticipata e a rate (Alternative Simulator, RF_PRE_3).
+- [Assistant](#assistant) — SS7 – Assistente conversazionale con Function Calling su Google Gemini API: i valori vengono solo dai motori del backend (RF_PRE_5).
 - [Goals](#goals) — SS5 – Obiettivi di risparmio e accantonamenti (RF_OBI_1–2).
 - [Achievements](#achievements) — SS4 – Achievement a regole fisse (RF_PRE_6).
 - [Health](#health) — Stato del servizio e del database.
@@ -775,6 +776,30 @@ voce ricorrente a rate con data di fine (RF_CF_6); STS e alert vengono ricalcola
 | 401 | Token mancante, non valido, scaduto o revocato |
 | 404 | Categoria inesistente, di un altro utente o non di uscita |
 | 409 | Saldo iniziale non ancora inserito |
+| 422 | Dati della richiesta non validi: `data` elenca i campi errati |
+
+
+## Assistant
+
+SS7 – Assistente conversazionale con Function Calling su Google Gemini API: i valori vengono solo dai motori del backend (RF_PRE_5).
+
+### `POST /api/v1/assistant/messages` 🔒
+
+Risponde a una domanda su saldo, STS, scadenze o sostenibilità di una spesa (RF_PRE_5).
+I valori numerici vengono solo dalle funzioni del backend (situazione, simulazione e
+confronto delle alternative) e sono in `values`, separati dal testo. `context` contiene i
+messaggi precedenti della chat: il server non conserva la conversazione. Se Gemini non è
+disponibile risponde con i valori calcolati e un messaggio standard (RNF_AF_4).
+
+403 senza consenso all'assistente (RNF_PV_2).
+
+**Corpo:** `AssistantMessageRequest`
+
+| Codice | Descrizione |
+|---|---|
+| 200 | Operazione riuscita |
+| 401 | Token mancante, non valido, scaduto o revocato |
+| 403 | Consenso all'assistente non attivato |
 | 422 | Dati della richiesta non validi: `data` elenca i campi errati |
 
 

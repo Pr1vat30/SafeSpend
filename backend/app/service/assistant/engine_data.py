@@ -1,12 +1,11 @@
-"""`FinancialData` over the deterministic engines (RF_CF_4, RF_PRE_2): the assistant's data.
+"""`FinancialData` over the deterministic engines (RF_CF_4, RF_PRE_2, RF_PRE_3): the
+assistant's data.
 
 - situation: Cash Flow Engine of SS2 (`CashFlowService.calculate_cash_flow_result`);
 - expense simulation: What-if Simulator of SS6 (`WhatIfSimulator.evaluate_scenario`, SDD §4.6),
   with and without the expense on the same consistent read of the data, as in UC_RF_PRE_2;
-- alternatives (RF_PRE_3): not connected. The Alternative Simulator of SS6 does not use the
-  projection yet (no Saldo Minimo, Data Critica or risk level per mode), so the assistant says
-  that the comparison is not available instead of showing values that do not come from the
-  engine (RNF_AF_5).
+- alternatives (RF_PRE_3): Alternative Simulator of SS6 (`compare_alternatives`, SDD §4.6), on
+  the same projection, without saving anything.
 
 Nothing is computed here: every value is read from the engines, and the total of the expected
 outflows is built with the engine's own `build_daily_changes`, so it matches the projection.
@@ -16,8 +15,10 @@ from datetime import date
 from decimal import Decimal
 
 from app.api.dto.cashflow.schema import ProjectionRead
+from app.api.dto.simulation.schema import AlternativesRequest as AlternativesInput
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.service.assistant.financial_data import (
+    AlternativeOutcome,
     AlternativesComparison,
     AlternativesRequest,
     ExpenseSimulation,
@@ -30,6 +31,7 @@ from app.service.cashflow.cashflow_service import (
     CashFlowService,
     HypotheticalExpense,
 )
+from app.service.simulation.alternative_simulator import AlternativeSimulator
 from app.service.simulation.whatif_simulator import WhatIfSimulator
 
 ZERO = Decimal("0.00")
@@ -59,11 +61,16 @@ def _outflows_total(result: CashFlowResult, today: date) -> Decimal:
 
 class EngineFinancialData:
     def __init__(
-        self, cashflow_dao: CashFlowDAO, cashflow: CashFlowService, simulator: WhatIfSimulator
+        self,
+        cashflow_dao: CashFlowDAO,
+        cashflow: CashFlowService,
+        simulator: WhatIfSimulator,
+        alternatives: AlternativeSimulator | None = None,
     ):
         self.cashflow_dao = cashflow_dao
         self.cashflow = cashflow
         self.simulator = simulator
+        self.alternatives = alternatives
 
     async def situation(self, id_user: int, today: date) -> FinancialSituation:
         """Current projection of the user (RF_CF_1, RF_CF_4, RF_PRE_4)."""
@@ -109,4 +116,35 @@ class EngineFinancialData:
     async def compare_alternatives(
         self, id_user: int, today: date, request: AlternativesRequest
     ) -> AlternativesComparison:
-        raise FinancialDataUnavailableError("Alternative Simulator non allineato a RF_PRE_3")
+        """Comparison of the modes of payment (RF_PRE_3), in memory (RNF_AF_1). Invalid
+        parameters raise `AppException` or `ValueError`: the tools pass them to the model."""
+        if self.alternatives is None:
+            raise FinancialDataUnavailableError("Alternative Simulator non configurato")
+        data = AlternativesInput(
+            amount=request.amount,
+            expense_date=today,
+            id_category=0,  # not used: the comparison runs without a category
+            postponed_date=request.postponed_date,
+            postpone_to_next_income=request.postponed_date is None,
+            installments=request.installments,
+            taeg=request.taeg,
+        )
+        result = await self.alternatives.compare_alternatives(
+            id_user, data, today, check_category=False
+        )
+        return AlternativesComparison(
+            amount=request.amount,
+            outcomes=tuple(
+                AlternativeOutcome(
+                    mode=option.mode,
+                    purchase_date=option.payment_date,
+                    projection=_summary(option.projection),
+                    total_cost=option.total_cost,
+                    active_installments_month_sum=option.active_installments_in_month,
+                    monthly_installment=option.installment_amount,
+                    installments=option.installments,
+                    taeg=option.taeg,
+                )
+                for option in result.options
+            ),
+        )

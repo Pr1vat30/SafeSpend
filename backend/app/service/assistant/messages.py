@@ -1,7 +1,7 @@
 """User-facing texts of SS7 (AI assistant), in Italian (RNF_IN_2), and the model instructions."""
 
 # Routes
-ASSISTANT_TAG = "Assistente"
+ASSISTANT_TAG = "Assistant"
 ASSISTANT_PREFIX = "/assistant"
 
 # Consent (RNF_PV_2)

@@ -97,6 +97,11 @@ TAGS: list[dict[str, str]] = [
         "Simulator, RF_PRE_3).",
     },
     {
+        "name": "Assistant",
+        "description": "SS7 – Assistente conversazionale con Function Calling su Google Gemini "
+        "API: i valori vengono solo dai motori del backend (RF_PRE_5).",
+    },
+    {
         "name": "Goals",
         "description": "SS5 – Obiettivi di risparmio e accantonamenti (RF_OBI_1–2).",
     },

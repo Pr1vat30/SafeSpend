@@ -59,7 +59,7 @@ class FunctionResult:
 
 
 @dataclass(frozen=True, slots=True)
-class ModelTurn:
+class GeminiReply:
     """One answer of the model: either function calls to run or the final text."""
 
     text: str = ""
@@ -71,9 +71,9 @@ class ModelUnavailableError(Exception):
 
 
 class ChatSession(Protocol):
-    async def send_message(self, text: str) -> ModelTurn: ...
+    async def send(self, text: str) -> GeminiReply: ...
 
-    async def send_function_results(self, results: Sequence[FunctionResult]) -> ModelTurn: ...
+    async def send_result(self, results: Sequence[FunctionResult]) -> GeminiReply: ...
 
 
 class LanguageModel(Protocol):

@@ -38,7 +38,7 @@ import pytest
 from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
 from app.core.exceptions import ConflictError
 from app.dao.cashflow.cashflow_dao import PlannedMovement
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.assistant.engine_data import EngineFinancialData
 from app.service.assistant.financial_data import (
     AlternativesRequest,
@@ -69,7 +69,7 @@ def projection(minimum: str, sts: str, risk: str, first_balance: str = "1450.00"
 
 
 def rule(id_rule: int, type: str, amount: str, first: date, processed: date | None = None):
-    return RecurringRuleModel(
+    return RecurringRule(
         id_recurring_rule=id_rule,
         type=type,
         amount=D(amount),
@@ -245,7 +245,7 @@ async def test_tf06_simulation_without_setup_raises_the_engine_error():
 # --- compare_alternatives ----------------------------------------------------------------------
 
 
-async def test_tf07_alternatives_are_not_available():
+async def test_tf07_alternatives_unavailable_without_the_simulator():
     dao, data = adapter(FakeReader([]))
 
     with pytest.raises(FinancialDataUnavailableError):

@@ -24,7 +24,7 @@ from app.service.assistant.llm import (
     ChatTurn,
     FunctionCall,
     FunctionResult,
-    ModelTurn,
+    GeminiReply,
     ToolSpec,
 )
 
@@ -109,11 +109,11 @@ class FakeChat:
     def __init__(self, model: "FakeModel"):
         self.model = model
 
-    async def send_message(self, text: str) -> ModelTurn:
+    async def send(self, text: str) -> GeminiReply:
         self.model.sent.append(text)
         return await self.model.next_turn()
 
-    async def send_function_results(self, results: Sequence[FunctionResult]) -> ModelTurn:
+    async def send_result(self, results: Sequence[FunctionResult]) -> GeminiReply:
         self.model.sent.append(list(results))
         return await self.model.next_turn()
 
@@ -121,7 +121,7 @@ class FakeChat:
 class FakeModel:
     """LanguageModel answering with a script of turns (or raising the scripted exceptions)."""
 
-    def __init__(self, *script: ModelTurn | Exception, delay: float = 0):
+    def __init__(self, *script: GeminiReply | Exception, delay: float = 0):
         self.script = list(script)
         self.delay = delay
         self.sent: list = []
@@ -135,7 +135,7 @@ class FakeModel:
         self.tools = list(tools)
         return FakeChat(self)
 
-    async def next_turn(self) -> ModelTurn:
+    async def next_turn(self) -> GeminiReply:
         if self.delay:
             await asyncio.sleep(self.delay)
         step = self.script.pop(0)
@@ -144,12 +144,12 @@ class FakeModel:
         return step
 
 
-def calls(*items: tuple[str, dict]) -> ModelTurn:
-    return ModelTurn(function_calls=tuple(FunctionCall(name, args) for name, args in items))
+def calls(*items: tuple[str, dict]) -> GeminiReply:
+    return GeminiReply(function_calls=tuple(FunctionCall(name, args) for name, args in items))
 
 
-def text(value: str) -> ModelTurn:
-    return ModelTurn(text=value)
+def text(value: str) -> GeminiReply:
+    return GeminiReply(text=value)
 
 
 class FakeProfiles:

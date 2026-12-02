@@ -8,13 +8,20 @@ from fastapi import Depends
 from app.config.settings import settings
 from app.core.dependencies import DbSession
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
+from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
 from app.dao.profile.profile_dao import FinancialProfileDAO
+from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.simulation.simulation_dao import SimulationDAO
 from app.service.assistant.assistant_service import AssistantService
 from app.service.assistant.engine_data import EngineFinancialData
 from app.service.assistant.financial_data import FinancialData
 from app.service.assistant.llm import LanguageModel
 from app.service.cashflow.cashflow_service import CashFlowService
+from app.service.planned_transaction.planned_transaction_service import (
+    PlannedTransactionService,
+)
+from app.service.recurring_rule.recurring_rule_service import RecurringRuleService
+from app.service.simulation.alternative_simulator import AlternativeSimulator
 from app.service.simulation.whatif_simulator import WhatIfSimulator
 
 
@@ -32,12 +39,19 @@ def get_language_model() -> LanguageModel:
 
 
 def get_financial_data(db: DbSession) -> FinancialData:
-    """The engines of SS2 and SS6 on the request session."""
+    """The engines of SS2 and SS6 on the request session (the assistant never writes)."""
     cashflow_dao = CashFlowDAO(db)
+    whatif = WhatIfSimulator(cashflow_dao, SimulationDAO(db))
     return EngineFinancialData(
         cashflow_dao,
         CashFlowService(cashflow_dao),
-        WhatIfSimulator(cashflow_dao, SimulationDAO(db)),
+        whatif,
+        AlternativeSimulator(
+            cashflow_dao,
+            whatif,
+            PlannedTransactionService(PlannedTransactionDAO(db)),
+            RecurringRuleService(RecurringRuleDAO(db)),
+        ),
     )
 
 

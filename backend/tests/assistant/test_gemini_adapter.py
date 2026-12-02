@@ -2,7 +2,7 @@
 is replaced with canned `GenerateContentResponse`s.
 
 Category Partition specification (RNF_OP_1) of `GeminiChatSession.send_message` /
-`send_function_results`:
+`send_result`:
 
 Environment
   API key        configured | missing [error]
@@ -56,12 +56,12 @@ async def test_tf01_function_calling_round_trip(monkeypatch):
     )
     chat = adapter.start_chat("istruzioni", [ChatTurn("assistant", "Ciao!")], TOOL_SPECS)
 
-    turn = await chat.send_message("Posso spendere 600 €?")
+    turn = await chat.send("Posso spendere 600 €?")
     assert [(c.name, c.args, c.call_id) for c in turn.function_calls] == [
         ("simulate_expense", {"amount": 600}, "c1")
     ]
 
-    final = await chat.send_function_results(
+    final = await chat.send_result(
         [FunctionResult(call=turn.function_calls[0], payload={"minimum_balance": "180.00"})]
     )
     assert final.text == "Risposta."  # thoughts are never shown
@@ -87,10 +87,10 @@ async def test_tf01_function_calling_round_trip(monkeypatch):
 async def test_tf02_failures_become_model_unavailable(monkeypatch, reply):
     adapter, _ = adapter_with(monkeypatch, reply)
     with pytest.raises(ModelUnavailableError):
-        await adapter.start_chat("i", [], TOOL_SPECS).send_message("ciao")
+        await adapter.start_chat("i", [], TOOL_SPECS).send("ciao")
 
 
 async def test_tf03_missing_api_key_is_model_unavailable():
     chat = GeminiAdapter("", "gemini-test", 10).start_chat("i", [], TOOL_SPECS)
     with pytest.raises(ModelUnavailableError):
-        await chat.send_message("ciao")
+        await chat.send("ciao")

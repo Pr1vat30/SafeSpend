@@ -80,16 +80,18 @@ class AlternativeSimulator:
         self.rules = rules
 
     async def compare_alternatives(
-        self, id_user: int, data: AlternativesRequest, today: date
+        self, id_user: int, data: AlternativesRequest, today: date, *, check_category: bool = True
     ) -> AlternativesRead:
-        """UC_RF_PRE_3, steps 4-6."""
+        """UC_RF_PRE_3, steps 4-6. The assistant (SS7) compares without a category
+        (`check_category=False`): nothing is saved, so the category is not needed."""
         async with self.cashflow_dao.projection_reader() as reader:
             settings = await reader.get_projection_settings(id_user)
             if settings is None or await reader.get_reconciled_balance(id_user, today) is None:
                 raise ConflictError(msg.SETUP_REQUIRED)
 
             # Step 4: the expense is validated as in the What-if simulation
-            await self.whatif.check_category(reader, id_user, data.id_category)
+            if check_category:
+                await self.whatif.check_category(reader, id_user, data.id_category)
             self.whatif.check_date(data.expense_date, today, settings.horizon_days)
             dates = await self._payment_dates(reader, id_user, data, today)
 

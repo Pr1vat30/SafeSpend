@@ -1,4 +1,6 @@
-"""AIAssistantController logic of SS7 (RF_PRE_5, UC_RF_PRE_5, SDD §4.7 `processMessage`).
+"""AssistantService (SS7): the AiAssistantController of the RAD (RF_PRE_5, UC_RF_PRE_5).
+
+SDD 4.7: `process_message` (processMessage) and `interpret_response` (interpretResponse).
 
 Flow of one message:
 1. consent check (RNF_PV_2);
@@ -88,6 +90,17 @@ class AssistantService:
             values = tuple(v for v in reply.values if v.key in UNAVAILABLE_KEYS)
             return AssistantReply(text=reply.text, values=values, outcome=reply.outcome)
 
+        return await self.interpret_response(answer, results, tools)
+
+    async def interpret_response(
+        self, answer: str, results: Sequence[FunctionResult], tools: AssistantTools
+    ) -> AssistantReply:
+        """SDD 4.7 interpretResponse: turn the model's final text into the reply for the user.
+
+        Out-of-scope questions get the standard message (RF_PRE_5); a text with numbers that do
+        not come from the function results is replaced by the standard reply with the engine's
+        values (RNF_AF_7); otherwise the text is shown with the values box.
+        """
         if answer.strip(" .\"'").upper() == msg.OUT_OF_SCOPE_MARKER:
             return AssistantReply(text=msg.OUT_OF_SCOPE, values=(), outcome=OUTCOME_OUT_OF_SCOPE)
 
@@ -118,7 +131,7 @@ class AssistantService:
             msg.SYSTEM_INSTRUCTION.format(today=today.isoformat()), context, tools.specs
         )
         async with asyncio.timeout_at(deadline):
-            turn = await chat.send_message(text)
+            turn = await chat.send(text)
         for _ in range(MAX_FUNCTION_ROUNDS):
             if not turn.function_calls:
                 return turn.text
@@ -126,7 +139,7 @@ class AssistantService:
             round_results = [await tools.run(call) for call in turn.function_calls]
             results.extend(round_results)
             async with asyncio.timeout_at(deadline):
-                turn = await chat.send_function_results(round_results)
+                turn = await chat.send_result(round_results)
         if turn.function_calls:
             raise _TooManyRounds
         return turn.text

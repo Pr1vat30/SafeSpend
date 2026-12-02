@@ -3536,6 +3536,73 @@
           }
         }
       }
+    },
+    "/api/v1/assistant/messages": {
+      "post": {
+        "tags": [
+          "Assistant"
+        ],
+        "summary": "Send Message",
+        "description": "Risponde a una domanda su saldo, STS, scadenze o sostenibilità di una spesa (RF_PRE_5).\nI valori numerici vengono solo dalle funzioni del backend (situazione, simulazione e\nconfronto delle alternative) e sono in `values`, separati dal testo. `context` contiene i\nmessaggi precedenti della chat: il server non conserva la conversazione. Se Gemini non è\ndisponibile risponde con i valori calcolati e un messaggio standard (RNF_AF_4).\n\n403 senza consenso all'assistente (RNF_PV_2).",
+        "operationId": "send_message_api_v1_assistant_messages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Operazione riuscita",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/APIResponse_AssistantReplyRead_"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Consenso all'assistente non attivato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Dati della richiesta non validi: `data` elenca i campi errati",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token mancante, non valido, scaduto o revocato",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -3715,6 +3782,50 @@
         },
         "type": "object",
         "title": "APIResponse[AppliedOptionRead]"
+      },
+      "APIResponse_AssistantReplyRead_": {
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "title": "Success",
+            "default": true
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message",
+            "default": "Success"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AssistantReplyRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "APIResponse[AssistantReplyRead]"
       },
       "APIResponse_CalendarMonth_": {
         "properties": {
@@ -5325,6 +5436,66 @@
         "title": "ApplyOptionRequest",
         "description": "UC_RF_PRE_3, steps 7-9: the mode chosen and confirmed by the user."
       },
+      "AssistantMessageRequest": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "context": {
+            "items": {
+              "$ref": "#/components/schemas/ChatTurnIn"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "AssistantMessageRequest"
+      },
+      "AssistantReplyRead": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "values": {
+            "items": {
+              "$ref": "#/components/schemas/CalculatedValue"
+            },
+            "type": "array",
+            "title": "Values"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "out_of_scope",
+              "unavailable",
+              "unverified"
+            ],
+            "title": "Outcome"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "values",
+          "outcome",
+          "disclaimer"
+        ],
+        "title": "AssistantReplyRead"
+      },
       "Body_extract_receipt_api_v1_transactions_ocr_post": {
         "properties": {
           "file": {
@@ -5338,6 +5509,30 @@
           "file"
         ],
         "title": "Body_extract_receipt_api_v1_transactions_ocr_post"
+      },
+      "CalculatedValue": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "value"
+        ],
+        "title": "CalculatedValue",
+        "description": "A value of the box shown apart from the text (RF_PRE_5), already formatted."
       },
       "CalendarDay": {
         "properties": {
@@ -5611,6 +5806,30 @@
         ],
         "title": "CategoryUpdate",
         "description": "Only the name can change: the type is fixed because transactions depend on it."
+      },
+      "ChatTurnIn": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "ChatTurnIn"
       },
       "DailyBalanceRead": {
         "properties": {
@@ -7832,6 +8051,10 @@
     {
       "name": "Simulation",
       "description": "SS6 – Simulazione di una spesa ipotetica (What-if, RF_PRE_2, RF_PRE_4) e confronto tra modalità di pagamento immediata, posticipata e a rate (Alternative Simulator, RF_PRE_3)."
+    },
+    {
+      "name": "Assistant",
+      "description": "SS7 – Assistente conversazionale con Function Calling su Google Gemini API: i valori vengono solo dai motori del backend (RF_PRE_5)."
     },
     {
       "name": "Goals",
