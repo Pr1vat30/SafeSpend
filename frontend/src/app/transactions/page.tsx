@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { ConfirmDialog } from "@/components/transactions/ConfirmDialog";
+import { ReceiptUpload } from "@/components/transactions/ReceiptUpload";
 import { TransactionFilters } from "@/components/transactions/TransactionFilters";
 import { TransactionForm } from "@/components/transactions/TransactionForm";
 import { TransactionList } from "@/components/transactions/TransactionList";
@@ -13,12 +14,19 @@ import {
   EMPTY_FILTERS,
   transactionService,
   type Category,
+  type ReceiptData,
   type Reconciliation,
   type Transaction,
   type TransactionFilters as Filters,
   type TransactionInput,
   type TransactionList as TransactionListData,
 } from "@/services/transaction-service";
+
+type FormTarget =
+  | { kind: "new" }
+  | { kind: "edit"; transaction: Transaction }
+  | { kind: "ocr"; receipt: ReceiptData; draftKey: number }
+  | null;
 
 function hasActiveFilters(filters: Filters): boolean {
   return Boolean(filters.dateFrom || filters.dateTo || filters.type || filters.idCategory !== "");
@@ -31,8 +39,10 @@ export default function TransactionsPage() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
-  // "new" = insertion form, a Transaction = edit form, null = form closed.
-  const [formTarget, setFormTarget] = useState<"new" | Transaction | null>(null);
+  // Closed, manual insertion, OCR draft verification, or editing an existing transaction.
+  const [formTarget, setFormTarget] = useState<FormTarget>(null);
+  const [showOcrUpload, setShowOcrUpload] = useState(false);
+  const [ocrDraftCounter, setOcrDraftCounter] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [toDelete, setToDelete] = useState<Transaction | null>(null);
@@ -92,9 +102,9 @@ export default function TransactionsPage() {
     setFormError(null);
     try {
       const previousDate =
-        formTarget && formTarget !== "new" ? formTarget.transaction_date : null;
-      if (formTarget && formTarget !== "new") {
-        await transactionService.update(formTarget.id_transaction, input);
+        formTarget?.kind === "edit" ? formTarget.transaction.transaction_date : null;
+      if (formTarget?.kind === "edit") {
+        await transactionService.update(formTarget.transaction.id_transaction, input);
       } else {
         await transactionService.create(input);
       }
@@ -138,27 +148,62 @@ export default function TransactionsPage() {
     <main className={styles.page}>
       <div className={styles.header}>
         <h1>Transazioni</h1>
-        <button
-          type="button"
-          className={styles.button}
-          onClick={() => {
-            setFormError(null);
-            setFormTarget("new");
-          }}
-        >
-          Nuova transazione
-        </button>
+        <div className={styles.inline}>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.secondary}`}
+            onClick={() => {
+              setFormTarget(null);
+              setFormError(null);
+              setShowOcrUpload(true);
+            }}
+          >
+            Carica scontrino (OCR)
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => {
+              setShowOcrUpload(false);
+              setFormError(null);
+              setFormTarget({ kind: "new" });
+            }}
+          >
+            Nuova transazione
+          </button>
+        </div>
       </div>
       <nav className={styles.nav}>
         <Link href="/categories">Gestisci categorie →</Link>
         <Link href="/reconciliation">Riconcilia saldo →</Link>
       </nav>
 
+      {showOcrUpload && (
+        <ReceiptUpload
+          onExtract={(file) => transactionService.extractReceipt(file)}
+          onSuccess={(receipt) => {
+            const nextKey = ocrDraftCounter + 1;
+            setOcrDraftCounter(nextKey);
+            setShowOcrUpload(false);
+            setFormError(null);
+            setFormTarget({ kind: "ocr", receipt, draftKey: nextKey });
+          }}
+          onCancel={() => setShowOcrUpload(false)}
+        />
+      )}
+
       {formTarget && (
         <TransactionForm
-          key={formTarget === "new" ? "new" : formTarget.id_transaction}
+          key={
+            formTarget.kind === "new"
+              ? "new"
+              : formTarget.kind === "edit"
+                ? `edit-${formTarget.transaction.id_transaction}`
+                : `ocr-${formTarget.draftKey}`
+          }
           categories={categories}
-          transaction={formTarget === "new" ? null : formTarget}
+          transaction={formTarget.kind === "edit" ? formTarget.transaction : null}
+          ocrDraft={formTarget.kind === "ocr" ? formTarget.receipt : null}
           submitting={submitting}
           serverError={formError}
           onSubmit={(input) => void handleSubmit(input)}
@@ -201,8 +246,9 @@ export default function TransactionsPage() {
           <TransactionList
             items={data.items}
             onEdit={(transaction) => {
+              setShowOcrUpload(false);
               setFormError(null);
-              setFormTarget(transaction);
+              setFormTarget({ kind: "edit", transaction });
             }}
             onDelete={setToDelete}
           />

@@ -176,3 +176,38 @@
   border-bottom: 1px solid #eaecf0;
   flex-wrap: wrap;
 }
+
+.notice {
+  border: 1px solid #f79009;
+  border-radius: 6px;
+  background: #fffaeb;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.notice p {
+  margin: 4px 0;
+}
+
+.fieldCheck input {
+  border-color: #f79009;
+  background: #fffaeb;
+}
+
+.hint {
+  color: #b54708;
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid #d0d5dd;
+  border-radius: 4px;
+  background: #f2f4f7;
+  color: #344054;
+  font-size: 11px;
+  font-weight: 600;
+}
