@@ -63,10 +63,6 @@ class GoalExtendDeadline(BaseModel):
     new_deadline: date
 
 
-class GoalContributionRequest(BaseModel):
-    amount: Money = Field(gt=0, max_digits=12, decimal_places=2)
-
-
 class GoalRead(BaseModel):
     """A goal with its progress (RF_OBI_2)."""
 

@@ -45,7 +45,7 @@ class SchedulerDAO:
 
     async def insert_occurrence(self, rule: RuleRow, occurrence_date: date) -> bool:
         """Register one occurrence as a transaction. False if it already existed."""
-        # A 'saving' rule (goal contribution) is an expense for the balance.
+        # A 'saving' rule (goal accrual) is an expense for the balance.
         transaction_type = "expense" if rule.type == "saving" else rule.type
         result = await self.db.execute(
             text(

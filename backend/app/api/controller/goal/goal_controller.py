@@ -10,7 +10,6 @@ from fastapi import APIRouter, BackgroundTasks, Depends, status
 from app.api.controller.profile.dependencies import CurrentUser
 from app.api.dto.common.response import APIResponse
 from app.api.dto.goal.schema import (
-    GoalContributionRequest,
     GoalCreate,
     GoalExtendDeadline,
     GoalList,
@@ -23,7 +22,6 @@ from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.goal.goal_dao import GoalDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.category_dao import CategoryDAO
-from app.dao.transaction.transaction_dao import TransactionDAO
 from app.service.alert.alert_job import refresh_user_alerts
 from app.service.goal import messages as msg
 from app.service.goal.goal_service import GoalService
@@ -37,7 +35,6 @@ def get_goal_service(db: DbSession) -> GoalService:
         goal_dao=GoalDAO(db),
         rules=RecurringRuleService(RecurringRuleDAO(db)),
         category_dao=CategoryDAO(db),
-        transaction_dao=TransactionDAO(db),
         cashflow_dao=CashFlowDAO(db),
     )
 
@@ -115,20 +112,6 @@ async def extend_goal_deadline(
     goal = await service.extend_deadline(user.id_user, goal_id, body)
     background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
     return APIResponse.ok(goal, message=msg.GOAL_EXTENDED)
-
-
-@router.post("/{goal_id}/contribute", response_model=APIResponse[GoalRead])
-async def contribute_to_goal(
-    goal_id: int,
-    body: GoalContributionRequest,
-    user: CurrentUser,
-    service: Service,
-    background: BackgroundTasks,
-):
-    """Versamento manuale sull'obiettivo. Non previsto dal RAD: in attesa di decisione dei PM."""
-    goal = await service.add_contribution(user.id_user, goal_id, body)
-    background.add_task(refresh_user_alerts, user.id_user)  # RF_CG_3
-    return APIResponse.ok(goal, message=msg.GOAL_CONTRIBUTION_RECORDED)
 
 
 @router.delete("/{goal_id}", response_model=APIResponse[None])

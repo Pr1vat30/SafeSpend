@@ -558,84 +558,6 @@
         }
       }
     },
-    "/api/v1/goals/{goal_id}/contribute": {
-      "post": {
-        "tags": [
-          "Goals"
-        ],
-        "summary": "Contribute To Goal",
-        "description": "Versamento manuale sull'obiettivo. Non previsto dal RAD: in attesa di decisione dei PM.",
-        "operationId": "contribute_to_goal_api_v1_goals__goal_id__contribute_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "goal_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "title": "Goal Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GoalContributionRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Operazione riuscita",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/APIResponse_GoalRead_"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Dati della richiesta non validi: `data` elenca i campi errati",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Token mancante, non valido, scaduto o revocato",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Risorsa inesistente o appartenente a un altro utente",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/calendar": {
       "get": {
         "tags": [
@@ -6233,27 +6155,6 @@
           "updated_at"
         ],
         "title": "FinancialProfileRead"
-      },
-      "GoalContributionRequest": {
-        "properties": {
-          "amount": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Amount"
-          }
-        },
-        "type": "object",
-        "required": [
-          "amount"
-        ],
-        "title": "GoalContributionRequest"
       },
       "GoalCreate": {
         "properties": {

@@ -935,21 +935,6 @@ Proroga la scadenza di un obiettivo scaduto: gli accantonamenti riprendono (RF_O
 | 409 | Nuova scadenza non successiva a quella attuale |
 | 422 | Dati della richiesta non validi: `data` elenca i campi errati |
 
-### `POST /api/v1/goals/{goal_id}/contribute` 🔒
-
-Versamento manuale sull'obiettivo. Non previsto dal RAD: in attesa di decisione dei PM.
-
-**Parametri:** `goal_id` (path, obbligatorio)
-
-**Corpo:** `GoalContributionRequest`
-
-| Codice | Descrizione |
-|---|---|
-| 200 | Operazione riuscita |
-| 401 | Token mancante, non valido, scaduto o revocato |
-| 404 | Risorsa inesistente o appartenente a un altro utente |
-| 422 | Dati della richiesta non validi: `data` elenca i campi errati |
-
 
 ## Achievements
 

@@ -13,7 +13,6 @@ from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 from app.api.dto.goal.schema import (
-    GoalContributionRequest,
     GoalCreate,
     GoalExtendDeadline,
     GoalList,
@@ -24,7 +23,6 @@ from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.goal.goal_dao import GoalDAO
 from app.dao.transaction.category_dao import CategoryDAO
-from app.dao.transaction.transaction_dao import TransactionDAO
 from app.models.goal.goal_model import Goal
 from app.service.cashflow.cashflow_service import (
     CashFlowScenario,
@@ -55,14 +53,12 @@ class GoalService:
         goal_dao: GoalDAO,
         rules: RecurringRuleService,
         category_dao: CategoryDAO,
-        transaction_dao: TransactionDAO,
         cashflow_dao: CashFlowDAO,
         today: Callable[[], date] = rome_today,
     ):
         self.goal_dao = goal_dao
         self.rules = rules
         self.category_dao = category_dao
-        self.transaction_dao = transaction_dao
         self.cashflow = CashFlowService(cashflow_dao)
         self._today = today
 
@@ -221,46 +217,6 @@ class GoalService:
         goal = await self._get_goal(user_id, goal_id)
         await self.rules.delete_goal_accrual(user_id, goal_id)
         await self.goal_dao.delete(goal)
-
-    async def add_contribution(
-        self, user_id: int, goal_id: int, payload: GoalContributionRequest
-    ) -> GoalRead:
-        """Manual contribution to a goal, outside the scheduled accruals.
-
-        Not described in the RAD (RF_OBI_1–2 only): kept until the PMs decide whether to add it
-        to the requirements or remove it.
-        """
-        today = self._today()
-        goal = await self._get_goal(user_id, goal_id)
-        rule = await self.rules.get_goal_accrual(user_id, goal_id)
-        if rule is None:
-            rule = await self.rules.create_goal_accrual(
-                user_id,
-                id_goal=goal.id_goal,
-                id_category=await self._saving_category_id(user_id),
-                name=msg.ACCRUAL_NAME.format(name=goal.name),
-                amount=goal.installment_amount,
-                frequency=goal.installment_frequency,
-                first_occurrence_date=today,
-                end_date=goal.deadline,
-            )
-
-        await self.transaction_dao.create(
-            id_user=user_id,
-            id_category=rule.id_category,
-            id_recurring_rule=rule.id_recurring_rule,
-            description=msg.ACCRUAL_NAME.format(name=goal.name),
-            type="expense",
-            amount=payload.amount,
-            transaction_date=today,
-            occurrence_date=today,
-            origin="recurring",
-        )
-
-        if await self.goal_dao.get_saved_amount(goal.id_goal, user_id) >= goal.target_amount:
-            goal.status = "completed"
-            await self.rules.update_goal_accrual(user_id, goal_id, status="terminated")
-        return await self._read(await self.goal_dao.update(goal), today)
 
     # -- helpers ----------------------------------------------------------------------------
 

@@ -20,7 +20,6 @@ from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
 from app.dao.transaction.category_dao import CategoryDAO
-from app.dao.transaction.transaction_dao import TransactionDAO
 from app.service.achievement.achievement_service import AchievementService
 from app.service.goal.goal_service import GoalService
 from app.service.recurring_rule.recurring_rule_service import RecurringRuleService
@@ -33,7 +32,6 @@ def goal_service(session: AsyncSession) -> GoalService:
         goal_dao=GoalDAO(session),
         rules=RecurringRuleService(RecurringRuleDAO(session)),
         category_dao=CategoryDAO(session),
-        transaction_dao=TransactionDAO(session),
         cashflow_dao=CashFlowDAO(session),
     )
 
