@@ -13,10 +13,10 @@ failed one is retried at the next run. The "day" is the Europe/Rome one.
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 from app.config.logging import get_logger
+from app.core.clock import today_rome
 from app.dao.scheduler.scheduler_dao import RuleRow, SchedulerDAO
 from app.service.scheduler.occurrences import occurrences_between
 
@@ -24,11 +24,6 @@ logger = get_logger(__name__)
 
 # A unit of work opens a database session, yields a SchedulerDAO and commits (or rolls back).
 UnitOfWork = Callable[[], AbstractAsyncContextManager[SchedulerDAO]]
-
-
-def rome_today() -> date:
-    """Today's date in Europe/Rome, the reference time zone of the system (RNF_AF_6)."""
-    return datetime.now(ZoneInfo("Europe/Rome")).date()
 
 
 @dataclass
@@ -66,7 +61,7 @@ async def process_rule(dao: SchedulerDAO, rule: RuleRow, today: date) -> tuple[i
 
 async def run_daily(unit_of_work: UnitOfWork, today: date | None = None) -> SchedulerReport:
     """One full pass of the Scheduler. Safe to run more than once a day (idempotent)."""
-    today = today or rome_today()
+    today = today or today_rome()
     report = SchedulerReport(day=today)
 
     async with unit_of_work() as dao:

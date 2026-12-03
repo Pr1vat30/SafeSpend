@@ -19,12 +19,12 @@ from PIL import Image
 
 from app.api.dto.transaction.ocr_schema import OcrField, ReceiptData
 from app.config.settings import settings
+from app.core.clock import today_rome
 from app.core.exceptions import AppException
-from app.service.profile.profile_service import today_rome
 from app.service.transaction import messages
 
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-OCR_TIMEOUT_SECONDS = 15
+OCR_TIMEOUT_SECONDS = 10  # RNF_PR_3
 
 AMOUNT_RE = re.compile(r"(?<![\d.,])(\d{1,3}(?:\.\d{3})+|\d+),(\d{2})(?!\d)")
 DATE_RE = re.compile(r"(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4}|\d{2})(?!\d)")

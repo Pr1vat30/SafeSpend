@@ -10,14 +10,13 @@ import argparse
 import asyncio
 import logging
 from datetime import datetime, time, timedelta
-from zoneinfo import ZoneInfo
 
 from app.config.logging import get_logger
+from app.core.clock import ROME
 from app.service.scheduler.scheduler_service import run_daily
 
 logger = get_logger(__name__)
 
-ROME = ZoneInfo("Europe/Rome")
 RUN_AT = time(0, 5)
 
 

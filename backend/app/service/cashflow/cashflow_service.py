@@ -6,11 +6,12 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Literal
 
 from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
+from app.config.settings import settings
 from app.core.exceptions import AppException, ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement
 from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.forecast_engine import ForecastEngine
-from app.service.cashflow.forecast_strategy import PercentileStrategy
+from app.service.cashflow.forecast_strategy import configured_strategy
 from app.service.cashflow.recurrences import expand_occurrences
 
 
@@ -50,7 +51,7 @@ class CashFlowService:
     def __init__(self, dao: CashFlowDAO, forecast_engine: ForecastEngine | None = None):
         self.dao = dao
         if forecast_engine is None:
-            forecast_engine = ForecastEngine(dao, PercentileStrategy())
+            forecast_engine = ForecastEngine(dao, configured_strategy(settings.FORECAST_STRATEGY))
         self.forecast_engine = forecast_engine
 
     async def calculate_cash_flow_result(
@@ -59,7 +60,7 @@ class CashFlowService:
         as_of: date,
         *,
         forecast_expenses: dict[date, Decimal] | None = None,
-        last_installment_date: date | None = None,
+        extend_to: date | None = None,
         scenario: CashFlowScenario | None = None,
         reader: CashFlowDAO | None = None,
     ) -> CashFlowResult:
@@ -75,15 +76,15 @@ class CashFlowService:
 
             end_date = as_of + timedelta(days=settings.horizon_days - 1)
 
-            if last_installment_date is not None:
+            if extend_to is not None:
                 limit_year = as_of.year + 2
                 limit_day = min(as_of.day, monthrange(limit_year, as_of.month)[1])
                 latest_allowed = date(limit_year, as_of.month, limit_day)
 
-                if last_installment_date > latest_allowed:
-                    raise AppException("L'ultima rata supera il limite di 24 mesi.")
+                if extend_to > latest_allowed:
+                    raise AppException("La proiezione non può superare i 24 mesi da oggi.")
 
-                end_date = max(end_date, last_installment_date)
+                end_date = max(end_date, extend_to)
 
             horizon_days = (end_date - as_of).days + 1
 
@@ -318,14 +319,14 @@ class CashFlowService:
         as_of: date,
         *,
         forecast_expenses: dict[date, Decimal] | None = None,
-        last_installment_date: date | None = None,
+        extend_to: date | None = None,
         scenario: CashFlowScenario | None = None,
     ) -> ProjectionRead:
         result = await self.calculate_cash_flow_result(
             id_user,
             as_of,
             forecast_expenses=forecast_expenses,
-            last_installment_date=last_installment_date,
+            extend_to=extend_to,
             scenario=scenario,
         )
         return result.projection

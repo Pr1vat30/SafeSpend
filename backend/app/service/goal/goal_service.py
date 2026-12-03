@@ -8,9 +8,8 @@ SS2 (RF_OBI_1): if the risk level becomes Attenzione or Critico the user must co
 
 import math
 from collections.abc import Callable
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
-from zoneinfo import ZoneInfo
 
 from app.api.dto.goal.schema import (
     GoalCreate,
@@ -19,6 +18,7 @@ from app.api.dto.goal.schema import (
     GoalRead,
     GoalUpdate,
 )
+from app.core.clock import today_rome
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.goal.goal_dao import GoalDAO
@@ -38,11 +38,6 @@ RISKY_LEVELS = ("Attenzione", "Critico")
 SAVING_CATEGORY = ("Altro", "expense")  # default category of the accrual transactions
 
 
-def rome_today() -> date:
-    """Today's date in Europe/Rome, the reference time zone of the system (RNF_AF_6)."""
-    return datetime.now(ZoneInfo("Europe/Rome")).date()
-
-
 class GoalInputError(AppException):
     status_code = 422
 
@@ -54,7 +49,7 @@ class GoalService:
         rules: RecurringRuleService,
         category_dao: CategoryDAO,
         cashflow_dao: CashFlowDAO,
-        today: Callable[[], date] = rome_today,
+        today: Callable[[], date] = today_rome,
     ):
         self.goal_dao = goal_dao
         self.rules = rules

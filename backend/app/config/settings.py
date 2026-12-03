@@ -30,6 +30,9 @@ class Settings(BaseSettings):
     # words reaches this threshold (0-100)
     OCR_MIN_CONFIDENCE: float = 60.0
 
+    # Forecast of variable expenses (RF_PRE_1, Strategy Pattern): algorithm used by ForecastEngine
+    FORECAST_STRATEGY: str = "percentile"
+
     # AI assistant (RF_PRE_5): GEMINI_API_KEY only in .env (RNF_SE_4); empty → standard reply
     GEMINI_API_KEY: str = ""
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"

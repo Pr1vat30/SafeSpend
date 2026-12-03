@@ -220,7 +220,7 @@ class AlternativeSimulator:
             today,
             scenario=scenario,
             reader=reader,
-            last_installment_date=extended_end,
+            extend_to=extended_end,
         )
         projection = result.projection
         return PaymentOptionRead(

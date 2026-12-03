@@ -15,14 +15,14 @@ Life cycle of a planned transaction:
 """
 
 from collections.abc import Callable
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 from app.api.dto.planned_transaction.schema import (
     PlannedTransactionCreate,
     PlannedTransactionRead,
     PlannedTransactionUpdate,
 )
+from app.core.clock import today_rome
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
 from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
@@ -36,13 +36,8 @@ MAX_MONTHS_AHEAD = 24
 _ALLOWED_CATEGORY_TYPES = {"income": {"income", "both"}, "expense": {"expense", "both"}}
 
 
-def rome_today() -> date:
-    """Today's date in Europe/Rome, the reference time zone of the system (RNF_AF_6)."""
-    return datetime.now(ZoneInfo("Europe/Rome")).date()
-
-
 class PlannedTransactionService:
-    def __init__(self, dao: PlannedTransactionDAO, today: Callable[[], date] = rome_today):
+    def __init__(self, dao: PlannedTransactionDAO, today: Callable[[], date] = today_rome):
         self.dao = dao
         self._today = today
 

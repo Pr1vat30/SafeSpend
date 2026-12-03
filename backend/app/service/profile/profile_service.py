@@ -7,6 +7,7 @@ from datetime import date, datetime
 from decimal import Decimal
 
 from app.api.dto.profile.schema import InitialSetupRequest, ProfileRead
+from app.core.clock import today_rome
 from app.core.exceptions import ConflictError, NotFoundError
 from app.dao.profile.profile_dao import (
     EXPORT_TABLES,
@@ -20,10 +21,6 @@ from app.service.profile import messages as msg
 from app.service.profile import security
 from app.service.profile.auth_service import ROME
 from app.service.profile.exceptions import UnauthorizedError
-
-
-def today_rome() -> date:
-    return datetime.now(ROME).date()
 
 
 class ProfileService:

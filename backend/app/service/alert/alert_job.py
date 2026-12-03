@@ -7,11 +7,11 @@
 Every user is checked in its own database transaction: a failure does not stop the others.
 """
 
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 from app.config.database import AsyncSessionLocal
 from app.config.logging import get_logger
+from app.core.clock import today_rome
 from app.dao.alert.alert_dao import AlertDAO
 from app.dao.alert.daily_sts_dao import DailyStsDAO
 from app.service.alert.alert_checker import AlertChecker
@@ -19,10 +19,6 @@ from app.service.alert.alert_service import AlertService
 from app.service.alert.cashflow_projector import make_projector
 
 logger = get_logger(__name__)
-
-
-def rome_today() -> date:
-    return datetime.now(ZoneInfo("Europe/Rome")).date()
 
 
 async def _check_one(user_id: int, today: date) -> bool:
@@ -45,7 +41,7 @@ async def _check_one(user_id: int, today: date) -> bool:
 
 async def run_alert_checks(today: date | None = None) -> int:
     """Check every configured user. Returns how many checks failed."""
-    today = today or rome_today()
+    today = today or today_rome()
     async with AsyncSessionLocal() as session:
         user_ids = await AlertDAO(session).list_configured_user_ids()
     failures = 0
@@ -58,4 +54,4 @@ async def run_alert_checks(today: date | None = None) -> int:
 
 async def refresh_user_alerts(user_id: int) -> None:
     """Check one user right after a change of their data (background task)."""
-    await _check_one(user_id, rome_today())
+    await _check_one(user_id, today_rome())

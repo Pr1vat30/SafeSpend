@@ -1,8 +1,5 @@
 """Routes of the AI assistant (SS7, RF_PRE_5): /assistant. Controllers hold no business logic."""
 
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
 from fastapi import APIRouter
 
 from app.api.controller.assistant.dependencies import AssistantServiceDep
@@ -13,13 +10,12 @@ from app.api.dto.assistant.schema import (
     CalculatedValue,
 )
 from app.api.dto.common.response import APIResponse
+from app.core.clock import today_rome
 from app.core.openapi import error_responses
 from app.service.assistant import messages as msg
 from app.service.assistant.llm import ChatTurn
 
 router = APIRouter(prefix=msg.ASSISTANT_PREFIX, tags=[msg.ASSISTANT_TAG])
-
-ROME = ZoneInfo("Europe/Rome")  # the day of calculation is Italian time (RNF_AF_6)
 
 
 @router.post(
@@ -41,7 +37,7 @@ async def send_message(
         user.id_user,
         body.text,
         [ChatTurn(role=turn.role, text=turn.text) for turn in body.context],
-        today=datetime.now(ROME).date(),
+        today=today_rome(),
     )
     return APIResponse.ok(
         AssistantReplyRead(

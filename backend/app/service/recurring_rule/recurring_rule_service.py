@@ -4,10 +4,9 @@ Raises exceptions from `app.core.exceptions`, never `HTTPException`.
 """
 
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 from typing import Protocol
-from zoneinfo import ZoneInfo
 
 from app.api.dto.cashflow.schema import ProjectionRead
 from app.api.dto.recurring_rule.schema import (
@@ -15,6 +14,7 @@ from app.api.dto.recurring_rule.schema import (
     RecurringRuleUpdate,
     RulePreviewRead,
 )
+from app.core.clock import today_rome
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.models.recurring_rule.recurring_rule_model import RecurringRule
@@ -23,11 +23,6 @@ from app.service.recurring_rule import messages as msg
 
 # Which category types may be used by a rule of each type.
 _ALLOWED_CATEGORY_TYPES = {"income": {"income", "both"}, "expense": {"expense", "both"}}
-
-
-def rome_today() -> date:
-    """Today's date in Europe/Rome, the reference time zone of the system (RNF_AF_6)."""
-    return datetime.now(ZoneInfo("Europe/Rome")).date()
 
 
 class ImpactSimulator(Protocol):
@@ -42,7 +37,7 @@ class RecurringRuleService:
     def __init__(
         self,
         dao: RecurringRuleDAO,
-        today: Callable[[], date] = rome_today,
+        today: Callable[[], date] = today_rome,
         simulator: ImpactSimulator | None = None,
     ):
         self.dao = dao

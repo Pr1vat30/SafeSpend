@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from sqlalchemy import text
 
-from app.service.profile.profile_service import today_rome
+from app.core.clock import today_rome
 from tests.transaction.helpers import days_ago, headers
 
 URL = "/api/v1/planned-transactions"

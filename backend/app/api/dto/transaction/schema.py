@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.service.profile.profile_service import today_rome
+from app.core.clock import today_rome
 
 TransactionType = Literal["income", "expense"]
 CategoryType = Literal["income", "expense", "both"]

@@ -17,6 +17,7 @@ from typing import Annotated
 from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from app.core.clock import today_rome
 from app.core.dependencies import DbSession
 from app.core.exceptions import ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
@@ -29,7 +30,7 @@ from app.dao.profile.profile_dao import (
 from app.models.profile.profile_model import User
 from app.service.cashflow.cashflow_service import CashFlowService
 from app.service.profile.auth_service import AuthService
-from app.service.profile.profile_service import ProfileService, today_rome
+from app.service.profile.profile_service import ProfileService
 
 # auto_error=False: a missing token is reported with our APIResponse format (401), not FastAPI's.
 _bearer = HTTPBearer(auto_error=False, description="Token JWT ottenuto da POST /auth/login")

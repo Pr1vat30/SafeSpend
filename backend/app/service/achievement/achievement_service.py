@@ -10,16 +10,15 @@ The catalog lives in the `achievement` table (database/schema.sql). The Schedule
 """
 
 import logging
-from datetime import date, datetime, timedelta
-from zoneinfo import ZoneInfo
+from datetime import date, timedelta
 
 from app.api.dto.achievement.schema import AchievementRead
+from app.core.clock import today_rome
 from app.dao.achievement.achievement_dao import AchievementDAO
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.dao.profile.profile_dao import FinancialProfileDAO
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
 
-ROME_TZ = ZoneInfo("Europe/Rome")
 DEFAULT_TARGETS = {"buffer_intact_30d": 30, "reconciled_4_weeks": 4}
 
 logger = logging.getLogger(__name__)
@@ -40,7 +39,7 @@ class AchievementService:
 
     async def get_achievements(self, user_id: int) -> list[AchievementRead]:
         """SDD 4.4 getAchievements: the whole catalog with the user's state and progress."""
-        today = datetime.now(ROME_TZ).date()
+        today = today_rome()
         catalog = await self.achievement_dao.list_all()
         unlocked_map = await self.achievement_dao.list_unlocked_by_user(user_id)
 
@@ -79,7 +78,7 @@ class AchievementService:
         Checks every user who has reconciled the balance at least once; an error on one user
         is logged and does not stop the others. Returns the number of achievements unlocked.
         """
-        today = today or datetime.now(ROME_TZ).date()
+        today = today or today_rome()
         unlocked = 0
         for user_id in await self.achievement_dao.list_candidate_user_ids():
             try:
@@ -92,7 +91,7 @@ class AchievementService:
         self, user_id: int, reference_date: date | None = None
     ) -> list[int]:
         """Unlock the achievements the user has reached (idempotent); returns their ids."""
-        today = reference_date or datetime.now(ROME_TZ).date()
+        today = reference_date or today_rome()
         catalog = await self.achievement_dao.list_all()
         unlocked_map = await self.achievement_dao.list_unlocked_by_user(user_id)
 

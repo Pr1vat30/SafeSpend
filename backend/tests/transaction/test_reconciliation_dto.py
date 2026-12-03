@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.api.dto.transaction.reconciliation_schema import ReconciliationCreate
-from app.service.profile.profile_service import today_rome
+from app.core.clock import today_rome
 
 
 def build(**overrides) -> ReconciliationCreate:

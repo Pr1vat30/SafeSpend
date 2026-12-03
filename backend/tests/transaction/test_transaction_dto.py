@@ -8,8 +8,8 @@ from pydantic import ValidationError
 
 from app.api.dto.transaction.category_schema import CategoryCreate
 from app.api.dto.transaction.schema import TransactionCreate
-from app.service.profile import profile_service
-from app.service.profile.profile_service import today_rome
+from app.core import clock
+from app.core.clock import today_rome
 
 
 def build(**overrides) -> TransactionCreate:
@@ -59,7 +59,7 @@ def test_rome_midnight_boundary_uses_europe_rome_not_utc(monkeypatch):
             utc_now = datetime(2026, 7, 15, 22, 30, tzinfo=UTC)
             return utc_now.astimezone(tz) if tz else utc_now
 
-    monkeypatch.setattr(profile_service, "datetime", FrozenDateTime)
+    monkeypatch.setattr(clock, "datetime", FrozenDateTime)
 
     assert build(transaction_date=date(2026, 7, 16)).transaction_date == date(2026, 7, 16)
     with pytest.raises(ValidationError):
