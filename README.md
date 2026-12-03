@@ -433,7 +433,7 @@ The full guide, with commands and troubleshooting, is [CONTRIBUTING.md](CONTRIBU
 - **One branch per delivery, not per issue.** A branch groups related sub-issues of the same
   parent issue, lives 1–3 days and ends with one PR that can close several sub-issues
   (`Closes #12, closes #13`). Naming: `feature/<initials>-<delivery>` (also `fix/`, `docs/`,
-  `chore/`), for example `feature/lc-recurring-planned`.
+  `chore/`), for example `feature/lc-recurring`.
 - **Merging.** Only **squash merge** is allowed: one PR becomes one commit on `main`. Branches are
   **not** deleted automatically: the author deletes the branch after the merge
   (*Delete branch* button in the PR).
