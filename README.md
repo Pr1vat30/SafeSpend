@@ -214,6 +214,29 @@ name:
 docker volume rm safespend_pgdata
 ```
 
+### Demo data (seed)
+
+To fill an empty database with example data for the demo and manual tests:
+
+```bash
+cd backend && uv run python -m app.core.seed
+```
+
+It creates four demo users based on the RAD scenarios, each with a reconciled initial balance
+(B0), transactions, recurring rules and planned transactions dated relative to today (password
+for all: `SafeSpend2026`):
+
+| User | Email | Scenario |
+|------|-------|----------|
+| Chiara | `chiara.demo@safespend.test` | SC_RF_CG_3: insurance and shoes close to the salary, so the risk alert appears |
+| Marco | `marco.demo@safespend.test` | SC_RF_CF_4: balance 310 EUR; registering a 45 EUR expense triggers the STS drop alert |
+| Gilberto | `gilberto.demo@safespend.test` | SC_RF_PRE_2, SC_RF_PRE_3: balance 1500 EUR, rent before payday; compare the alternatives for a 900 EUR laptop |
+| Luca | `luca.demo@safespend.test` | SC_RF_CF_5: irregular income; a tax payment in 75 days appears with the 90-day horizon |
+
+The script is idempotent (a user whose email already exists is skipped; a demo user created
+without B0 by an older version gets it) and never deletes data.
+Run `init_db` first, so the schema and the default categories exist.
+
 ### Backup and restore
 
 Backups are SQL dumps written to `database/backups/` on your machine (git-ignored). The

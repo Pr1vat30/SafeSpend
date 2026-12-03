@@ -10,9 +10,10 @@ from fastapi import APIRouter, Depends
 
 from app.core.dependencies import DbSession
 from app.dao.template.template_dao import TemplateDAO
-from app.service.template.template_service import TemplateService
+from app.service import TemplateService
+from app.service.template import messages as msg
 
-router = APIRouter(prefix="/template", tags=["Template"])
+router = APIRouter(prefix=msg.TEMPLATE_PREFIX, tags=[msg.TEMPLATE_TAG])
 
 
 def get_template_service(db: DbSession) -> TemplateService:

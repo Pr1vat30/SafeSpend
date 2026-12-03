@@ -64,7 +64,8 @@ async def sql(engine):
 
     async def run(query: str, **params):
         async with engine.begin() as conn:
-            return (await conn.execute(text(query), params)).all()
+            result = await conn.execute(text(query), params)
+            return result.all() if result.returns_rows else []
 
     return run
 

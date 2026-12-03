@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api.dto.common.response import APIResponse
+from app.api.dto import APIResponse
 from app.constants.messages import HEALTH_PREFIX, HEALTH_TAG
 from app.core.dependencies import DbSession
 
@@ -13,13 +13,13 @@ router = APIRouter(prefix=HEALTH_PREFIX, tags=[HEALTH_TAG])
 
 @router.get("", response_model=APIResponse[dict])
 async def liveness():
-    """The process is up. Does not touch the database."""
+    """Il servizio è attivo; non interroga il database."""
     return APIResponse.ok({"status": "ok"})
 
 
 @router.get("/db", response_model=APIResponse[dict])
 async def readiness(db: DbSession):
-    """The database is reachable."""
+    """Il database è raggiungibile; 503 se non lo è."""
     try:
         await db.execute(text("SELECT 1"))
     except Exception:

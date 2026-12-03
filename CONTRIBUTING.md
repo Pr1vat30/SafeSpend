@@ -83,18 +83,11 @@ cd frontend && npm ci && cd ..
 
 Le istruzioni complete di avvio sono nel [README](README.md).
 
-### Due sistemazioni da fare su `main` prima di aprire i branch
+### Sistemazioni iniziali di `main` (già fatte)
 
-Le fanno i PM, una volta sola, con una PR `chore/`:
-
-1. **Aggiungere `frontend/` al repository.** Oggi la cartella esiste in locale ma non è ancora su GitHub.
-2. **Togliere `.idea/` dal repository.** I file di IntelliJ cambiano su ogni computer e causano conflitti:
-
-   ```bash
-   git rm -r --cached .idea
-   ```
-
-   e aggiungere `.idea/` al `.gitignore`.
+Il 23/11/2026 i PM hanno portato su `main` la cartella `frontend/`, la CI (`.github/`) e questa guida, e hanno
+tolto dal repository la cartella `.idea/` di IntelliJ, che cambia su ogni computer e causava conflitti: ora è
+in `.gitignore`. Se l'hai ancora in locale, resta sul tuo computer ma git la ignora.
 
 ---
 
@@ -122,7 +115,9 @@ Ogni requisito (o piccolo gruppo di requisiti) ha una **issue** su GitHub con:
 - etichetta del modulo (`simulation`, `cashflow`, …);
 - assegnatario e milestone: c'è un'unica milestone, `Consegna (09/12)`, la consegna finale del 09/12/2026.
 
-Le issue e le schede di Trello seguono il piano finale del 23/11/2026 (task P0–P5 e di gestione, ID come `B-05`).
+Le issue e le schede di Trello seguono il piano finale del 23/11/2026. Ogni task ha un codice `AREA-NN`
+(ad esempio `BE-12`, `FE-03`, `TST-04`), uguale su ClickUp, Trello e GitHub: le regole e la tabella di
+conversione dai vecchi codici sono in `document/management/planning/C13_Codifica_Task.md`.
 
 ### Issue madre per Team Member
 
@@ -151,8 +146,7 @@ un gruppo di sub-issue collegate della stessa issue madre, che si revisionano be
   successiva riparte da `main`;
 - ciò che serve ai colleghi va in una consegna **separata e anticipata** (autenticazione, Cash Flow Engine,
   logica degli alert), anche con un'implementazione provvisoria dell'interfaccia;
-- niente branch personali lunghi fino al freeze: l'integrazione arriverebbe troppo tardi;
-- una PR non dovrebbe superare le ~400 righe modificate: se la consegna cresce troppo, va divisa.
+- niente branch personali lunghi fino al freeze: l'integrazione arriverebbe troppo tardi.
 
 Consegne del backend (23–29/11):
 
@@ -264,7 +258,7 @@ Pochi file sono usati da tutti i moduli. Per questi valgono regole precise:
 
 | File o cartella | Regola |
 |---|---|
-| `database/schema.sql` | Contiene già **tutte** le 11 tabelle del dizionario dei dati dell'SDD (PR #1–#6 del branch `database_sql`). Ogni modifica va fatta nella parte del proprio modulo, con una PR revisionata dai PM. Lo script deve essere idempotente e non deve cancellare dati, perché `db-init` lo riapplica a ogni `docker compose up`: niente `DROP TABLE`, ma `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, ecc. La CI lo applica due volte e fallisce se la seconda volta le tabelle vengono ricreate. |
+| `database/schema.sql` | Contiene **tutte** le 12 tabelle del dizionario dei dati dell'SDD: le 11 delle PR #1–#6 del branch `database_sql` e `daily_sts`, aggiunta con la change request #43. Ogni modifica va fatta nella parte del proprio modulo, con una PR revisionata dai PM. Lo script deve essere idempotente e non deve cancellare dati, perché `db-init` lo riapplica a ogni `docker compose up`: niente `DROP TABLE`, ma `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, ecc. La CI lo applica due volte e fallisce se la seconda volta le tabelle vengono ricreate. |
 | `backend/app/api/router.py`, `backend/app/models/__init__.py` | Solo **una riga per modulo**, in ordine alfabetico. Così due PR che aggiungono moduli diversi toccano righe diverse. |
 | `backend/app/core/`, `config/`, `constants/`, `api/dto/common/`, `main.py` | Solo in PR `chore/` approvate dai PM. |
 | `frontend/src/lib/`, `src/types/`, `src/app/layout.tsx`, `globals.css` | Solo in PR `chore/` approvate dai PM. |

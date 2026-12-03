@@ -1,9 +1,9 @@
 """Business logic of authentication (SS1): RF_AUT_1, RF_AUT_2, RF_AUT_3, RNF_SE_1."""
 
 from datetime import UTC, datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from app.api.dto.profile.schema import RegisterRequest, TokenResponse
+from app.core.clock import ROME
 from app.core.exceptions import ConflictError
 from app.dao.profile.profile_dao import FinancialProfileDAO, UserDAO
 from app.models.profile.profile_model import FinancialProfile, User
@@ -13,7 +13,6 @@ from app.service.profile.exceptions import AccountLockedError, UnauthorizedError
 
 MAX_FAILED_ATTEMPTS = 5
 LOCK_DURATION = timedelta(minutes=15)
-ROME = ZoneInfo("Europe/Rome")  # times shown to the user are Italian time (RNF_AF_6)
 
 
 def _now() -> datetime:
