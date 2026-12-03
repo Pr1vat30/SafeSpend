@@ -127,14 +127,14 @@ descrive il sottosistema, le date e le dipendenze con i colleghi. Le issue dei r
 con `Closes #<numero>`, chiudono le sub-issue. Si parte sempre dalla propria issue madre; la PR si collega
 alle sub-issue che chiude (una o più), non alla madre.
 
-| Issue madre | Team Member | Sub-issue |
-|---|---|---|
-| #26 | Antonio Lignelli – profile e simulation | #7, #8 |
-| #27 | Francesco Frascogna – transaction e riconciliazione | #9, #10, #11 |
-| #28 | Lucadomenico Chiappetta – ricorrenze, movimenti pianificati, scheduler e alert | #12, #13, #14, #15, #24 |
-| #29 | Luigi Talevi – cashflow e dashboard | #16, #17, #18 |
-| #30 | Antonio Vuolo – alternative, obiettivi, achievement e test end-to-end | #19, #20, #21, #25 |
-| #31 | Daniele Sorgente – assistant e calendario | #22, #23 |
+| Issue madre | Team Member | Sub-issue del backend (chiuse) | Sub-issue del frontend |
+|---|---|---|---|
+| #26 | Antonio Lignelli – profile e simulation | #7, #8 | #64 |
+| #27 | Francesco Frascogna – transaction e riconciliazione | #9, #10, #11 | #65 |
+| #28 | Lucadomenico Chiappetta – ricorrenze, movimenti pianificati, scheduler e alert | #12, #13, #14, #15, #24 | #66 |
+| #29 | Luigi Talevi – cashflow e dashboard | #16, #17, #18 | #67 |
+| #30 | Antonio Vuolo – alternative, obiettivi, achievement e test end-to-end | #19, #20, #21 | #68; test end-to-end #25 |
+| #31 | Daniele Sorgente – assistant e calendario | #22, #23 | #69 |
 
 ### Un branch per consegna, non per issue
 
@@ -148,19 +148,29 @@ un gruppo di sub-issue collegate della stessa issue madre, che si revisionano be
   logica degli alert), anche con un'implementazione provvisoria dell'interfaccia;
 - niente branch personali lunghi fino al freeze: l'integrazione arriverebbe troppo tardi.
 
-Consegne del backend (23–29/11):
+Consegne del backend (23–29/11), con i branch e le PR effettivi:
 
-| Team Member | Branch (in ordine) | Sub-issue chiuse |
+| Team Member | Branch e PR | Sub-issue |
 |---|---|---|
-| Antonio Lignelli | `feature/al-profile` (entro il 26/11, serve a tutti), `feature/al-simulation` | #7; #8 |
-| Francesco Frascogna | `feature/ff-transaction` (transazioni e riconciliazione), `feature/ff-ocr` | #9, #10; #11 |
-| Lucadomenico Chiappetta | `feature/lc-recurring-planned`, `feature/lc-scheduler-alert`, dopo il freeze `feature/lc-seed` | #12, #13; #14, #15; #24 |
-| Luigi Talevi | `feature/lt-cashflow` (subito, anche con interfaccia provvisoria), `feature/lt-forecast-dashboard` | #16; #17, #18 |
-| Antonio Vuolo | `feature/av-goal-achievement`, `feature/av-alternatives` | #20, #21; #19 |
-| Daniele Sorgente | `feature/ds-assistant-calendar` | #22, #23 |
+| Antonio Lignelli | `feature/al-profile` (#36), `feature/al-simulation` (#51) | #7; #8 |
+| Francesco Frascogna | `feature/ff-transaction` (#38), `chore/ocr-dependencies` (#56), `feature/ff-ocr` (#61), `fix/ff-alert-refresh` (#54) | #9, #10; #11 |
+| Lucadomenico Chiappetta | `feature/lc-recurring` (#44), `feature/lc-planned` (#47), `feature/lc-planned-income` (#49), `feature/lc-scheduler-job` (#48), `feature/lc-alert` (#45), `feature/lc-alert-rules` (#46), `feature/lc-alert-checks` (#50), `feature/lc-seed` (#57), `feature/lc-api-tests` (#58) | #12; #13; #14; #15; #24 |
+| Luigi Talevi | `feature/lt-cashflow` (#39), `feature/lt-forecast-dashboard` (#42) | #16; #17, #18 |
+| Antonio Vuolo | `feature/av-goal-achievement` (#34), `feature/av-alternatives` (#37) | #20, #21; #19 |
+| Daniele Sorgente | `feature/ds-calendar` (#41), `feature/ds-assistant` (#55) | #23; #22 |
 
-Frontend (03–06/12): un branch per persona, `feature/<acronimo>-frontend`, che completa la parte frontend
-delle proprie sub-issue (Antonio Lignelli apre prima `feature/al-frontend-base`, da cui partono gli altri).
+Le consegne previste come `feature/lc-recurring-planned`, `feature/lc-scheduler-alert` e
+`feature/ds-assistant-calendar` sono state divise in PR più piccole (limite di ~400 righe).
+
+**Integrazione del backend.** Le PR dei moduli dipendevano l'una dall'altra e toccavano gli stessi file condivisi,
+quindi i PM le hanno unite prima nel branch `chore/sn-integrazione-backend`, dove hanno risolto i conflitti,
+uniformato nomi e struttura a RAD e SDD e fatto girare tutti i test insieme. Il branch è entrato in `main` con la
+#62 (03/12/2026); le PR dei moduli sono state chiuse con un rimando alla #62. Le sub-issue del backend sono state chiuse
+lo stesso giorno, e il frontend è passato a una issue nuova per Team Member (#64–#69).
+
+Frontend (03–06/12): un branch per persona, `feature/<acronimo>-frontend`, che chiude la propria issue del
+frontend (#64–#69) con `Closes`; la issue elenca schermate, requisiti e API da usare (Antonio Lignelli apre
+prima `feature/al-frontend-base`, da cui partono gli altri).
 I test end-to-end (#25) vanno in `feature/av-e2e`, con un commit per caso d'uso di ciascun Team Member.
 
 ### Nomi dei branch
@@ -169,7 +179,7 @@ Formato: `tipo/<acronimo>-<consegna>`, tutto in minuscolo, con trattini.
 
 | Tipo | Quando si usa | Esempio |
 |---|---|---|
-| `feature/` | una consegna di requisiti di un modulo | `feature/lc-recurring-planned` |
+| `feature/` | una consegna di requisiti di un modulo | `feature/lc-recurring` |
 | `fix/` | correzione di un difetto | `fix/ff-transaction-importo-negativo` |
 | `docs/` | documentazione nel repository | `docs/readme-installazione` |
 | `chore/` | file condivisi: schema, dipendenze comuni, Docker, CI | `chore/schema-idempotente` |
@@ -258,7 +268,7 @@ Pochi file sono usati da tutti i moduli. Per questi valgono regole precise:
 
 | File o cartella | Regola |
 |---|---|
-| `database/schema.sql` | Contiene **tutte** le 12 tabelle del dizionario dei dati dell'SDD: le 11 delle PR #1–#6 del branch `database_sql` e `daily_sts`, aggiunta con la change request #43. Ogni modifica va fatta nella parte del proprio modulo, con una PR revisionata dai PM. Lo script deve essere idempotente e non deve cancellare dati, perché `db-init` lo riapplica a ogni `docker compose up`: niente `DROP TABLE`, ma `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, ecc. La CI lo applica due volte e fallisce se la seconda volta le tabelle vengono ricreate. |
+| `database/schema.sql` | Contiene **tutte** le 12 tabelle del dizionario dei dati dell'SDD: le 11 delle PR #1–#6 del branch `database_sql` (oggi `chore/av-database-schema`) e `daily_sts`, aggiunta con la change request #43. Ogni modifica va fatta nella parte del proprio modulo, con una PR revisionata dai PM. Lo script deve essere idempotente e non deve cancellare dati, perché `db-init` lo riapplica a ogni `docker compose up`: niente `DROP TABLE`, ma `CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`, ecc. La CI lo applica due volte e fallisce se la seconda volta le tabelle vengono ricreate. |
 | `backend/app/api/router.py`, `backend/app/models/__init__.py` | Solo **una riga per modulo**, in ordine alfabetico. Così due PR che aggiungono moduli diversi toccano righe diverse. |
 | `backend/app/core/`, `config/`, `constants/`, `api/dto/common/`, `main.py` | Solo in PR `chore/` approvate dai PM. |
 | `frontend/src/lib/`, `src/types/`, `src/app/layout.tsx`, `globals.css` | Solo in PR `chore/` approvate dai PM. |
