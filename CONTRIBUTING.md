@@ -127,14 +127,14 @@ descrive il sottosistema, le date e le dipendenze con i colleghi. Le issue dei r
 con `Closes #<numero>`, chiudono le sub-issue. Si parte sempre dalla propria issue madre; la PR si collega
 alle sub-issue che chiude (una o più), non alla madre.
 
-| Issue madre | Team Member | Sub-issue |
-|---|---|---|
-| #26 | Antonio Lignelli – profile e simulation | #7, #8 |
-| #27 | Francesco Frascogna – transaction e riconciliazione | #9, #10, #11 |
-| #28 | Lucadomenico Chiappetta – ricorrenze, movimenti pianificati, scheduler e alert | #12, #13, #14, #15, #24 |
-| #29 | Luigi Talevi – cashflow e dashboard | #16, #17, #18 |
-| #30 | Antonio Vuolo – alternative, obiettivi, achievement e test end-to-end | #19, #20, #21, #25 |
-| #31 | Daniele Sorgente – assistant e calendario | #22, #23 |
+| Issue madre | Team Member | Sub-issue del backend (chiuse) | Sub-issue del frontend |
+|---|---|---|---|
+| #26 | Antonio Lignelli – profile e simulation | #7, #8 | #64 |
+| #27 | Francesco Frascogna – transaction e riconciliazione | #9, #10, #11 | #65 |
+| #28 | Lucadomenico Chiappetta – ricorrenze, movimenti pianificati, scheduler e alert | #12, #13, #14, #15, #24 | #66 |
+| #29 | Luigi Talevi – cashflow e dashboard | #16, #17, #18 | #67 |
+| #30 | Antonio Vuolo – alternative, obiettivi, achievement e test end-to-end | #19, #20, #21 | #68; test end-to-end #25 |
+| #31 | Daniele Sorgente – assistant e calendario | #22, #23 | #69 |
 
 ### Un branch per consegna, non per issue
 
@@ -165,11 +165,12 @@ Le consegne previste come `feature/lc-recurring-planned`, `feature/lc-scheduler-
 **Integrazione del backend.** Le PR dei moduli dipendevano l'una dall'altra e toccavano gli stessi file condivisi,
 quindi i PM le hanno unite prima nel branch `chore/sn-integrazione-backend`, dove hanno risolto i conflitti,
 uniformato nomi e struttura a RAD e SDD e fatto girare tutti i test insieme. Il branch è entrato in `main` con la
-#62 (03/12/2026); le PR dei moduli sono state chiuse con un rimando alla #62. Le sub-issue restano aperte fino
-alla PR del frontend, che le chiude con `Closes`.
+#62 (03/12/2026); le PR dei moduli sono state chiuse con un rimando alla #62. Le sub-issue del backend sono state chiuse
+lo stesso giorno, e il frontend è passato a una issue nuova per Team Member (#64–#69).
 
-Frontend (03–06/12): un branch per persona, `feature/<acronimo>-frontend`, che completa la parte frontend
-delle proprie sub-issue (Antonio Lignelli apre prima `feature/al-frontend-base`, da cui partono gli altri).
+Frontend (03–06/12): un branch per persona, `feature/<acronimo>-frontend`, che chiude la propria issue del
+frontend (#64–#69) con `Closes`; la issue elenca schermate, requisiti e API da usare (Antonio Lignelli apre
+prima `feature/al-frontend-base`, da cui partono gli altri).
 I test end-to-end (#25) vanno in `feature/av-e2e`, con un commit per caso d'uso di ciascun Team Member.
 
 ### Nomi dei branch
