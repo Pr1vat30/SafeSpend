@@ -10,7 +10,7 @@ from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
 from app.core.exceptions import ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement, ReconciledBalance
 from app.dao.dashboard.dashboard_dao import DashboardDAO
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import CashFlowResult, CashFlowService
 from app.service.dashboard.dashboard_service import DashboardService
 
@@ -251,7 +251,7 @@ class TestDashboardService:
         rules = []
         if case.mixed_rules:
             rules = [
-                RecurringRuleModel(
+                RecurringRule(
                     id_recurring_rule=201,
                     name="Palestra",
                     type="expense",
@@ -262,7 +262,7 @@ class TestDashboardService:
                     end_date=day(8),
                     status="active",
                 ),
-                RecurringRuleModel(
+                RecurringRule(
                     id_recurring_rule=202,
                     name="Fondo",
                     type="saving",

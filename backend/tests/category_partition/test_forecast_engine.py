@@ -6,7 +6,7 @@ import pytest
 
 from app.dao.cashflow.cashflow_dao import CashFlowDAO
 from app.service.cashflow.forecast_engine import ForecastEngine
-from app.service.cashflow.forecast_strategy import Percentile75Strategy
+from app.service.cashflow.forecast_strategy import PercentileStrategy
 
 AS_OF = date(2026, 11, 1)
 USER_ID = 101
@@ -68,7 +68,7 @@ class TestForecastEngine:
     @pytest.mark.parametrize("first, history, horizon, expected, use_reader", CASES)
     async def test_forecast_daily_expenses(self, first, history, horizon, expected, use_reader):
         dao = create_autospec(CashFlowDAO, instance=True)
-        engine = ForecastEngine(dao, Percentile75Strategy())
+        engine = ForecastEngine(dao, PercentileStrategy())
         source = dao
         if use_reader:
             dao.get_first_reconciliation_date.return_value = OCT_2

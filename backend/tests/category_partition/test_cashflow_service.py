@@ -8,7 +8,7 @@ import pytest
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement, ProjectionSettings
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import CashFlowService
 from app.service.cashflow.forecast_engine import ForecastEngine
 
@@ -44,7 +44,7 @@ def movement(identifier, kind, amount, day):
 
 
 def recurring(kind, amount, first, end=None, processed=None):
-    return RecurringRuleModel(
+    return RecurringRule(
         type=kind,
         amount=Decimal(amount),
         frequency="monthly",
