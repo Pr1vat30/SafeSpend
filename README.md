@@ -216,7 +216,9 @@ docker volume rm safespend_pgdata
 
 ### Demo data (seed)
 
-To fill an empty database with example data for the demo and manual tests:
+`docker compose up` loads example data for the demo and manual tests: the one-shot `seed` service
+runs after `db-init`, and the backend starts only when it has finished. Without Docker, after
+`init_db`:
 
 ```bash
 cd backend && uv run python -m app.core.seed
