@@ -511,7 +511,7 @@ npx playwright test e2e/uc_rf_pre_2*     # oppure --ui per scriverli in modalit�
 git add e2e/uc_rf_pre_2_simulazione.spec.ts && git commit -m "test(e2e): UC_RF_PRE_2 ..." && git push
 ```
 
-Nel titolo di ogni test metti l'identificativo del test case della TCS (`TC_...`), così il report di Playwright si
+Nel titolo di ogni test metti l'identificativo del test case della TCS nel formato `TC_<n>.<m>` del Requirements Management Plan (es. `TC_3.1`), così il report di Playwright si
 collega a TCS, TIR e TSR. Report, trace e screenshot dei test falliti (`npx playwright show-report`, in CI l'artifact
 `playwright-report`) servono per il Test Incident Report.
 

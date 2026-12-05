@@ -35,7 +35,7 @@ eseguiti.
 | `uc_rf_pre_3_alternative.spec.ts` | UC_RF_PRE_3 – Confrontare Alternative di Acquisto | AV |
 | `uc_rf_pre_5_assistente.spec.ts` | UC_RF_PRE_5 – Consultare l'Assistente Conversazionale | DS |
 
-Nel titolo di ogni `test` metti l'identificativo del test case della TCS (`TC_...`): così il report di
+Nel titolo di ogni `test` metti l'identificativo del test case della TCS nel formato `TC_<n>.<m>` del Requirements Management Plan (es. `TC_3.1`): così il report di
 Playwright si collega direttamente a TCS, TIR e TSR.
 
 ## Regole
