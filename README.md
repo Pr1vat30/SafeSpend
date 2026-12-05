@@ -468,5 +468,5 @@ summarises the result and is the only required check.
 | `frontend` | `frontend/` | Node 22, `npm ci`, lint, type check, build |
 | `database` | `database/schema.sql` | Applies the schema twice and fails if the second run recreates tables (data loss on `docker compose up`) |
 | `docker` | `docker-compose.yml`, Dockerfiles, `database/` | Builds and starts the stack, checks `/api/v1/health` |
-| `e2e` | every PR | Playwright tests, once `frontend/playwright.config.ts` exists (skipped until then) |
+| `e2e` | every PR | Playwright tests in `frontend/e2e/` (see `frontend/e2e/README.md`) |
 | `ci-ok` | always | Fails if any started job failed or was cancelled |
