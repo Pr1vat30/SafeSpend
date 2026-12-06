@@ -101,6 +101,12 @@
   outline-offset: 2px;
 }
 
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.inline input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
 .field input:disabled,
 .field select:disabled,
 .inline input:disabled {
@@ -268,6 +274,11 @@
 .error {
   color: var(--danger);
   margin: 8px 0;
+}
+
+.field .error {
+  margin: 0;
+  font-size: 12px;
 }
 
 .muted {
