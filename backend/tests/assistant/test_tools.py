@@ -17,6 +17,8 @@ Environment
   engine          available | not available yet [single] | rejects the arguments [single]
 
 Test frames (id → test): see the `ids` of each parametrized test and the TF numbers below.
+Further frames (amount not finite, NaN or Infinity [error], decimal comma, empty expense_date →
+today): TF30-TF32 in tests/category_partition/test_assistant_tools.py
 """
 
 from datetime import date
@@ -105,7 +107,7 @@ async def test_valid_amounts_reach_the_engine(amount, expected):
     ],
     ids=[
         "TF06-missing",
-        "TF07-nan",
+        "TF07-not-a-number",
         "TF08-bool",
         "TF09-zero",
         "TF10-negative",

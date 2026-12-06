@@ -28,6 +28,9 @@ Test frames
   TF12 model down and engine not available → message only
   TF13 calls, engine not available → error sent to the model
   TF14 repeated calls → values box without duplicates
+  Further frames (exactly MAX_FUNCTION_ROUNDS rounds, results with errors only, disclaimer in
+  the outcomes out_of_scope, unverified, unavailable): TF15-TF19 in
+  tests/category_partition/test_assistant_service.py
 """
 
 import pytest

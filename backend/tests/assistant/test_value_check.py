@@ -13,10 +13,13 @@ Environment
   results       some | none
 
 Test frames
-  TF01 every type and format, in the results [property Known] (one case per parameter)
+  TF01 every type and format but the minus sign (TF09), in the results [property Known]
   TF02 values not in the results, impossible date [error] (one case per parameter)
   TF03 results: none → every number is reported
   TF04 type: none [single] → nothing to verify
+  Further frames (boolean or impossible ISO date in the results, impossible date with year
+  [error], two-digit year, negative amount): TF05-TF09 in
+  tests/category_partition/test_value_check.py
 """
 
 import pytest

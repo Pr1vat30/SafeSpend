@@ -25,7 +25,15 @@ simulate_expense(id_user, today, amount, expense_date)
     TF06 profile or initial balance missing [error]
 
 compare_alternatives(id_user, today, request)
-    TF07 Alternative Simulator not aligned with RF_PRE_3: not available [single]
+  Environment
+    simulator         configured | missing [error]
+    postponed_date    missing (next income) | given
+    installments      none | number with TAEG
+    engine result     options computed | ConflictError [error]
+  Test frames
+    TF07 Alternative Simulator not configured: FinancialDataUnavailableError [error]
+    TF08-TF10 (comparison delegated to the AlternativeSimulator of SS6, with a stub) in
+    tests/category_partition/test_engine_financial_data.py
 """
 
 from contextlib import asynccontextmanager

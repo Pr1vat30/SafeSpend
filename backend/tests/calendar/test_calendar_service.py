@@ -45,6 +45,9 @@ Test frames
   TF21 past month: empty, nothing read [single]
   TF22 projection not available [error]: movements still shown, with the reason
   TF23 no financial profile: default horizon of 30 days [single]
+  Boundary frames (horizon 90 days, month of the next year, today on the first or last day of
+  the month, month out of range [error]): TF24-TF28 in
+  tests/category_partition/test_calendar_service.py
 """
 
 from calendar import monthrange
