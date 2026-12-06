@@ -71,6 +71,7 @@ def valid_data(**overrides):
 # -- creation -----------------------------------------------------------------------------
 
 
+# TC_5.1.3 - TF03: regola valida con data di fine
 @pytest.mark.asyncio
 async def test_create_valid_rule():
     service = make_service()
@@ -80,42 +81,49 @@ async def test_create_valid_rule():
     assert rule.status == "active"
 
 
+# TC_5.1.2 - TF02: prima occorrenza oggi
 @pytest.mark.asyncio
 async def test_create_first_occurrence_today_is_allowed():
     rule = await make_service().create(USER, valid_data(first_occurrence_date=TODAY))
     assert rule.first_occurrence_date == TODAY
 
 
+# TC_5.1.1 - TF01: prima occorrenza nel passato
 @pytest.mark.asyncio
 async def test_create_first_occurrence_in_past_is_rejected():
     with pytest.raises(AppException):
         await make_service().create(USER, valid_data(first_occurrence_date=date(2026, 11, 23)))
 
 
+# TC_5.1.4 - TF04: data di fine uguale alla prima occorrenza
 @pytest.mark.asyncio
 async def test_create_end_date_equal_to_first_is_rejected():
     with pytest.raises(AppException):
         await make_service().create(USER, valid_data(end_date=date(2026, 12, 10)))
 
 
+# Extra (stessa classe di TC_5.1.2/5.1.3): nessuna data di fine
 @pytest.mark.asyncio
 async def test_create_without_end_date_is_allowed():
     rule = await make_service().create(USER, valid_data(end_date=None))
     assert rule.end_date is None
 
 
+# TC_5.1.6 - TF06: categoria inesistente
 @pytest.mark.asyncio
 async def test_create_unknown_category_is_not_found():
     with pytest.raises(NotFoundError):
         await make_service().create(USER, valid_data(id_category=999))
 
 
+# TC_5.1.7 - TF07: categoria incompatibile col tipo
 @pytest.mark.asyncio
 async def test_create_category_incompatible_with_type_is_rejected():
     with pytest.raises(AppException):
         await make_service().create(USER, valid_data(type="income"))  # category 10 is 'expense'
 
 
+# TC_5.1.5 - TF05: categoria "both"
 @pytest.mark.asyncio
 async def test_create_category_both_accepts_any_type():
     service = make_service(FakeDAO({10: "both"}))
@@ -125,19 +133,29 @@ async def test_create_category_both_accepts_any_type():
 # -- DTO validation (importo, nome, frequenza) --------------------------------------------
 
 
-@pytest.mark.parametrize("amount", [Decimal("0"), Decimal("-5"), Decimal("10.005")])
+@pytest.mark.parametrize(
+    "amount",
+    [Decimal("0"), Decimal("-5"), Decimal("10.005")],
+    ids=["TC_5.1.8", "TC_5.1.9", "TC_5.1.10"],
+)
 def test_dto_rejects_invalid_amount(amount):
     with pytest.raises(ValidationError):
         valid_data(amount=amount)
 
 
-def test_dto_rejects_blank_name_and_unknown_frequency():
-    with pytest.raises(ValidationError):
-        valid_data(name="   ")
+# TC_5.1.12 - TF12: frequenza "daily"
+def test_dto_rejects_unknown_frequency():
     with pytest.raises(ValidationError):
         valid_data(frequency="daily")
 
 
+# TC_5.1.13 - TF13: nome vuoto
+def test_dto_rejects_blank_name():
+    with pytest.raises(ValidationError):
+        valid_data(name="   ")
+
+
+# TC_5.1.11 - TF11: tipo "saving"
 def test_dto_rejects_saving_type():
     with pytest.raises(ValidationError):
         valid_data(type="saving")
