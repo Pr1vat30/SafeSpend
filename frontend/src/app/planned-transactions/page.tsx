@@ -15,7 +15,6 @@ import {
   type PlannedTransaction,
   type PlannedTransactionInput,
 } from "@/services/planning-service";
-import lists from "@/components/planning/lists.module.css";
 import styles from "@/components/planning/planning.module.css";
 
 export default function PlannedTransactionsPage() {
