@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/transactions/ConfirmDialog";
 import { ReceiptUpload } from "@/components/transactions/ReceiptUpload";
@@ -32,6 +32,36 @@ function hasActiveFilters(filters: Filters): boolean {
   return Boolean(filters.dateFrom || filters.dateTo || filters.type || filters.idCategory !== "");
 }
 
+function matchesFilters(item: Transaction, filters: Filters): boolean {
+  if (filters.dateFrom && item.transaction_date < filters.dateFrom) return false;
+  if (filters.dateTo && item.transaction_date > filters.dateTo) return false;
+  if (filters.type && item.type !== filters.type) return false;
+  if (filters.idCategory !== "" && item.id_category !== filters.idCategory) return false;
+  return true;
+}
+
+function buildTransactionList(items: Transaction[]): TransactionListData {
+  const sorted = [...items].sort(
+    (a, b) =>
+      b.transaction_date.localeCompare(a.transaction_date) || b.id_transaction - a.id_transaction,
+  );
+  let incomeCents = 0;
+  let expenseCents = 0;
+  for (const item of sorted) {
+    const cents = Math.round(Number(item.amount) * 100);
+    if (item.type === "income") incomeCents += cents;
+    else if (item.type === "expense") expenseCents += cents;
+  }
+  return {
+    items: sorted,
+    totals: {
+      income: (incomeCents / 100).toFixed(2),
+      expense: (expenseCents / 100).toFixed(2),
+    },
+    count: sorted.length,
+  };
+}
+
 export default function TransactionsPage() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -48,6 +78,20 @@ export default function TransactionsPage() {
   const [toDelete, setToDelete] = useState<Transaction | null>(null);
   const [lastReconciliation, setLastReconciliation] = useState<Reconciliation | null>(null);
   const [reconciliationNotice, setReconciliationNotice] = useState<string | null>(null);
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+    };
+  }, []);
+
+  function scheduleSync() {
+    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = setTimeout(() => {
+      setVersion((v) => v + 1);
+    }, 250);
+  }
 
   useEffect(() => {
     let active = true;
@@ -104,9 +148,22 @@ export default function TransactionsPage() {
       const previousDate =
         formTarget?.kind === "edit" ? formTarget.transaction.transaction_date : null;
       if (formTarget?.kind === "edit") {
-        await transactionService.update(formTarget.transaction.id_transaction, input);
+        const updated = await transactionService.update(formTarget.transaction.id_transaction, input);
+        setData((prev) => {
+          if (!prev) return prev;
+          const rest = prev.items.filter((t) => t.id_transaction !== updated.id_transaction);
+          return buildTransactionList(
+            matchesFilters(updated, filters) ? [updated, ...rest] : rest,
+          );
+        });
       } else {
-        await transactionService.create(input);
+        const created = await transactionService.create(input);
+        setData((prev) => {
+          if (!prev) return prev;
+          return buildTransactionList(
+            matchesFilters(created, filters) ? [created, ...prev.items] : prev.items,
+          );
+        });
       }
       setFormTarget(null);
       if (previousDate) {
@@ -115,7 +172,7 @@ export default function TransactionsPage() {
         checkReconciliationNotice(input.transaction_date);
       }
       // CASH FLOW: refresh balance / STS / projections here when the Cash Flow screens exist.
-      setVersion((v) => v + 1);
+      scheduleSync();
     } catch (e) {
       setFormError(errorMessage(e));
     } finally {
@@ -127,12 +184,18 @@ export default function TransactionsPage() {
     if (!toDelete) return;
     setSubmitting(true);
     try {
+      const deletedId = toDelete.id_transaction;
       const deletedDate = toDelete.transaction_date;
-      await transactionService.remove(toDelete.id_transaction);
+      await transactionService.remove(deletedId);
       setToDelete(null);
+      setData((prev) =>
+        prev
+          ? buildTransactionList(prev.items.filter((t) => t.id_transaction !== deletedId))
+          : prev,
+      );
       checkReconciliationNotice(deletedDate);
       // CASH FLOW: refresh balance / STS / projections here when the Cash Flow screens exist.
-      setVersion((v) => v + 1);
+      scheduleSync();
     } catch (e) {
       setError(errorMessage(e));
       setToDelete(null);
