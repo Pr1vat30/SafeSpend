@@ -65,3 +65,70 @@
   text-align: center;
   color: var(--text-2);
 }
+
+/* ---- alerts and pending incomes ------------------------------------------------------ */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.alert {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.alertWarn {
+  border-left-color: var(--warn);
+}
+
+.alertCritical {
+  border-left-color: var(--error);
+}
+
+.alertPrimary {
+  border-left-color: var(--primary);
+}
+
+.alertRead {
+  opacity: 0.7;
+}
+
+.alertBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.alertMessage {
+  margin: 0;
+  font-weight: 500;
+}
+
+.section {
+  display: grid;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.inline {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
