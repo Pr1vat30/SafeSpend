@@ -84,3 +84,45 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* ---- impact preview (UC_RF_CF_2, step 5) -------------------------------------------- */
+
+.impact {
+  display: grid;
+  gap: 16px;
+}
+
+.impactGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.impactCell {
+  background: var(--surface-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.warning {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: rgba(251, 191, 36, 0.08);
+  color: var(--warn);
+}
+
+.warningCritical {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--error);
+}
+
+@media (max-width: 640px) {
+  .fields,
+  .impactGrid {
+    grid-template-columns: 1fr;
+  }
+}
