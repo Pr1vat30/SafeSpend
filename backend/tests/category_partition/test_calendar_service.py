@@ -47,7 +47,7 @@ CalendarService.get_calendar(user_id, year, month, as_of)
     TF27 oggi è l'ultimo giorno del mese: un solo giorno del mese nell'orizzonte
     TF28 mese 13 [error]: ValueError, nessun movimento letto
 
-ID provvisori TC_2.2.<TF>: da allineare alla numerazione del TCS.
+Test case TC_2.2.<TF> della TCS (SS9).
 """
 
 from calendar import monthrange

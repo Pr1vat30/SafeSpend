@@ -39,7 +39,7 @@ Test frame
     TF31 importo "600,50": accettato come 600.50
     TF32 expense_date "": spesa simulata oggi
 
-ID provvisori TC_7.2.<TF>: da allineare alla numerazione del TCS.
+Test case TC_7.2.<TF> della TCS (SS7).
 """
 
 from datetime import date

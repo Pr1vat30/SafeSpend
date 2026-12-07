@@ -16,7 +16,7 @@ Test frame (un solo valore non valido per frame [error])
   TF08 context di 11 turni [error]         TF09 ruolo "system" [error]
   TF10 turno vuoto [error]                 TF11 turno di 2001 caratteri [error]
 
-ID provvisori TC_7.5.<TF>: da allineare alla numerazione del TCS.
+Test case TC_7.5.<TF> della TCS (SS7).
 """
 
 import pytest

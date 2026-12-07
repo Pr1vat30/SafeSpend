@@ -25,7 +25,7 @@ Test frame
   TF08 testo con anno a due cifre "30/11/26": verificata
   TF09 testo con "-180,00 €" e 180.00 nei risultati: verificato (il segno è ignorato)
 
-ID provvisori TC_7.3.<TF>: da allineare alla numerazione del TCS.
+Test case TC_7.3.<TF> della TCS (SS7).
 """
 
 import pytest

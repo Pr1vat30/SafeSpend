@@ -35,7 +35,7 @@ Test frame
        contano, risposta sostituita con la situazione attuale
   TF17-19 nota "non consulenza finanziaria" negli esiti out_of_scope, unverified, unavailable
 
-ID provvisori TC_7.1.<TF>: da allineare alla numerazione del TCS.
+Test case TC_7.1.<TF> della TCS (SS7).
 """
 
 import pytest

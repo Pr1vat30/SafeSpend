@@ -40,7 +40,7 @@ compare_alternatives(id_user, today, request)
     TF09 posticipo a una data, 12 rate al 5,90%: rate, TAEG e importo della rata nell'esito
     TF10 il simulatore solleva ConflictError [error]: l'errore arriva agli strumenti
 
-ID provvisori TC_7.4.<TF>: da allineare alla numerazione del TCS.
+Test case TC_7.4.<TF> della TCS (SS7).
 """
 
 from datetime import date
