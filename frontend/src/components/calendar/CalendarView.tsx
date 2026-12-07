@@ -171,9 +171,9 @@ export function CalendarView() {
 
       <div className={styles.layout}>
         <section className={`${frame.card} ${styles.calendar}`} aria-busy={loading}>
-          <div className={styles.grid} role="grid" aria-label={`Calendario di ${formatMonth(month)}`}>
+          <div className={styles.grid} aria-label={`Calendario di ${formatMonth(month)}`}>
             {WEEK.map((name) => (
-              <div key={name} className={`${styles.weekday} ${frame.mono}`} role="columnheader">
+              <div key={name} className={`${styles.weekday} ${frame.mono}`}>
                 {name}
               </div>
             ))}
@@ -190,9 +190,8 @@ export function CalendarView() {
                 <button
                   key={date}
                   type="button"
-                  role="gridcell"
                   aria-label={label}
-                  aria-selected={selected === date}
+                  aria-pressed={selected === date}
                   className={[
                     styles.day,
                     outside ? styles.outside : "",
@@ -210,6 +209,7 @@ export function CalendarView() {
                       {entry.name}
                     </span>
                   ))}
+                  {entries.length > 0 && <span className={styles.dot} aria-hidden="true" />}
                   {entries.length > MAX_CHIPS && (
                     <span className={styles.more}>+{entries.length - MAX_CHIPS} altre</span>
                   )}
@@ -224,7 +224,9 @@ export function CalendarView() {
             <span className={frame.income}>● Entrate</span>
             <span className={frame.expense}>● Uscite</span>
             <span className={frame.saving}>● Accantonamenti</span>
-            <span className={frame.muted}>In basso: saldo previsto a fine giornata</span>
+            <span className={`${frame.muted} ${styles.balanceHint}`}>
+              In basso: saldo previsto a fine giornata
+            </span>
           </div>
         </section>
 

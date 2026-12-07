@@ -29,6 +29,9 @@ const OUTCOME_BADGES: Partial<Record<Outcome, { tone: Tone; label: string }>> = 
   unavailable: { tone: "critical", label: "Assistente non disponibile" },
 };
 
+/** Note of RNF_USA_6, always visible on the page (the backend repeats it in every reply). */
+const DISCLAIMER = "Informazioni a supporto delle tue decisioni, non consulenza finanziaria";
+
 const NETWORK_ERROR = "Impossibile contattare l'assistente, riprova più tardi";
 
 type Message =
@@ -245,6 +248,7 @@ export function AssistantChat() {
             Invia
           </button>
         </div>
+        <p className={styles.disclaimer}>ⓘ {DISCLAIMER}</p>
       </form>
     </div>
   );

@@ -69,7 +69,7 @@
 }
 
 .outside {
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .today .dayNumber {
@@ -125,6 +125,17 @@
   margin-top: auto;
   font-size: 11px;
   color: var(--text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
 }
 
 .legend {
@@ -200,8 +211,14 @@
   .blank {
     min-height: 64px;
   }
+  /* On phones the cell shows only the day and a dot; amounts are in the detail panel. */
   .chip,
-  .more {
+  .more,
+  .balance,
+  .balanceHint {
     display: none;
+  }
+  .dot {
+    display: block;
   }
 }
