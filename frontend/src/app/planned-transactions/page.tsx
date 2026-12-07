@@ -15,7 +15,16 @@ import {
   type PlannedTransaction,
   type PlannedTransactionInput,
 } from "@/services/planning-service";
+import lists from "@/components/planning/lists.module.css";
 import styles from "@/components/planning/planning.module.css";
+
+/** Inserts or replaces an item, keeping the order of the backend (planned date). */
+function withItem(list: PlannedTransaction[], item: PlannedTransaction): PlannedTransaction[] {
+  const others = list.filter((i) => i.id_planned_transaction !== item.id_planned_transaction);
+  return [...others, item].sort(
+    (a, b) => a.planned_date.localeCompare(b.planned_date) || a.id_planned_transaction - b.id_planned_transaction,
+  );
+}
 
 export default function PlannedTransactionsPage() {
   const [items, setItems] = useState<PlannedTransaction[] | null>(null);
@@ -24,7 +33,6 @@ export default function PlannedTransactionsPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
 
   // "new" = creation form, a PlannedTransaction = edit form, null = form closed.
   const [formTarget, setFormTarget] = useState<"new" | PlannedTransaction | null>(null);
@@ -43,7 +51,6 @@ export default function PlannedTransactionsPage() {
         if (active) {
           setItems(all);
           setPendingIncomes(pending);
-          setLoadError(null);
         }
       })
       .catch((e: unknown) => {
@@ -52,7 +59,23 @@ export default function PlannedTransactionsPage() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, []);
+
+  /**
+   * Updates both lists with the item returned by the backend: asking for the lists again right
+   * after a change could still return the old data.
+   */
+  function applyItem(item: PlannedTransaction) {
+    setItems((current) => withItem(current ?? [], item));
+    setPendingIncomes((current) =>
+      item.status === "pending_confirmation" ? withItem(current, item) : current.filter((i) => i.id_planned_transaction !== item.id_planned_transaction),
+    );
+  }
+
+  function removeItem(id: number) {
+    setItems((current) => (current ?? []).filter((i) => i.id_planned_transaction !== id));
+    setPendingIncomes((current) => current.filter((i) => i.id_planned_transaction !== id));
+  }
 
   const categoryNames = useMemo(() => new Map(categories.map((c) => [c.id_category, c.name])), [categories]);
 
@@ -64,7 +87,6 @@ export default function PlannedTransactionsPage() {
     try {
       await action();
       setNotice(done);
-      setVersion((v) => v + 1);
     } catch (e) {
       setActionError(errorMessage(e));
     } finally {
@@ -76,14 +98,13 @@ export default function PlannedTransactionsPage() {
     setFormError(null);
     setBusy(true);
     try {
-      if (formTarget && formTarget !== "new") {
-        await plannedTransactionService.update(formTarget.id_planned_transaction, input);
-      } else {
-        await plannedTransactionService.create(input);
-      }
+      const saved =
+        formTarget && formTarget !== "new"
+          ? await plannedTransactionService.update(formTarget.id_planned_transaction, input)
+          : await plannedTransactionService.create(input);
+      applyItem(saved);
       setFormTarget(null);
       setNotice("Movimento pianificato salvato.");
-      setVersion((v) => v + 1);
     } catch (e) {
       setFormError(errorMessage(e));
     } finally {
@@ -115,13 +136,13 @@ export default function PlannedTransactionsPage() {
         busy={busy}
         onConfirm={(income, received) =>
           void run(
-            () => plannedTransactionService.confirm(income.id_planned_transaction, received),
+            async () => applyItem(await plannedTransactionService.confirm(income.id_planned_transaction, received)),
             received ? `Incasso «${income.name}» registrato.` : `Incasso «${income.name}» rifiutato.`,
           )
         }
         onPostpone={(income, newDate) =>
           void run(
-            () => plannedTransactionService.postpone(income.id_planned_transaction, newDate),
+            async () => applyItem(await plannedTransactionService.postpone(income.id_planned_transaction, newDate)),
             `Incasso «${income.name}» rinviato.`,
           )
         }
@@ -147,7 +168,10 @@ export default function PlannedTransactionsPage() {
             setFormTarget(planned);
           }}
           onCancel={(planned) =>
-            void run(() => plannedTransactionService.cancel(planned.id_planned_transaction), `«${planned.name}» annullato.`)
+            void run(
+              async () => applyItem(await plannedTransactionService.cancel(planned.id_planned_transaction)),
+              `«${planned.name}» annullato.`,
+            )
           }
           onDelete={setToDelete}
         />
@@ -176,7 +200,10 @@ export default function PlannedTransactionsPage() {
           onConfirm={() => {
             const target = toDelete;
             setToDelete(null);
-            void run(() => plannedTransactionService.remove(target.id_planned_transaction), "Movimento eliminato.");
+            void run(async () => {
+              await plannedTransactionService.remove(target.id_planned_transaction);
+              removeItem(target.id_planned_transaction);
+            }, "Movimento eliminato.");
           }}
           onCancel={() => setToDelete(null)}
         />

@@ -21,6 +21,7 @@
   --warn: #fbbf24;
   --radius: 8px;
 
+  color-scheme: dark;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);

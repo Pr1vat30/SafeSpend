@@ -24,7 +24,6 @@ function alertClass(alert: Alert): string {
 export function AlertsPanel() {
   const [alerts, setAlerts] = useState<Alert[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
   const [opened, setOpened] = useState<number | null>(null);
 
   useEffect(() => {
@@ -43,15 +42,15 @@ export function AlertsPanel() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, []);
 
   /** Step 6-7: selecting an alert marks it as read and offers the next actions on the projection. */
   async function open(alert: Alert) {
     setOpened(alert.id_alert);
     if (alert.status !== "active") return;
     try {
-      await alertService.markRead(alert.id_alert);
-      setVersion((v) => v + 1);
+      const read = await alertService.markRead(alert.id_alert);
+      setAlerts((current) => (current ?? []).map((a) => (a.id_alert === read.id_alert ? read : a)));
     } catch (e) {
       setError(loadErrorMessage(e));
     }

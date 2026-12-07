@@ -26,6 +26,15 @@ function monthlyAmount(rule: RecurringRule): number {
   return amount;
 }
 
+/** Inserts or replaces a rule, keeping the order of the backend (first occurrence date). */
+function withRule(list: RecurringRule[], rule: RecurringRule): RecurringRule[] {
+  const others = list.filter((r) => r.id_recurring_rule !== rule.id_recurring_rule);
+  return [...others, rule].sort(
+    (a, b) =>
+      a.first_occurrence_date.localeCompare(b.first_occurrence_date) || a.id_recurring_rule - b.id_recurring_rule,
+  );
+}
+
 type Step =
   | { kind: "closed" }
   | { kind: "form"; rule: RecurringRule | null; draft: RecurringRuleInput | null }
@@ -37,7 +46,6 @@ export default function RecurringRulesPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [version, setVersion] = useState(0);
 
   const [step, setStep] = useState<Step>({ kind: "closed" });
   const [formError, setFormError] = useState<string | null>(null);
@@ -54,10 +62,7 @@ export default function RecurringRulesPage() {
     recurringRuleService
       .list()
       .then((result) => {
-        if (active) {
-          setRules(result);
-          setLoadError(null);
-        }
+        if (active) setRules(result);
       })
       .catch((e: unknown) => {
         if (active) setLoadError(loadErrorMessage(e));
@@ -65,7 +70,7 @@ export default function RecurringRulesPage() {
     return () => {
       active = false;
     };
-  }, [version]);
+  }, []);
 
   const categoryNames = useMemo(() => new Map(categories.map((c) => [c.id_category, c.name])), [categories]);
 
@@ -85,11 +90,14 @@ export default function RecurringRulesPage() {
     setBusy(true);
     setFormError(null);
     try {
-      if (rule) await recurringRuleService.update(rule.id_recurring_rule, input);
-      else await recurringRuleService.create(input);
+      // The list is updated with the rule returned by the backend: asking for the whole list again
+      // right after a save could still return the old data.
+      const saved = rule
+        ? await recurringRuleService.update(rule.id_recurring_rule, input)
+        : await recurringRuleService.create(input);
+      setRules((current) => withRule(current ?? [], saved));
       setStep({ kind: "closed" });
       setNotice("Voce ricorrente salvata.");
-      setVersion((v) => v + 1);
     } catch (e) {
       setFormError(errorMessage(e));
     } finally {
@@ -128,7 +136,6 @@ export default function RecurringRulesPage() {
     try {
       await action();
       setNotice(done);
-      setVersion((v) => v + 1);
     } catch (e) {
       setActionError(errorMessage(e));
     } finally {
@@ -170,7 +177,12 @@ export default function RecurringRulesPage() {
           categoryNames={categoryNames}
           onEdit={openForm}
           onSuspend={setToSuspend}
-          onResume={(rule) => void runAction(() => recurringRuleService.resume(rule.id_recurring_rule), `«${rule.name}» riattivata.`)}
+          onResume={(rule) =>
+            void runAction(async () => {
+              const resumed = await recurringRuleService.resume(rule.id_recurring_rule);
+              setRules((current) => withRule(current ?? [], resumed));
+            }, `«${rule.name}» riattivata.`)
+          }
           onDelete={setToDelete}
         />
       ) : (
@@ -211,7 +223,10 @@ export default function RecurringRulesPage() {
           onConfirm={() => {
             const rule = toSuspend;
             setToSuspend(null);
-            void runAction(() => recurringRuleService.suspend(rule.id_recurring_rule), `«${rule.name}» sospesa.`);
+            void runAction(async () => {
+              const suspended = await recurringRuleService.suspend(rule.id_recurring_rule);
+              setRules((current) => withRule(current ?? [], suspended));
+            }, `«${rule.name}» sospesa.`);
           }}
           onCancel={() => setToSuspend(null)}
         />
@@ -226,7 +241,10 @@ export default function RecurringRulesPage() {
           onConfirm={() => {
             const rule = toDelete;
             setToDelete(null);
-            void runAction(() => recurringRuleService.remove(rule.id_recurring_rule), "Voce ricorrente eliminata.");
+            void runAction(async () => {
+              await recurringRuleService.remove(rule.id_recurring_rule);
+              setRules((current) => (current ?? []).filter((r) => r.id_recurring_rule !== rule.id_recurring_rule));
+            }, "Voce ricorrente eliminata.");
           }}
           onCancel={() => setToDelete(null)}
         />
