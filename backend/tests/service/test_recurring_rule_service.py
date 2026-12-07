@@ -84,8 +84,10 @@ async def test_create_valid_rule():
 # TC_5.1.2 - TF02: prima occorrenza oggi
 @pytest.mark.asyncio
 async def test_create_first_occurrence_today_is_allowed():
-    rule = await make_service().create(USER, valid_data(first_occurrence_date=TODAY))
+    rule = await make_service().create(USER, valid_data(first_occurrence_date=TODAY, end_date=None))
     assert rule.first_occurrence_date == TODAY
+    assert rule.end_date is None
+    assert rule.status == "active"
 
 
 # TC_5.1.1 - TF01: prima occorrenza nel passato
