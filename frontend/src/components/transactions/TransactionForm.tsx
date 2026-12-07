@@ -11,7 +11,14 @@ import type {
   TransactionType,
 } from "@/services/transaction-service";
 
-import { categoryFitsType, parseAmount, todayIso, TYPE_LABELS } from "./format";
+import {
+  categoryFitsType,
+  formatDecimal,
+  parseAmount,
+  toAmountInput,
+  todayIso,
+  TYPE_LABELS,
+} from "./format";
 import styles from "./transactions.module.css";
 
 interface TransactionFormProps {
@@ -63,7 +70,9 @@ export function TransactionForm({
   const [type, setType] = useState<TransactionType>(
     transaction ? (transaction.type === "income" ? "income" : "expense") : "expense",
   );
-  const [amount, setAmount] = useState(transaction?.amount ?? ocrDraft?.amount ?? "");
+  const [amount, setAmount] = useState(
+    toAmountInput(transaction?.amount ?? ocrDraft?.amount ?? ""),
+  );
   const [date, setDate] = useState(
     transaction
       ? transaction.transaction_date
@@ -149,7 +158,7 @@ export function TransactionForm({
         <div className={styles.notice} role="status">
           <p>
             Dati estratti dallo scontrino (confidenza media:{" "}
-            <strong>{ocrDraft.confidence.toFixed(1)}%</strong>, categoria suggerita:{" "}
+            <strong>{formatDecimal(ocrDraft.confidence)}%</strong>, categoria suggerita:{" "}
             <strong>{ocrDraft.suggested_category_name}</strong>). La transazione verrà salvata
             solo alla conferma.
           </p>

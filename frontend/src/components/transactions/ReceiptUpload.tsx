@@ -4,7 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 
 import type { ReceiptData } from "@/services/transaction-service";
 
-import { errorMessage } from "./format";
+import { errorMessage, formatDecimal } from "./format";
 import styles from "./transactions.module.css";
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -86,7 +86,7 @@ export function ReceiptUpload({ onExtract, onSuccess, onCancel }: ReceiptUploadP
       </div>
       {file && !error && (
         <p className={styles.muted}>
-          File selezionato: <strong>{file.name}</strong> ({(file.size / 1024).toFixed(1)} KB)
+          File selezionato: <strong>{file.name}</strong> ({formatDecimal(file.size / 1024)} KB)
         </p>
       )}
       {error && <p className={styles.error}>{error}</p>}
