@@ -1,15 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import styles from "./frame.module.css";
-
-const TABS = [
-  { href: "/calendar", label: "Calendario" },
-  { href: "/assistant", label: "Assistente" },
-];
 
 interface ScreenProps {
   eyebrow: string;
@@ -19,29 +12,11 @@ interface ScreenProps {
   children: ReactNode;
 }
 
-/** Page frame of the calendar and the assistant: top bar, header and content. */
+/** Content of the calendar and assistant pages, inside the AppShell menu: header and content. */
 export function Screen({ eyebrow, title, subtitle, actions, children }: ScreenProps) {
-  const pathname = usePathname();
   return (
     <div className={styles.screen}>
-      <header className={styles.topbar}>
-        <Link href="/" className={styles.brand}>
-          SafeSpend
-        </Link>
-        <nav className={styles.tabs} aria-label="Sezioni">
-          {TABS.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              className={`${styles.tab} ${pathname === tab.href ? styles.tabActive : ""}`}
-              aria-current={pathname === tab.href ? "page" : undefined}
-            >
-              {tab.label}
-            </Link>
-          ))}
-        </nav>
-      </header>
-      <main className={styles.page}>
+      <div className={styles.page}>
         <div className={styles.header}>
           <div>
             <p className={`${styles.eyebrow} ${styles.mono}`}>{eyebrow}</p>
@@ -51,7 +26,7 @@ export function Screen({ eyebrow, title, subtitle, actions, children }: ScreenPr
           {actions && <div className={styles.actions}>{actions}</div>}
         </div>
         {children}
-      </main>
+      </div>
     </div>
   );
 }

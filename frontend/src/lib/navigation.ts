@@ -13,4 +13,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/transactions", label: "Transazioni" },
   { href: "/categories", label: "Categorie" },
   { href: "/reconciliation", label: "Riconciliazione" },
+  { href: "/calendar", label: "Calendario" },
+  { href: "/assistant", label: "Assistente" },
 ];

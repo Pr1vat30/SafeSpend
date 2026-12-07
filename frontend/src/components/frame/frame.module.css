@@ -48,50 +48,6 @@
   font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 
-/* ---- top bar and tabs ---------------------------------------------------------------- */
-
-.topbar {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  padding: 14px 32px;
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
-}
-
-.brand {
-  font-weight: 600;
-  font-size: 16px;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.tab {
-  padding: 6px 12px;
-  border-radius: var(--radius);
-  color: var(--text-2);
-  text-decoration: none;
-  border: 1px solid transparent;
-}
-
-.tab:hover {
-  background: var(--surface-high);
-  color: var(--text);
-}
-
-.tabActive {
-  color: var(--primary);
-  background: var(--surface-high);
-  border-color: var(--border);
-}
-
 .page {
   max-width: 1200px;
   margin: 0 auto;
@@ -272,8 +228,5 @@
 @media (max-width: 640px) {
   .page {
     padding: 20px 16px;
-  }
-  .topbar {
-    padding: 12px 16px;
   }
 }
