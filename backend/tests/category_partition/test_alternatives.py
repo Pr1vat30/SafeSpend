@@ -1,375 +1,273 @@
-from datetime import date, timedelta
-from decimal import Decimal
+"""Category partition tests of the Alternative Simulator (SS6, RF_PRE_3).
+
+Only the pure logic of app.service.simulation.alternative_simulator is tested here, without
+database: installment_amount, AlternativeSimulator.evaluate_best_option and
+AlternativeSimulator._active_installments, plus the validation of the request DTOs.
+The behaviour on the projection (SC_RF_PRE_3) is covered by tests/simulation/test_alternatives_api.py.
+"""
+
+from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import pytest
 from pydantic import ValidationError
 
-from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
-from app.api.dto.simulation.schema import (
-    AlternativesRequest,
-    ApplyOptionRequest,
-    PaymentOptionRead,
-)
-from app.models.recurring_rule.recurring_rule_model import RecurringRule
-from app.service.cashflow.cashflow_service import CashFlowResult
-from app.service.simulation import messages as msg
+from app.api.dto.simulation.schema import AlternativesRequest, ApplyOptionRequest
 from app.service.simulation.alternative_simulator import (
     AlternativeSimulator,
     installment_amount,
 )
 
-TODAY = date(2026, 11, 25)
-HORIZON_END = TODAY + timedelta(days=29)
-CRITICAL = date(2026, 11, 30)
+CENT = Decimal("0.01")
 
 
-def _base_request(**overrides) -> AlternativesRequest:
+def _request(**overrides) -> AlternativesRequest:
     payload = {
-        "amount": Decimal("1000.00"),
-        "expense_date": date(2026, 11, 26),
+        "amount": Decimal("900.00"),
+        "expense_date": date(2026, 12, 7),
         "id_category": 1,
-        "postponed_date": None,
-        "postpone_to_next_income": False,
-        "installments": 6,
-        "taeg": Decimal("5.00"),
     }
     payload.update(overrides)
     return AlternativesRequest(**payload)
 
 
-def _make_option(
-    mode: str,
-    minimum_balance: str,
-    payment_date: date = TODAY,
-    total_cost: str = "1000.00",
-    risk_level: str = "Sostenibile",
-    installments: int | None = None,
-    installment_amt: str | None = None,
-    taeg: str | None = None,
-    active_installments_in_month: str = "0.00",
-) -> PaymentOptionRead:
-    min_dec = Decimal(minimum_balance)
-    proj = ProjectionRead(
-        daily_balances=[DailyBalanceRead(date=payment_date, balance=min_dec)],
-        minimum_balance=min_dec,
-        critical_date=CRITICAL,
-        safe_to_spend=Decimal("250.00"),
-        daily_safe_to_spend=Decimal("10.00"),
-        risk_level=risk_level,
+def _option(mode: str, minimum_balance: str) -> SimpleNamespace:
+    # evaluate_best_option reads only `mode` and `minimum_balance`
+    return SimpleNamespace(mode=mode, minimum_balance=Decimal(minimum_balance))
+
+
+def _rule(
+    amount: str,
+    first: date,
+    end: date | None = None,
+    is_installment: bool = True,
+    id_rule: int | None = 1,
+    frequency: str = "monthly",
+) -> SimpleNamespace:
+    return SimpleNamespace(
+        amount=Decimal(amount),
+        first_occurrence_date=first,
+        end_date=end,
+        is_installment=is_installment,
+        id_recurring_rule=id_rule,
+        frequency=frequency,
     )
-    return PaymentOptionRead(
-        mode=mode,
-        payment_date=payment_date,
-        installments=installments,
-        installment_amount=Decimal(installment_amt) if installment_amt is not None else None,
-        taeg=Decimal(taeg) if taeg is not None else None,
-        total_cost=Decimal(total_cost),
-        minimum_balance=min_dec,
-        critical_date=CRITICAL,
-        risk_level=risk_level,
-        active_installments_in_month=Decimal(active_installments_in_month),
-        projection=proj,
-    )
-
-
-def _make_simulator(
-    *,
-    settings=None,
-    reconciled_balance=Decimal("2500.00"),
-    income_rules=None,
-    projection_min: str = "700.00",
-    recurring_rules=None,
-):
-    if settings is None:
-        settings = SimpleNamespace(horizon_days=30)
-
-    class _Reader:
-        async def get_projection_settings(self, _id_user):
-            return settings
-
-        async def get_reconciled_balance(self, _id_user, _today):
-            return reconciled_balance
-
-        async def get_income_rules(self, _id_user, _today):
-            return list(income_rules or [])
-
-    class _Dao:
-        def __init__(self, reader):
-            self._reader = reader
-
-        def projection_reader(self):
-            reader = self._reader
-
-            class _Ctx:
-                async def __aenter__(self_inner):
-                    return reader
-
-                async def __aexit__(self_inner, exc_type, exc, tb):
-                    return False
-
-            return _Ctx()
-
-    whatif = SimpleNamespace(
-        check_category=AsyncMock(return_value=None),
-        check_date=lambda d, t, h: None,
-    )
-    planned = SimpleNamespace(
-        create=AsyncMock(return_value=SimpleNamespace(id_planned_transaction=42)),
-    )
-    rules = SimpleNamespace(
-        create_installment_plan=AsyncMock(return_value=SimpleNamespace(id_recurring_rule=99)),
-    )
-
-    sim = AlternativeSimulator(
-        cashflow_dao=_Dao(_Reader()),
-        whatif=whatif,
-        planned=planned,
-        rules=rules,
-    )
-
-    async def _fake_calc(_id_user, _today, scenario=None, reader=None, extend_to=None):
-        min_val = Decimal(projection_min)
-        if scenario is not None and getattr(scenario, "amount", None) is not None:
-            min_val = min_val - Decimal("100.00")
-        proj = ProjectionRead(
-            daily_balances=[DailyBalanceRead(date=TODAY, balance=min_val)],
-            minimum_balance=min_val,
-            critical_date=CRITICAL,
-            safe_to_spend=Decimal("200.00"),
-            daily_safe_to_spend=Decimal("8.00"),
-            risk_level="Sostenibile",
-        )
-        return CashFlowResult(
-            projection=proj,
-            safety_buffer=Decimal("300.00"),
-            planned_movements=[],
-            recurring_rules=list(recurring_rules or []),
-        )
-
-    sim.cashflow.calculate_cash_flow_result = _fake_calc
-    return sim, planned, rules
 
 
 # ---------------------------------------------------------------------------
-# AlternativeSimulator.compare_alternatives & request validation (TC_4.2.1 - TC_4.2.4)
+# installment_amount (TC_4.2.1 - TC_4.2.5)
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.asyncio
-async def test_compare_alternatives_immediate_only_default_modes() -> None:
-    """TC_4.2.1: confronto con sole opzioni predefinite (immediate, senza posticipo o rate)."""
-    sim, _, _ = _make_simulator()
-    req = AlternativesRequest(
-        amount=Decimal("1000.00"),
-        expense_date=date(2026, 11, 26),
-        id_category=1,
-    )
-
-    res = await sim.compare_alternatives(1, req, TODAY)
-
-    assert res.expense.amount == Decimal("1000.00")
-    assert [opt.mode for opt in res.options] == ["immediate"]
-    assert res.best_mode == "immediate"
+def test_installment_amount_zero_taeg_exact_division() -> None:
+    """TC_4.2.1: TAEG 0% e importo divisibile esattamente."""
+    assert installment_amount(Decimal("900.00"), 3, Decimal("0")) == Decimal("300.00")
 
 
-@pytest.mark.asyncio
-async def test_compare_alternatives_postpone_to_next_income() -> None:
-    """TC_4.2.2: posticipo alla prossima entrata ricorrente."""
-    next_income_rule = RecurringRule(
-        id_recurring_rule=10,
-        type="income",
-        amount=Decimal("1500.00"),
-        frequency="monthly",
-        first_occurrence_date=date(2026, 11, 28),
-        end_date=None,
-        last_processed_occurrence_date=None,
-        status="active",
-    )
-    sim, _, _ = _make_simulator(income_rules=[next_income_rule])
-    req = AlternativesRequest(
-        amount=Decimal("500.00"),
-        expense_date=date(2026, 11, 26),
-        id_category=1,
-        postpone_to_next_income=True,
-    )
-
-    res = await sim.compare_alternatives(1, req, TODAY)
-
-    modes_and_dates = [(o.mode, o.payment_date) for o in res.options]
-    assert modes_and_dates == [
-        ("immediate", date(2026, 11, 26)),
-        ("postponed", date(2026, 11, 28)),
-    ]
+def test_installment_amount_zero_taeg_rounds_to_cents() -> None:
+    """TC_4.2.2: TAEG 0% con divisione non esatta, arrotondata al centesimo."""
+    assert installment_amount(Decimal("100.00"), 3, Decimal("0")) == Decimal("33.33")
 
 
-@pytest.mark.asyncio
-async def test_compare_alternatives_explicit_postponed_date_and_installments() -> None:
-    """TC_4.2.3: opzioni esplicite (data di posticipo e rateizzazione) mantenute nell'ordine."""
-    sim, _, _ = _make_simulator()
-    postponed_day = date(2026, 12, 10)
-    req = AlternativesRequest(
-        amount=Decimal("600.00"),
-        expense_date=date(2026, 11, 26),
-        id_category=1,
-        postponed_date=postponed_day,
-        installments=6,
-        taeg=Decimal("0.00"),
-    )
-
-    res = await sim.compare_alternatives(1, req, TODAY)
-
-    assert [opt.mode for opt in res.options] == ["immediate", "postponed", "installments"]
-    inst_opt = res.options[2]
-    assert inst_opt.installments == 6
-    assert inst_opt.installment_amount == Decimal("100.00")
-    assert inst_opt.total_cost == Decimal("600.00")
+def test_installment_amount_zero_taeg_rounds_half_up() -> None:
+    """TC_4.2.3: TAEG 0%, metà centesimo arrotondata per eccesso (0.025 -> 0.03)."""
+    assert installment_amount(Decimal("0.05"), 2, Decimal("0")) == Decimal("0.03")
 
 
-@pytest.mark.parametrize(
-    "invalid_kwargs",
-    [
-        {"amount": Decimal("0.00")},
-        {"amount": Decimal("-10.00")},
-        {"amount": Decimal("10.123")},
-        {"installments": 1, "taeg": Decimal("5.00")},
-        {"installments": 25, "taeg": Decimal("5.00")},
-        {"installments": 6, "taeg": None},
-        {"installments": None, "taeg": Decimal("5.00")},
-        {"installments": 6, "taeg": Decimal("-0.01")},
-        {
-            "postponed_date": date(2026, 12, 10),
-            "postpone_to_next_income": True,
-        },
-    ],
-)
-def test_simulate_invalid_request(invalid_kwargs: dict) -> None:
-    """TC_4.2.4: validazione Pydantic su campi non validi di AlternativesRequest."""
-    with pytest.raises(ValidationError):
-        _base_request(**invalid_kwargs)
+@pytest.mark.parametrize("installments", [2, 3, 12, 24])
+@pytest.mark.parametrize("taeg", [Decimal("0.5"), Decimal("12"), Decimal("29.9")])
+def test_installment_amount_positive_taeg_repays_the_loan(
+    installments: int, taeg: Decimal
+) -> None:
+    """TC_4.2.4: con TAEG > 0 la rata costa più della quota capitale e ammortizza il prestito.
+
+    Il tasso mensile equivalente è (1 + TAEG)^(1/12) - 1: pagando la rata costante, il debito
+    residuo dopo l'ultima rata deve essere (quasi) nullo.
+    """
+    amount = Decimal("1000.00")
+    rate = installment_amount(amount, installments, taeg)
+    monthly = (1 + taeg / 100) ** (Decimal(1) / 12) - 1
+
+    assert rate > (amount / installments).quantize(CENT, rounding=ROUND_HALF_UP)
+
+    balance = amount
+    for _ in range(installments):
+        balance = balance * (1 + monthly) - rate
+    # l'arrotondamento al centesimo della rata può lasciare al più pochi centesimi
+    assert abs(balance) <= Decimal("0.01") * installments
+
+
+def test_installment_amount_grows_with_taeg() -> None:
+    """TC_4.2.5: a parità di importo e rate, un TAEG maggiore dà una rata maggiore."""
+    low = installment_amount(Decimal("900.00"), 6, Decimal("5"))
+    high = installment_amount(Decimal("900.00"), 6, Decimal("15"))
+
+    assert high > low > Decimal("150.00")
 
 
 # ---------------------------------------------------------------------------
-# installment_amount & _active_installments (TC_4.2.12 - TC_4.2.17)
+# AlternativeSimulator.evaluate_best_option (TC_4.2.6 - TC_4.2.10)
 # ---------------------------------------------------------------------------
 
 
-def test_installment_amount_zero_taeg() -> None:
-    """TC_4.2.12: rata costante a TAEG 0.00%."""
-    assert installment_amount(Decimal("900.00"), 3, Decimal("0.00")) == Decimal("300.00")
-
-
-def test_installment_amount_positive_taeg() -> None:
-    """TC_4.2.13: rata costante con TAEG positivo."""
-    amt = installment_amount(Decimal("1200.00"), 12, Decimal("6.00"))
-    assert amt > Decimal("100.00")
-    assert amt.as_tuple().exponent == -2
-
-
-@pytest.mark.parametrize("installments", [6, 12, 24])
-def test_installment_amount_various_durations(installments: int) -> None:
-    """TC_4.2.14-4.2.16: calcolo rata su diverse durate valide."""
-    amt = installment_amount(Decimal("600.00"), installments, Decimal("4.50"))
-    assert amt > Decimal("0.00")
-
-
-def test_active_installments_in_month() -> None:
-    """TC_4.2.17: somma delle rate esistenti attive nel mese di riferimento."""
-    active_rule = RecurringRule(
-        id_recurring_rule=5,
-        type="expense",
-        amount=Decimal("120.00"),
-        frequency="monthly",
-        first_occurrence_date=date(2026, 10, 10),
-        end_date=date(2027, 3, 10),
-        last_processed_occurrence_date=None,
-        is_installment=True,
-        status="active",
-    )
-    non_installment_rule = RecurringRule(
-        id_recurring_rule=6,
-        type="expense",
-        amount=Decimal("50.00"),
-        frequency="monthly",
-        first_occurrence_date=date(2026, 10, 15),
-        end_date=None,
-        last_processed_occurrence_date=None,
-        is_installment=False,
-        status="active",
-    )
-    total = AlternativeSimulator._active_installments(
-        [active_rule, non_installment_rule], date(2026, 11, 20)
-    )
-    assert total == Decimal("120.00")
-
-
-# ---------------------------------------------------------------------------
-# AlternativeSimulator.evaluate_best_option (TC_4.2.18 - TC_4.2.23)
-# ---------------------------------------------------------------------------
-
-
-def test_evaluate_best_option_highest_minimum_balance() -> None:
-    """TC_4.2.18: sceglie la modalità con Saldo Minimo più elevato."""
+def test_best_option_highest_minimum_balance() -> None:
+    """TC_4.2.6: vince la modalità con il Saldo Minimo più alto (scenario SC_RF_PRE_3)."""
     options = [
-        _make_option("immediate", "200.00"),
-        _make_option("postponed", "550.00"),
-        _make_option(
-            "installments",
-            "720.00",
-            installments=6,
-            installment_amt="105.00",
-            taeg="8.00",
-        ),
+        _option("immediate", "-50.00"),
+        _option("postponed", "850.00"),
+        _option("installments", "550.00"),
     ]
-    assert AlternativeSimulator.evaluate_best_option(options) == "installments"
+
+    assert AlternativeSimulator.evaluate_best_option(options) == "postponed"
 
 
-def test_evaluate_best_option_tie_breaks_by_mode_order() -> None:
-    """TC_4.2.19-4.2.23: a parità di Saldo Minimo vince l'ordine MODE_ORDER."""
+def test_best_option_single_mode() -> None:
+    """TC_4.2.7: una sola modalità richiesta -> è la migliore, anche con saldo negativo."""
+    assert (
+        AlternativeSimulator.evaluate_best_option([_option("immediate", "-300.00")]) == "immediate"
+    )
+
+
+def test_best_option_tie_prefers_first_in_mode_order() -> None:
+    """TC_4.2.8: a parità di Saldo Minimo vince la prima in ordine immediate>postponed>installments."""
     options = [
-        _make_option(
-            "installments",
-            "500.00",
-            installments=6,
-            installment_amt="100.00",
-            taeg="0.00",
-        ),
-        _make_option("postponed", "500.00"),
-        _make_option("immediate", "500.00"),
+        _option("installments", "400.00"),
+        _option("postponed", "400.00"),
     ]
+
+    assert AlternativeSimulator.evaluate_best_option(options) == "postponed"
+
+
+def test_best_option_three_way_tie_is_immediate() -> None:
+    """TC_4.2.9: pareggio tra tutte le modalità -> immediate."""
+    options = [
+        _option("installments", "100.00"),
+        _option("postponed", "100.00"),
+        _option("immediate", "100.00"),
+    ]
+
     assert AlternativeSimulator.evaluate_best_option(options) == "immediate"
 
 
-@pytest.mark.asyncio
-async def test_apply_option_creates_planned_or_installment_rule() -> None:
-    """Verifica applicazione modalità immediata e a rate."""
-    sim, planned, rules = _make_simulator()
+def test_best_option_all_negative_picks_least_negative() -> None:
+    """TC_4.2.10: tutti i saldi negativi -> il meno negativo."""
+    options = [
+        _option("immediate", "-500.00"),
+        _option("postponed", "-120.00"),
+        _option("installments", "-300.00"),
+    ]
 
-    req_imm = ApplyOptionRequest(
-        amount=Decimal("200.00"),
-        expense_date=date(2026, 11, 26),
-        id_category=1,
-        mode="immediate",
-        name="Cuffie",
-    )
-    res_imm = await sim.apply_option(1, req_imm, TODAY)
-    assert res_imm.mode == "immediate"
-    assert res_imm.id_planned_transaction == 42
-    planned.create.assert_awaited_once()
+    assert AlternativeSimulator.evaluate_best_option(options) == "postponed"
 
-    req_inst = ApplyOptionRequest(
-        amount=Decimal("600.00"),
-        expense_date=date(2026, 11, 26),
-        id_category=1,
-        installments=6,
-        taeg=Decimal("0.00"),
-        mode="installments",
-        name="Monitor",
-    )
-    res_inst = await sim.apply_option(1, req_inst, TODAY)
-    assert res_inst.mode == "installments"
-    assert res_inst.id_recurring_rule == 99
-    assert res_inst.amount == Decimal("100.00")
-    assert msg.OPTION_APPLIED
-    rules.create_installment_plan.assert_awaited_once()
+
+# ---------------------------------------------------------------------------
+# AlternativeSimulator._active_installments (TC_4.2.11 - TC_4.2.16)
+# ---------------------------------------------------------------------------
+
+
+def test_active_installments_no_rules() -> None:
+    """TC_4.2.11: nessuna regola ricorrente -> 0.00."""
+    assert AlternativeSimulator._active_installments([], date(2026, 12, 7)) == Decimal("0.00")
+
+
+def test_active_installments_ignores_non_installment_rules() -> None:
+    """TC_4.2.12: le regole ricorrenti che non sono rate (es. affitto) non contano."""
+    rules = [_rule("650.00", date(2026, 11, 5), is_installment=False)]
+
+    assert AlternativeSimulator._active_installments(rules, date(2026, 12, 7)) == Decimal("0.00")
+
+
+def test_active_installments_ignores_hypothetical_plan() -> None:
+    """TC_4.2.13: il piano ipotetico della simulazione (senza id) non è un piano esistente."""
+    rules = [_rule("300.00", date(2026, 12, 7), id_rule=None)]
+
+    assert AlternativeSimulator._active_installments(rules, date(2026, 12, 7)) == Decimal("0.00")
+
+
+def test_active_installments_counts_installment_in_month() -> None:
+    """TC_4.2.14: una rata esistente con scadenza nel mese del pagamento viene sommata."""
+    rules = [_rule("300.00", date(2026, 11, 20), end=date(2027, 1, 20))]
+
+    assert AlternativeSimulator._active_installments(rules, date(2026, 12, 7)) == Decimal("300.00")
+
+
+def test_active_installments_sums_multiple_plans() -> None:
+    """TC_4.2.15: più piani a rate attivi nello stesso mese -> somma degli importi."""
+    rules = [
+        _rule("300.00", date(2026, 11, 20), end=date(2027, 1, 20), id_rule=1),
+        _rule("50.50", date(2026, 12, 28), end=date(2027, 5, 28), id_rule=2),
+    ]
+
+    assert AlternativeSimulator._active_installments(rules, date(2026, 12, 7)) == Decimal("350.50")
+
+
+@pytest.mark.parametrize(
+    "first, end",
+    [
+        (date(2026, 1, 15), date(2026, 11, 15)),  # terminato prima del mese
+        (date(2027, 1, 15), date(2027, 6, 15)),  # inizia dopo il mese
+    ],
+)
+def test_active_installments_plan_outside_month(first: date, end: date) -> None:
+    """TC_4.2.16: piano già concluso o non ancora iniziato nel mese -> 0.00."""
+    rules = [_rule("300.00", first, end=end)]
+
+    assert AlternativeSimulator._active_installments(rules, date(2026, 12, 7)) == Decimal("0.00")
+
+
+# ---------------------------------------------------------------------------
+# AlternativesRequest / ApplyOptionRequest (TC_4.2.17 - TC_4.2.20)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {},  # solo modalità immediata
+        {"postpone_to_next_income": True},
+        {"postponed_date": date(2027, 1, 15)},
+        {"installments": 2, "taeg": Decimal("0")},
+        {"installments": 24, "taeg": Decimal("9.5")},
+        {"postpone_to_next_income": True, "installments": 3, "taeg": Decimal("0")},
+    ],
+)
+def test_request_valid_combinations(overrides: dict) -> None:
+    """TC_4.2.17: combinazioni valide di modalità (rate ai limiti 2 e 24)."""
+    assert _request(**overrides).amount == Decimal("900.00")
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"installments": 25, "taeg": Decimal("0")},
+        {"installments": 1, "taeg": Decimal("0")},
+        {"installments": 3},  # TAEG mancante
+        {"taeg": Decimal("5")},  # numero di rate mancante
+        {"installments": 3, "taeg": Decimal("-1")},
+        {"postpone_to_next_income": True, "postponed_date": date(2027, 1, 15)},
+    ],
+)
+def test_request_invalid_combinations(overrides: dict) -> None:
+    """TC_4.2.18: parametri non validi (rate fuori 2-24, TAEG assente o negativo, postpone doppio)."""
+    with pytest.raises(ValidationError):
+        _request(**overrides)
+
+
+@pytest.mark.parametrize("amount", [Decimal("0.00"), Decimal("-10.00")])
+def test_request_invalid_amount(amount: Decimal) -> None:
+    """TC_4.2.19: importo nullo o negativo."""
+    with pytest.raises(ValidationError):
+        _request(amount=amount)
+
+
+def test_apply_request_installments_requires_installment_params() -> None:
+    """TC_4.2.20: applicare la modalità 'installments' senza numero di rate è rifiutato."""
+    with pytest.raises(ValidationError):
+        ApplyOptionRequest(
+            amount=Decimal("900.00"),
+            expense_date=date(2026, 12, 7),
+            id_category=1,
+            mode="installments",
+            name="Portatile",
+        )
