@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api-client";
 interface CalendarEntry {
   source: "recurring" | "planned";
   source_id: number;
+  category_name: string | null;
   name: string;
   type: "income" | "expense" | "saving";
   amount: string;

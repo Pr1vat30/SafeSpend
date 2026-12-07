@@ -43,7 +43,7 @@ export function DayDetail({ date, balance }: { date: string; balance: string }) 
       {day?.entries.length ? (
         <ul>{day.entries.map((entry) => (
           <li key={`${entry.source}-${entry.source_id}`}>
-            <span>{entry.name} · {entryTypes[entry.type]}</span>
+            <span>{entry.name} · {entryTypes[entry.type]}{entry.category_name && ` · ${entry.category_name}`}</span>
             <strong>{euros(entry.amount)}</strong>
           </li>
         ))}</ul>

@@ -40,7 +40,16 @@ export interface DashboardRead {
   alerts: DashboardAlertRead[];
   pending_incomes: number;
 }
+export interface PendingIncome {
+  id_planned_transaction: number;
+  name: string;
+  amount: string;
+  planned_date: string;
+}
 export const dashboardService = {
+  getPendingIncomes(signal: AbortSignal) {
+    return apiFetch<PendingIncome[]>("/planned-transactions/pending-incomes", { signal, cache: "no-store" });
+  },
   getDashboard(signal?: AbortSignal) {
     return apiFetch<DashboardRead>("/dashboard", { signal, cache: "no-store" });
   },

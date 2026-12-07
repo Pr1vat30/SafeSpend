@@ -1,4 +1,8 @@
-import type { DashboardRead } from "@/services/dashboard-service";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+
+import { NAV_ITEMS } from "@/lib/navigation";
+import { dashboardService, type DashboardRead, type PendingIncome } from "@/services/dashboard-service";
 import type { Horizon } from "@/services/profile-horizon-service";
 
 import { euros, formatDay } from "./format";
@@ -11,6 +15,55 @@ interface Props {
   dashboard: DashboardRead;
   updating: boolean;
   onHorizonChange: (days: Horizon) => void;
+}
+
+function PendingIncomeNotice({ asOf }: { asOf: string }) {
+  const [rows, setRows] = useState<PendingIncome[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    dashboardService.getPendingIncomes(controller.signal).then(
+      (incomes) => {
+        if (!controller.signal.aborted) {
+          setRows(incomes.filter((income) => income.planned_date < asOf));
+        }
+      },
+      () => {
+        if (!controller.signal.aborted) setFailed(true);
+      },
+    );
+    return () => controller.abort();
+  }, [asOf, attempt]);
+
+  if (failed) {
+    return (
+      <p className={styles.warningBox} role="status">
+        Impossibile caricare il dettaglio degli incassi in attesa.{" "}
+        <button type="button" onClick={() => {
+          setFailed(false);
+          setAttempt((value) => value + 1);
+        }}>Riprova</button>
+      </p>
+    );
+  }
+  if (!rows || rows.length === 0) return null;
+  const plannedPage = NAV_ITEMS.find((item) => item.href === "/planned-transactions");
+  return (
+    <section className={styles.warningBox} aria-label="Entrate scadute in attesa di conferma">
+      <ul>
+        {rows.map((income) => (
+          <li key={income.id_planned_transaction}>
+            Hai ricevuto {euros(income.amount)} per «{income.name}», previsti il {formatDay(income.planned_date)}?
+          </li>
+        ))}
+      </ul>
+      <p>Conferma gli incassi ricevuti o sposta la data prevista.
+        {plannedPage && <>{" "}<Link href={plannedPage.href}>Gestisci movimenti pianificati</Link></>}
+      </p>
+    </section>
+  );
 }
 
 export function DashboardOverview({ dashboard, onHorizonChange, updating }: Props) {
@@ -67,11 +120,9 @@ export function DashboardOverview({ dashboard, onHorizonChange, updating }: Prop
       {projection.variable_expense_estimate_missing && (
         <p className={styles.warningBox}>Proiezione senza spese variabili: inserisci una stima nel profilo</p>
       )}
-      {dashboard.pending_incomes > 0 && (
-        <p className={styles.warningBox}>
-          {dashboard.pending_incomes === 1 ? "Hai un’entrata in attesa di conferma." : `Hai ${dashboard.pending_incomes} entrate in attesa di conferma.`}
-          {" "}Conferma gli incassi ricevuti o sposta la data prevista.
-        </p>
+      {dashboard.pending_incomes > 0 && projection.daily_balances[0] && (
+        <PendingIncomeNotice key={projection.daily_balances[0].date}
+          asOf={projection.daily_balances[0].date} />
       )}
 
       <div className={styles.panel}>
