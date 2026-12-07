@@ -3,7 +3,7 @@
 Only the pure logic of app.service.simulation.alternative_simulator is tested here, without
 database: installment_amount, AlternativeSimulator.evaluate_best_option and
 AlternativeSimulator._active_installments, plus the validation of the request DTOs.
-The behaviour on the projection (SC_RF_PRE_3) is covered by tests/simulation/test_alternatives_api.py.
+The behaviour on the projection is covered by tests/simulation/test_alternatives_api.py.
 """
 
 from datetime import date
@@ -77,9 +77,7 @@ def test_installment_amount_zero_taeg_rounds_half_up() -> None:
 
 @pytest.mark.parametrize("installments", [2, 3, 12, 24])
 @pytest.mark.parametrize("taeg", [Decimal("0.5"), Decimal("12"), Decimal("29.9")])
-def test_installment_amount_positive_taeg_repays_the_loan(
-    installments: int, taeg: Decimal
-) -> None:
+def test_installment_amount_positive_taeg_repays_the_loan(installments: int, taeg: Decimal) -> None:
     """TC_4.2.4: con TAEG > 0 la rata costa più della quota capitale e ammortizza il prestito.
 
     Il tasso mensile equivalente è (1 + TAEG)^(1/12) - 1: pagando la rata costante, il debito
@@ -130,7 +128,7 @@ def test_best_option_single_mode() -> None:
 
 
 def test_best_option_tie_prefers_first_in_mode_order() -> None:
-    """TC_4.2.8: a parità di Saldo Minimo vince la prima in ordine immediate>postponed>installments."""
+    """TC_4.2.8: a parità di Saldo Minimo vince la prima in ordine."""
     options = [
         _option("installments", "400.00"),
         _option("postponed", "400.00"),
@@ -249,7 +247,7 @@ def test_request_valid_combinations(overrides: dict) -> None:
     ],
 )
 def test_request_invalid_combinations(overrides: dict) -> None:
-    """TC_4.2.18: parametri non validi (rate fuori 2-24, TAEG assente o negativo, postpone doppio)."""
+    """TC_4.2.18: parametri non validi."""
     with pytest.raises(ValidationError):
         _request(**overrides)
 
