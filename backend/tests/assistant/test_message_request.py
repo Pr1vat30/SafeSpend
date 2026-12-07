@@ -16,7 +16,7 @@ Test frame (un solo valore non valido per frame [error])
   TF08 context di 11 turni [error]         TF09 ruolo "system" [error]
   TF10 turno vuoto [error]                 TF11 turno di 2001 caratteri [error]
 
-Test case TC_7.5.<TF> della TCS (SS7).
+Test di validazione della richiesta: non fanno parte dei test case della TCS.
 """
 
 import pytest
@@ -40,17 +40,17 @@ class TestAssistantMessageRequest:
     @pytest.mark.parametrize(
         "body",
         [
-            pytest.param({"text": ""}, id="TC_7.5.1"),
-            pytest.param({"text": "   "}, id="TC_7.5.2"),
-            pytest.param({"text": "a" * (MAX_QUESTION_LENGTH + 1)}, id="TC_7.5.3"),
-            pytest.param({"text": "Ciao", "context": turns(MAX_CONTEXT_TURNS + 1)}, id="TC_7.5.8"),
+            pytest.param({"text": ""}, id="TF01"),
+            pytest.param({"text": "   "}, id="TF02"),
+            pytest.param({"text": "a" * (MAX_QUESTION_LENGTH + 1)}, id="TF03"),
+            pytest.param({"text": "Ciao", "context": turns(MAX_CONTEXT_TURNS + 1)}, id="TF08"),
             pytest.param(
-                {"text": "Ciao", "context": [{"role": "system", "text": "Ok"}]}, id="TC_7.5.9"
+                {"text": "Ciao", "context": [{"role": "system", "text": "Ok"}]}, id="TF09"
             ),
-            pytest.param({"text": "Ciao", "context": turns(1, " ")}, id="TC_7.5.10"),
+            pytest.param({"text": "Ciao", "context": turns(1, " ")}, id="TF10"),
             pytest.param(
                 {"text": "Ciao", "context": turns(1, "a" * (MAX_TURN_LENGTH + 1))},
-                id="TC_7.5.11",
+                id="TF11",
             ),
         ],
     )
@@ -61,18 +61,18 @@ class TestAssistantMessageRequest:
     @pytest.mark.parametrize(
         ("body", "text", "context_length"),
         [
-            pytest.param({"text": "?"}, "?", 0, id="TC_7.5.4"),
+            pytest.param({"text": "?"}, "?", 0, id="TF04"),
             pytest.param(
-                {"text": "a" * MAX_QUESTION_LENGTH}, "a" * MAX_QUESTION_LENGTH, 0, id="TC_7.5.5"
+                {"text": "a" * MAX_QUESTION_LENGTH}, "a" * MAX_QUESTION_LENGTH, 0, id="TF05"
             ),
             pytest.param(
-                {"text": "  Quanto posso spendere?  "}, "Quanto posso spendere?", 0, id="TC_7.5.6"
+                {"text": "  Quanto posso spendere?  "}, "Quanto posso spendere?", 0, id="TF06"
             ),
             pytest.param(
                 {"text": "Ciao", "context": turns(MAX_CONTEXT_TURNS, "a" * MAX_TURN_LENGTH)},
                 "Ciao",
                 MAX_CONTEXT_TURNS,
-                id="TC_7.5.7",
+                id="TF07",
             ),
         ],
     )

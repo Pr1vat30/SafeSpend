@@ -17,9 +17,12 @@ Test frames
   TF02 values not in the results, impossible date [error] (one case per parameter)
   TF03 results: none → every number is reported
   TF04 type: none [single] → nothing to verify
-  Further frames (boolean or impossible ISO date in the results, impossible date with year
-  [error], two-digit year, negative amount): TF05-TF09 in
-  tests/category_partition/test_value_check.py
+  TF05 boolean in the results is not a number      TF06 impossible ISO date in the results
+  TF07 impossible date with year [error]            TF08 two-digit year
+  TF09 negative amount (the sign is ignored)
+
+The test cases of the TCS (TC_7.3.x, derived from the Category Partition of the Test Plan) are in
+tests/category_partition/test_value_check.py.
 """
 
 import pytest
@@ -85,3 +88,24 @@ def test_tf03_without_results_every_number_is_unverified():
 
 def test_tf04_text_without_numbers_needs_no_results():
     assert unverified_values("Di quale importo parliamo?", AllowedValues([])) == []
+
+
+def test_tf05_boolean_in_the_results_is_not_a_number():
+    assert unverified_values("Ti resta 1 €.", AllowedValues([{"flag": True}])) == ["1"]
+
+
+def test_tf06_impossible_iso_date_in_the_results_is_not_a_date():
+    allowed = AllowedValues([{"critical_date": "2026-02-30"}])
+    assert unverified_values("Il 30/02/2026.", allowed) == ["30/02/2026"]
+
+
+def test_tf07_impossible_date_with_year_is_reported():
+    assert unverified_values("Il 31/02/2026 non esiste.", ALLOWED) == ["31/02/2026"]
+
+
+def test_tf08_two_digit_year_is_verified():
+    assert unverified_values("La Data Critica è il 30/11/26.", ALLOWED) == []
+
+
+def test_tf09_negative_amount_is_verified():
+    assert unverified_values("Il saldo sarebbe -180,00 €.", ALLOWED) == []
