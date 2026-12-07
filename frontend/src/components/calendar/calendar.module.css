@@ -1,0 +1,207 @@
+/* Calendar of RF_CG_1 (mock-up UI_RC_4). Tokens come from .screen in frame.module.css. */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.month {
+  min-width: 170px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.horizon {
+  margin-left: auto;
+  font-size: 12px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 24px;
+  align-items: start;
+}
+
+.calendar {
+  padding: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.weekday {
+  padding: 4px 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.blank {
+  min-height: 96px;
+}
+
+.day {
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  min-height: 96px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: var(--surface-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.day:hover {
+  background: var(--surface-high);
+}
+
+.outside {
+  opacity: 0.4;
+}
+
+.today .dayNumber {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.selected {
+  border-color: var(--primary);
+  background: var(--surface-high);
+}
+
+.dayNumber {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.chip {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  border: 1px solid transparent;
+}
+
+.chipIncome {
+  color: var(--success);
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.chipExpense {
+  color: var(--error);
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+.chipSaving {
+  color: var(--saving);
+  background: rgba(96, 165, 250, 0.08);
+  border-color: rgba(96, 165, 250, 0.3);
+}
+
+.more {
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.balance {
+  margin-top: auto;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 12px;
+}
+
+.detail {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 24px;
+}
+
+.detailTitle {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.entry {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+}
+
+.entryName {
+  font-weight: 500;
+}
+
+.entryMeta {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.endOfDay {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.endBalance {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .detail {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .day,
+  .blank {
+    min-height: 64px;
+  }
+  .chip,
+  .more {
+    display: none;
+  }
+}
