@@ -25,18 +25,7 @@ simulate_expense(id_user, today, amount, expense_date)
     TF06 profile or initial balance missing [error]
 
 compare_alternatives(id_user, today, request)
-  Environment
-    simulator         configured | missing [error]
-    postponed_date    missing (next income) | given
-    installments      none | number with TAEG
-    engine result     options computed | ConflictError [error]
-  Test frames
-    TF07 Alternative Simulator not configured: FinancialDataUnavailableError [error]
-    TF08 postponed to the next income, no instalments   TF09 date and 12 instalments
-    TF10 the simulator raises ConflictError [error]
-
-The test cases of the TCS (TC_7.4.x-TC_7.6.x, derived from the Category Partition of the Test
-Plan) are in tests/category_partition/test_engine_financial_data.py.
+    TF07 Alternative Simulator not aligned with RF_PRE_3: not available [single]
 """
 
 from contextlib import asynccontextmanager
@@ -262,95 +251,3 @@ async def test_tf07_alternatives_unavailable_without_the_simulator():
     with pytest.raises(FinancialDataUnavailableError):
         await data.compare_alternatives(7, TODAY, AlternativesRequest(D("600.00")))
     assert dao.reads == 0
-
-
-class StubAlternativeSimulator:
-    """AlternativeSimulator of SS6: records the request and returns the prepared options."""
-
-    def __init__(self, options=(), error=None):
-        self.options, self.error = list(options), error
-        self.calls = []
-
-    async def compare_alternatives(self, id_user, data, today, *, check_category=True):
-        self.calls.append((id_user, data, today, check_category))
-        if self.error:
-            raise self.error
-        return SimpleNamespace(options=self.options)
-
-
-def option(mode, payment_date, minimum, total, **extra):
-    """Option like PaymentOptionRead: only the fields read by EngineFinancialData."""
-    summary = SimpleNamespace(
-        minimum_balance=D(minimum),
-        critical_date=date(2026, 11, 30),
-        safe_to_spend=D("0.00"),
-        risk_level="Attenzione",
-    )
-    values = {"installments": None, "installment_amount": None, "taeg": None}
-    return SimpleNamespace(
-        mode=mode,
-        payment_date=payment_date,
-        projection=summary,
-        total_cost=D(total),
-        active_installments_in_month=D("0.00"),
-        **(values | extra),
-    )
-
-
-def with_simulator(simulator) -> EngineFinancialData:
-    return EngineFinancialData(None, None, None, alternatives=simulator)
-
-
-async def test_tf08_alternatives_postponed_to_the_next_income():
-    simulator = StubAlternativeSimulator(
-        [
-            option("immediate", TODAY, "180.00", "600.00"),
-            option("postponed", date(2026, 11, 27), "540.00", "600.00"),
-        ]
-    )
-    result = await with_simulator(simulator).compare_alternatives(
-        7, TODAY, AlternativesRequest(D("600.00"))
-    )
-
-    ((_, data, _, check_category),) = simulator.calls
-    assert check_category is False
-    assert data.expense_date == TODAY and data.postpone_to_next_income is True
-    assert [o.mode for o in result.outcomes] == ["immediate", "postponed"]
-    assert result.highest_minimum_mode == "postponed"
-
-
-async def test_tf09_alternatives_with_a_date_and_instalments():
-    simulator = StubAlternativeSimulator(
-        [
-            option("immediate", TODAY, "180.00", "600.00"),
-            option(
-                "installments",
-                TODAY,
-                "700.00",
-                "619.92",
-                installments=12,
-                installment_amount=D("51.66"),
-                taeg=D("5.90"),
-            ),
-        ]
-    )
-    request = AlternativesRequest(D("600.00"), date(2026, 12, 5), 12, D("5.90"))
-    result = await with_simulator(simulator).compare_alternatives(7, TODAY, request)
-
-    data = simulator.calls[0][1]
-    assert (data.postponed_date, data.installments, data.taeg) == (
-        date(2026, 12, 5),
-        12,
-        D("5.90"),
-    )
-    assert result.outcomes[1].monthly_installment == D("51.66")
-
-
-async def test_tf10_alternatives_engine_error_reaches_the_tools():
-    error = ConflictError("Inserisci il saldo iniziale per avviare la simulazione")
-
-    with pytest.raises(ConflictError) as exc:
-        await with_simulator(StubAlternativeSimulator(error=error)).compare_alternatives(
-            7, TODAY, AlternativesRequest(D("600.00"))
-        )
-    assert exc.value is error

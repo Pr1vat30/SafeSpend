@@ -3,7 +3,7 @@
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.achievements.achievement_model import Achievement, UserAchievement
+from app.models.achievement.achievement_model import Achievement, UserAchievement
 
 
 class AchievementDAO:

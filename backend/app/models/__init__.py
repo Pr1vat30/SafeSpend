@@ -3,7 +3,7 @@
 The table `daily_sts` has no ORM model: DailyStsDAO accesses it with plain SQL.
 """
 
-from app.models.achievements import Achievement, UserAchievement
+from app.models.achievement import Achievement, UserAchievement
 from app.models.alert.alert_model import Alert
 from app.models.common.base import Base
 from app.models.goal import Goal
