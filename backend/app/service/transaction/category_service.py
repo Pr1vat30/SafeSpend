@@ -1,4 +1,4 @@
-"""Category business logic: default/custom categories and safe deletion."""
+"""Category business logic (RF_TRA_6): default/custom categories and safe deletion."""
 
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.transaction.category_dao import CategoryDAO

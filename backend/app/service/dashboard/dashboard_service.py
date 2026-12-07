@@ -1,3 +1,10 @@
+"""DashboardService (SS9): the data of the main page in one response (RF_CG_2, SDD 4.9).
+
+Reconciled balance and reminder (RF_SAL_2), STS and its share depending on incomes not yet
+collected (RF_CF_6), projection and risk (SS2), next 5 expenses, open alerts (RF_CG_3) and
+incomes waiting for confirmation.
+"""
+
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -6,9 +13,11 @@ from app.api.dto.dashboard.schema import DashboardAlertRead, DashboardRead, Upco
 from app.core.exceptions import ConflictError
 from app.dao.cashflow.cashflow_dao import CashFlowDAO, PlannedMovement
 from app.dao.dashboard.dashboard_dao import DashboardDAO
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import CashFlowService
 from app.service.cashflow.recurrences import expand_occurrences
+
+RECONCILIATION_REMINDER_DAYS = 7  # RF_SAL_2
 
 
 class DashboardService:
@@ -27,12 +36,18 @@ class DashboardService:
                 id_user, as_of, reader=reader
             )
             alert_rows = await self.dashboard_dao.get_visible_alerts(id_user, session=reader.db)
+            pending_incomes = await self.dashboard_dao.count_pending_incomes(
+                id_user, session=reader.db
+            )
 
         end_date = result.projection.daily_balances[-1].date
+        days_since = (as_of - reconciled.reconciliation_date).days
 
         return DashboardRead(
             reconciled_balance=reconciled.amount,
             reconciliation_date=reconciled.reconciliation_date,
+            days_since_reconciliation=days_since,
+            reconciliation_reminder=days_since > RECONCILIATION_REMINDER_DAYS,
             safety_buffer=result.safety_buffer,
             projection=result.projection,
             sts_from_planned_income=self.get_sts_from_planned_income(
@@ -42,12 +57,13 @@ class DashboardService:
                 result.planned_movements, result.recurring_rules, as_of, end_date
             ),
             alerts=[DashboardAlertRead.model_validate(row) for row in alert_rows],
+            pending_incomes=pending_incomes,
         )
 
     @staticmethod
     def get_upcoming_expenses(
         planned_movements: list[PlannedMovement],
-        recurring_rules: list[RecurringRuleModel],
+        recurring_rules: list[RecurringRule],
         start_date: date,
         end_date: date,
     ) -> list[UpcomingExpenseRead]:

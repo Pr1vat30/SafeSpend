@@ -20,7 +20,7 @@ from app.service.alert.alert_job import refresh_user_alerts
 from app.service.transaction import messages
 from app.service.transaction.reconciliation_service import ReconciliationService
 
-router = APIRouter(prefix="/reconciliations", tags=["Reconciliations"])
+router = APIRouter(prefix=messages.RECONCILIATION_PREFIX, tags=[messages.RECONCILIATION_TAG])
 
 
 def get_reconciliation_service(db: DbSession) -> ReconciliationService:
@@ -36,7 +36,8 @@ async def preview_reconciliation(
     user_id: CurrentUserId,
     reconciliation_date: Annotated[date | None, Query()] = None,
 ):
-    """Calculated balance up to `reconciliation_date` and the latest reconciliation snapshot."""
+    """Saldo calcolato fino a `reconciliation_date` e ultima riconciliazione, con il promemoria
+    dopo 7 giorni (RF_SAL_1, RF_SAL_2)."""
     target_date, calculated, latest, days_since, reminder = await service.preview(
         user_id, reconciliation_date
     )
@@ -52,7 +53,7 @@ async def preview_reconciliation(
 
 @router.get("", response_model=APIResponse[ReconciliationHistory])
 async def list_reconciliations(service: Service, user_id: CurrentUserId):
-    """Reconciliation history of the current user (newest first) and current calculated balance."""
+    """Storico delle riconciliazioni (dalla più recente) e saldo calcolato attuale (RF_SAL_1)."""
     items, current_balance = await service.list_reconciliations(user_id)
     body = ReconciliationHistory(
         items=[ReconciliationRead.model_validate(item) for item in items],
@@ -71,7 +72,8 @@ async def create_reconciliation(
     user_id: CurrentUserId,
     background: BackgroundTasks,
 ):
-    """Record a balance snapshot and, if needed, an adjustment transaction."""
+    """Registra il saldo reale e, se diverso dal saldo calcolato, la transazione di Rettifica
+    (RF_SAL_1)."""
     snapshot, adjusted = await service.reconcile(
         user_id, payload.real_balance, payload.reconciliation_date, payload.description
     )
@@ -82,5 +84,10 @@ async def create_reconciliation(
 
 @router.get("/{snapshot_id}", response_model=APIResponse[ReconciliationRead])
 async def get_reconciliation(snapshot_id: int, service: Service, user_id: CurrentUserId):
+    """Dettaglio di una riconciliazione dell'utente: saldo reale, saldo calcolato, data ed eventuale
+    transazione di rettifica (RF_SAL_1).
+
+    404 se non esiste o è di un altro utente.
+    """
     snapshot = await service.get_reconciliation(user_id, snapshot_id)
     return APIResponse.ok(ReconciliationRead.model_validate(snapshot))

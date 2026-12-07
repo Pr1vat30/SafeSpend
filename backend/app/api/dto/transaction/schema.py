@@ -1,4 +1,4 @@
-"""Transaction DTOs: input validation and response bodies."""
+"""Transaction DTOs (RF_TRA_1-4): input validation and response bodies."""
 
 from datetime import date, datetime
 from decimal import Decimal
@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.service.profile.profile_service import today_rome
+from app.core.clock import today_rome
 
 TransactionType = Literal["income", "expense"]
 CategoryType = Literal["income", "expense", "both"]
@@ -20,6 +20,7 @@ class TransactionCreate(BaseModel):
     transaction_date: date
     id_category: int = Field(gt=0)
     description: str | None = Field(default=None, max_length=140)
+    origin: Literal["manual", "ocr"] = "manual"
 
     @field_validator("transaction_date")
     @classmethod

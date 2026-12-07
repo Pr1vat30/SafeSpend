@@ -1,7 +1,17 @@
-"""User-facing messages of the transaction module."""
+"""User-facing messages and route metadata of the transaction module (SS3), in Italian
+(RNF_IN_2)."""
 
 from datetime import date
 from decimal import Decimal
+
+RECONCILIATION_TAG = "Reconciliations"
+RECONCILIATION_PREFIX = "/reconciliations"
+CATEGORY_TAG = "Categories"
+CATEGORY_PREFIX = "/categories"
+TRANSACTION_TAG = "Transactions"
+TRANSACTION_PREFIX = "/transactions"
+OCR_PREFIX = "/transactions/ocr"
+
 
 CATEGORY_NOT_FOUND = "Categoria non trovata"
 CATEGORY_TYPE_MISMATCH = "La categoria scelta non è valida per questo tipo di transazione"
@@ -23,6 +33,14 @@ RECONCILIATION_NOT_FOUND = "Riconciliazione non trovata"
 RECONCILIATION_CREATED = "Saldo riconciliato"
 RECONCILIATION_NO_ADJUSTMENT = "Saldo già allineato: nessuna rettifica necessaria"
 FUTURE_RECONCILIATION_DATE = "La data di riconciliazione non può essere futura"
+
+OCR_UNSUPPORTED_FILE = (
+    "Formato non supportato: carica un'immagine JPG o PNG o un PDF di una pagina, massimo 10 MB"
+)
+OCR_UNREADABLE = (
+    "Impossibile leggere l'immagine. Riprova con una foto più nitida o inserisci la transazione"
+    " manualmente"
+)
 
 
 def reconciliation_description(calculated: Decimal, real: Decimal) -> str:

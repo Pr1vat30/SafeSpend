@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.common.base import Base
 
 
-class AlertModel(Base):
+class Alert(Base):
     __tablename__ = "alert"
 
     id_alert: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)

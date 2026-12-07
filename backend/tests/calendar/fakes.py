@@ -10,16 +10,16 @@ from types import SimpleNamespace
 
 from app.api.dto.cashflow.schema import DailyBalanceRead, ProjectionRead
 from app.core.exceptions import ConflictError
-from app.models.planned_transaction.planned_transaction_model import PlannedTransactionModel
-from app.models.recurring_rule.recurring_rule_model import RecurringRuleModel
+from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
+from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.calendar.calendar_service import CalendarService
 from app.service.cashflow.cashflow_service import CashFlowResult
 
 CATEGORIES = [SimpleNamespace(id_category=3, name="Salute e Fitness")]
 
 
-def rule(**overrides) -> RecurringRuleModel:
-    """Recurring rule of the scenario SC_RF_GES_10 (gym, 50 € on day 10), with `overrides`."""
+def rule(**overrides) -> RecurringRule:
+    """Recurring rule of the scenario SC_RF_CF_2 (gym, 50 € on day 10), with `overrides`."""
     values = {
         "id_recurring_rule": 1,
         "id_user": 1,
@@ -33,10 +33,10 @@ def rule(**overrides) -> RecurringRuleModel:
         "id_category": 3,
         "status": "active",
     }
-    return RecurringRuleModel(**(values | overrides))
+    return RecurringRule(**(values | overrides))
 
 
-def planned(**overrides) -> PlannedTransactionModel:
+def planned(**overrides) -> PlannedTransaction:
     """One-off planned expense (dentist, 150 € on 20 December 2026), with `overrides`."""
     values = {
         "id_planned_transaction": 1,
@@ -48,7 +48,7 @@ def planned(**overrides) -> PlannedTransactionModel:
         "id_category": 3,
         "status": "planned",
     }
-    return PlannedTransactionModel(**(values | overrides))
+    return PlannedTransaction(**(values | overrides))
 
 
 def balances(first: date, *amounts: str) -> list[DailyBalanceRead]:

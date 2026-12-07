@@ -9,11 +9,11 @@ creates an `adjustment` transaction (`origin='reconciliation'`).
 from datetime import date
 from decimal import Decimal
 
+from app.core.clock import today_rome
 from app.core.exceptions import AppException, NotFoundError
 from app.dao.transaction.balance_snapshot_dao import BalanceSnapshotDAO
 from app.dao.transaction.transaction_dao import TransactionDAO
 from app.models.transaction.balance_snapshot_model import BalanceSnapshot
-from app.service.profile.profile_service import today_rome
 from app.service.transaction import messages
 
 REMINDER_THRESHOLD_DAYS = 7

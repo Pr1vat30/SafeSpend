@@ -222,15 +222,19 @@ To fill an empty database with example data for the demo and manual tests:
 cd backend && uv run python -m app.core.seed
 ```
 
-It creates two demo users based on the RAD scenarios, with transactions, recurring rules and
-planned transactions dated relative to today (password for both: `SafeSpend2026`):
+It creates four demo users based on the RAD scenarios, each with a reconciled initial balance
+(B0), transactions, recurring rules and planned transactions dated relative to today (password
+for all: `SafeSpend2026`):
 
 | User | Email | Scenario |
 |------|-------|----------|
 | Chiara | `chiara.demo@safespend.test` | SC_RF_CG_3: insurance and shoes close to the salary, so the risk alert appears |
 | Marco | `marco.demo@safespend.test` | SC_RF_CF_4: balance 310 EUR; registering a 45 EUR expense triggers the STS drop alert |
+| Gilberto | `gilberto.demo@safespend.test` | SC_RF_PRE_2, SC_RF_PRE_3: balance 1500 EUR, rent before payday; compare the alternatives for a 900 EUR laptop |
+| Luca | `luca.demo@safespend.test` | SC_RF_CF_5: irregular income; a tax payment in 75 days appears with the 90-day horizon |
 
-The script is idempotent (a user whose email already exists is skipped) and never deletes data.
+The script is idempotent (a user whose email already exists is skipped; a demo user created
+without B0 by an older version gets it) and never deletes data.
 Run `init_db` first, so the schema and the default categories exist.
 
 ### Backup and restore
@@ -464,5 +468,5 @@ summarises the result and is the only required check.
 | `frontend` | `frontend/` | Node 22, `npm ci`, lint, type check, build |
 | `database` | `database/schema.sql` | Applies the schema twice and fails if the second run recreates tables (data loss on `docker compose up`) |
 | `docker` | `docker-compose.yml`, Dockerfiles, `database/` | Builds and starts the stack, checks `/api/v1/health` |
-| `e2e` | every PR | Playwright tests, once `frontend/playwright.config.ts` exists (skipped until then) |
+| `e2e` | every PR | Playwright tests in `frontend/e2e/` (see `frontend/e2e/README.md`) |
 | `ci-ok` | always | Fails if any started job failed or was cancelled |

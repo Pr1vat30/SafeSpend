@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from app.service.profile.profile_service import today_rome
+from app.core.clock import today_rome
 from app.service.profile.security import create_access_token
 
 

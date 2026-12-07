@@ -1,3 +1,5 @@
+"""Read-only queries of SS9 for the dashboard (SDD 4.8): they never change data."""
+
 from sqlalchemy import text
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -21,3 +23,14 @@ class DashboardDAO:
         db = self.db if session is None else session
         result = await db.execute(query, {"id_user": id_user})
         return list(result.mappings())
+
+    async def count_pending_incomes(
+        self, id_user: int, *, session: AsyncSession | None = None
+    ) -> int:
+        """Planned incomes whose date has passed and that wait for confirmation (RF_CF_6)."""
+        query = text("""
+            SELECT count(*) FROM planned_transaction
+            WHERE id_user = :id_user AND status = 'pending_confirmation'
+        """)
+        db = self.db if session is None else session
+        return (await db.execute(query, {"id_user": id_user})).scalar_one()

@@ -15,36 +15,19 @@ Life cycle of a planned transaction:
 """
 
 from collections.abc import Callable
-from datetime import date, datetime
-from zoneinfo import ZoneInfo
+from datetime import date
 
 from app.api.dto.planned_transaction.schema import (
     PlannedTransactionCreate,
     PlannedTransactionRead,
     PlannedTransactionUpdate,
 )
+from app.core.clock import today_rome
 from app.core.exceptions import AppException, ConflictError, NotFoundError
 from app.dao.planned_transaction.planned_transaction_dao import PlannedTransactionDAO
-from app.models.planned_transaction.planned_transaction_model import PlannedTransactionModel
+from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
+from app.service.planned_transaction import messages as msg
 from app.service.scheduler.occurrences import add_months
-
-# Messages are local to the module: `constants/messages.py` is a shared file (PM approval needed).
-PLANNED_NOT_FOUND = "Movimento pianificato non trovato"
-CATEGORY_NOT_FOUND = "Categoria non trovata"
-CATEGORY_INCOMPATIBLE = "La categoria non è compatibile con il tipo del movimento"
-DATE_IN_PAST = "La data del movimento pianificato non può essere nel passato"
-DATE_TOO_FAR = "La data del movimento pianificato deve essere entro 24 mesi da oggi"
-ONLY_PLANNED_EDITABLE = "Si può modificare solo un movimento ancora pianificato"
-ONLY_PENDING_INCOME = (
-    "Solo gli incassi in attesa di conferma possono essere confermati, rifiutati o rinviati"
-)
-ONLY_PLANNED_CANCELLABLE = (
-    "Si può annullare solo un movimento ancora pianificato: "
-    "per un incasso in attesa usa la conferma o il rifiuto"
-)
-RECORDED_NOT_DELETABLE = (
-    "Il movimento è già stato registrato come transazione e non può essere eliminato"
-)
 
 # RF_CF_6: planned transactions have a future date within 24 months.
 MAX_MONTHS_AHEAD = 24
@@ -53,20 +36,15 @@ MAX_MONTHS_AHEAD = 24
 _ALLOWED_CATEGORY_TYPES = {"income": {"income", "both"}, "expense": {"expense", "both"}}
 
 
-def rome_today() -> date:
-    """Today's date in Europe/Rome, the reference time zone of the system (RNF_AF_6)."""
-    return datetime.now(ZoneInfo("Europe/Rome")).date()
-
-
 class PlannedTransactionService:
-    def __init__(self, dao: PlannedTransactionDAO, today: Callable[[], date] = rome_today):
+    def __init__(self, dao: PlannedTransactionDAO, today: Callable[[], date] = today_rome):
         self.dao = dao
         self._today = today
 
     async def create(self, user_id: int, data: PlannedTransactionCreate) -> PlannedTransactionRead:
         await self._check_category(user_id, data.id_category, data.type)
         self._check_date(data.planned_date)
-        planned = PlannedTransactionModel(id_user=user_id, status="planned", **data.model_dump())
+        planned = PlannedTransaction(id_user=user_id, status="planned", **data.model_dump())
         planned = await self.dao.add(planned)
         return PlannedTransactionRead.model_validate(planned)
 
@@ -94,7 +72,7 @@ class PlannedTransactionService:
     ) -> PlannedTransactionRead:
         planned = await self._get_model(user_id, planned_id)
         if planned.status != "planned":
-            raise ConflictError(ONLY_PLANNED_EDITABLE)
+            raise ConflictError(msg.ONLY_PLANNED_EDITABLE)
         changes = data.model_dump(exclude_unset=True)
 
         # Validate everything before touching the object.
@@ -116,14 +94,14 @@ class PlannedTransactionService:
         """Cancel a planned transaction before its date (it stays in the history)."""
         planned = await self._get_model(user_id, planned_id)
         if planned.status != "planned":
-            raise ConflictError(ONLY_PLANNED_CANCELLABLE)
+            raise ConflictError(msg.ONLY_PLANNED_CANCELLABLE)
         planned = await self.dao.cancel_planned(planned)
         return PlannedTransactionRead.model_validate(planned)
 
     async def delete(self, user_id: int, planned_id: int) -> None:
         planned = await self._get_model(user_id, planned_id)
         if planned.status == "recorded":
-            raise ConflictError(RECORDED_NOT_DELETABLE)
+            raise ConflictError(msg.RECORDED_NOT_DELETABLE)
         await self.dao.delete(planned)
 
     async def confirm_or_reject_income(
@@ -132,7 +110,7 @@ class PlannedTransactionService:
         """Confirm (a real income transaction is created) or reject a pending income."""
         planned = await self._get_model(user_id, planned_id)
         if planned.type != "income" or planned.status != "pending_confirmation":
-            raise ConflictError(ONLY_PENDING_INCOME)
+            raise ConflictError(msg.ONLY_PENDING_INCOME)
 
         if confirm:
             planned = await self.dao.confirm_income(planned)
@@ -146,7 +124,7 @@ class PlannedTransactionService:
         """Move a pending income to a new date: it goes back into the projection (RF_CF_6)."""
         planned = await self._get_model(user_id, planned_id)
         if planned.type != "income" or planned.status != "pending_confirmation":
-            raise ConflictError(ONLY_PENDING_INCOME)
+            raise ConflictError(msg.ONLY_PENDING_INCOME)
         self._check_date(new_date)
         planned.planned_date = new_date
         planned.status = "planned"
@@ -155,23 +133,23 @@ class PlannedTransactionService:
 
     # -- helpers -----------------------------------------------------------------------------
 
-    async def _get_model(self, user_id: int, planned_id: int) -> PlannedTransactionModel:
+    async def _get_model(self, user_id: int, planned_id: int) -> PlannedTransaction:
         planned = await self.dao.get_by_id_for_user(planned_id, user_id)
         if planned is None:
             # Also returned for transactions of other users, so their existence is not revealed.
-            raise NotFoundError(PLANNED_NOT_FOUND)
+            raise NotFoundError(msg.PLANNED_NOT_FOUND)
         return planned
 
     async def _check_category(self, user_id: int, category_id: int, planned_type: str) -> None:
         category_type = await self.dao.get_category_type(category_id, user_id)
         if category_type is None:
-            raise NotFoundError(CATEGORY_NOT_FOUND)
+            raise NotFoundError(msg.CATEGORY_NOT_FOUND)
         if category_type not in _ALLOWED_CATEGORY_TYPES[planned_type]:
-            raise AppException(CATEGORY_INCOMPATIBLE)
+            raise AppException(msg.CATEGORY_INCOMPATIBLE)
 
     def _check_date(self, planned_date: date) -> None:
         today = self._today()
         if planned_date < today:
-            raise AppException(DATE_IN_PAST)
+            raise AppException(msg.DATE_IN_PAST)
         if planned_date > add_months(today, MAX_MONTHS_AHEAD):
-            raise AppException(DATE_TOO_FAR)
+            raise AppException(msg.DATE_TOO_FAR)

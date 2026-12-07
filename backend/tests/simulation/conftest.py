@@ -62,6 +62,6 @@ def monthly_income(sql):  # noqa: F811
 
 
 def day(offset: int, start: date | None = None) -> date:
-    from app.api.controller.simulation.simulation_controller import today_rome
+    from app.core.clock import today_rome
 
     return (start or today_rome()) + timedelta(days=offset)

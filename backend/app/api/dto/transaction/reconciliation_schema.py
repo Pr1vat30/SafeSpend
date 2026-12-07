@@ -5,7 +5,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.service.profile.profile_service import today_rome
+from app.core.clock import today_rome
 
 
 class ReconciliationCreate(BaseModel):

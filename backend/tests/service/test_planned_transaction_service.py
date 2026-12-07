@@ -14,7 +14,7 @@ from app.api.dto.planned_transaction.schema import (
     PlannedTransactionUpdate,
 )
 from app.core.exceptions import AppException, ConflictError, NotFoundError
-from app.models.planned_transaction.planned_transaction_model import PlannedTransactionModel
+from app.models.planned_transaction.planned_transaction_model import PlannedTransaction
 from app.service.planned_transaction.planned_transaction_service import PlannedTransactionService
 
 TODAY = date(2026, 11, 24)
@@ -113,7 +113,7 @@ def valid_create_data(**overrides):
 
 async def add_with_status(service, status, type_="income", user=USER, category=20):
     """Put a planned transaction in a given state, as the Scheduler would."""
-    p = PlannedTransactionModel(
+    p = PlannedTransaction(
         id_user=user,
         id_category=category,
         name="Stipendio",

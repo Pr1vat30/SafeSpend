@@ -250,10 +250,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_alert_user_type_open ON alert (id_user, typ
     WHERE status IN ('active', 'read');
 CREATE INDEX IF NOT EXISTS idx_snapshot_user_date ON balance_snapshot (id_user, reconciliation_date DESC);
 
--- SDD v0.7: one adjustment transaction belongs to at most one snapshot.
+-- One adjustment transaction belongs to at most one snapshot.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_snapshot_adjustment_transaction ON balance_snapshot (id_adjustment_transaction);
 
--- SDD v0.7: columns added after the first release. CREATE TABLE IF NOT EXISTS skips existing tables,
+-- Columns added after the first release. CREATE TABLE IF NOT EXISTS skips existing tables,
 -- so these ALTER statements bring an existing database up to date without losing data.
 -- tokens_valid_after: tokens issued (claim iat) before this instant are rejected (logout, RNF_SE_1).
 ALTER TABLE _user ADD COLUMN IF NOT EXISTS tokens_valid_after TIMESTAMPTZ;
@@ -276,5 +276,22 @@ FROM (VALUES
 WHERE NOT EXISTS (
     SELECT 1 FROM category c WHERE c.id_user IS NULL AND c.name = v.name AND c.type = v.type
 );
+
+-- Achievement catalog (RF_PRE_6): the fixed rules checked every day by the Scheduler.
+-- criterion.type selects the check in AchievementService, criterion.target is the threshold.
+-- Idempotent like the categories: a row is inserted only when its name does not exist yet.
+INSERT INTO achievement (name, description, badge_path, criterion)
+SELECT v.name, v.description, v.badge_path, v.criterion::jsonb
+FROM (VALUES
+          ('Buffer intatto',
+           'Saldo reale mai sotto il Safety Buffer negli ultimi 30 giorni',
+           '/badges/buffer-intatto.svg',
+           '{"type": "buffer_intact_30d", "target": 30}'),
+          ('Saldo allineato',
+           'Almeno una riconciliazione a settimana per 4 settimane consecutive',
+           '/badges/saldo-allineato.svg',
+           '{"type": "reconciled_4_weeks", "target": 4}')
+     ) AS v(name, description, badge_path, criterion)
+WHERE NOT EXISTS (SELECT 1 FROM achievement a WHERE a.name = v.name);
 
 COMMIT;

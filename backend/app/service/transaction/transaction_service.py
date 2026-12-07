@@ -1,4 +1,4 @@
-"""Transaction business logic: validation against categories, filters and totals.
+"""Transaction business logic (RF_TRA_1-4): validation against categories, filters and totals.
 
 INTEGRATION WITH THE CASH FLOW ENGINE (not in `main` yet; nothing is implemented or stubbed here)
 Balance, Safe-to-Spend (STS) and projections are not computed by this module. The `transaction`
@@ -50,6 +50,7 @@ class TransactionService:
         transaction_date: date,
         id_category: int,
         description: str | None,
+        origin: str = "manual",
     ) -> tuple[Transaction, str]:
         await self._check_category(user_id, id_category, transaction_type)
         created = await self.dao.create(
@@ -59,7 +60,7 @@ class TransactionService:
             transaction_date=transaction_date,
             id_category=id_category,
             description=description,
-            origin="manual",
+            origin=origin,
         )
         notice = await self._message_for_dates(
             user_id, messages.TRANSACTION_CREATED, transaction_date

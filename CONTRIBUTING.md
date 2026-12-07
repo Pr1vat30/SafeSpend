@@ -161,7 +161,10 @@ Consegne del backend (23–29/11):
 
 Frontend (03–06/12): un branch per persona, `feature/<acronimo>-frontend`, che completa la parte frontend
 delle proprie sub-issue (Antonio Lignelli apre prima `feature/al-frontend-base`, da cui partono gli altri).
-I test end-to-end (#25) vanno in `feature/av-e2e`, con un commit per caso d'uso di ciascun Team Member.
+Tutti i test (#25) vanno nel branch condiviso **`chore/tm-testing`**, creato da `main` il 05/12: i test di unità
+Category Partition in `backend/tests/category_partition/`, i test end-to-end in `frontend/e2e/` (vedi
+[§10](#10-test-end-to-end-con-playwright)), con un commit per caso d'uso di ciascun Team Member. I PM lo uniscono a
+`main` con una PR.
 
 ### Nomi dei branch
 
@@ -436,7 +439,7 @@ backend  frontend database  docker      e2e       │   (partono solo se servono
 | `frontend` | `frontend/`, `ci.yml` | Node 22, `npm ci`, `npm run lint`, `npm run typecheck`, `npm run build` | 2–3 min |
 | `database` | `database/schema.sql`, `ci.yml` | applica `schema.sql` **due volte** a un PostgreSQL 18 vuoto: la prima verifica che sia valido, la seconda che sia idempotente e che non ricrei le tabelle, cioè che non cancelli i dati (come succederebbe con `db-init` a ogni avvio) | < 1 min |
 | `docker` | `docker-compose.yml`, `Dockerfile`, `.dockerignore`, `database/`, `ci.yml` | `docker compose build`, `docker compose up --wait` (aspetta i controlli di salute), verifica `GET /api/v1/health`, poi `docker compose down -v`; in caso di errore stampa i log dei container | 3–5 min |
-| `e2e` | ogni PR | se esiste `frontend/playwright.config.ts`: avvia l'applicazione con Docker Compose ed esegue i test Playwright; altrimenti si salta (vedi [§10](#10-test-end-to-end-con-playwright)) | 4–8 min |
+| `e2e` | ogni PR | avvia l'applicazione con Docker Compose ed esegue i test Playwright di `frontend/e2e/` (vedi [§10](#10-test-end-to-end-con-playwright)); si salta solo se manca `frontend/playwright.config.ts` | 4–8 min |
 | `ci-ok` | sempre, alla fine | fallisce se almeno uno dei job avviati è fallito o è stato annullato; i job saltati non contano | pochi secondi |
 
 ### Perché un solo controllo obbligatorio (`ci-ok`)
@@ -486,23 +489,31 @@ Lo stesso elenco è nella scheda **Actions** del repository, con lo storico di t
 
 ## 10. Test end-to-end con Playwright
 
-Il job `e2e` è già pronto ma resta **saltato** finché la suite non esiste. Per attivarlo (task 4.5 della WBS,
-06–07/12/2026, coordinato da Antonio Vuolo; la configurazione può arrivare prima, con la base del frontend) basta aggiungere Playwright al frontend, senza cambiare la struttura:
+La suite è configurata dal 05/12 nel branch **`chore/tm-testing`** (task 4.5 della WBS, coordinato da Antonio
+Vuolo): da quel momento il job `e2e` della CI esegue i test Playwright su ogni PR (RNF_OP_1). Regole, modello
+e nomi dei file sono in [`frontend/e2e/README.md`](frontend/e2e/README.md).
+
+| File | A cosa serve |
+|---|---|
+| `frontend/playwright.config.ts` | Configurazione: test in `e2e/`, solo i file `*.spec.ts`, indirizzo da `BASE_URL` (default `http://localhost:3000`), solo Chromium, trace e screenshot dei test falliti |
+| `frontend/e2e/helpers.ts` | `createUser()` registra, autentica e configura un utente via API (in CI il database è vuoto); `authHeader()` per le chiamate autenticate |
+| `frontend/e2e/smoke.spec.ts` | Home, `/health` e creazione utente. Non va cancellato: senza test il job `e2e` fallisce |
+| `frontend/e2e/_template.ts` | Modello da copiare in `e2e/uc_rf_<area>_<n>_<nome>.spec.ts`, un file per ciascuno dei 6 casi d'uso |
+
+Per aggiungere i test:
 
 ```bash
-cd frontend && npm init playwright@latest
+git fetch origin && git switch chore/tm-testing && git pull
+docker compose up -d --build --wait      # l'applicazione deve essere avviata
+cd frontend && npm ci && npx playwright install chromium
+cp e2e/_template.ts e2e/uc_rf_pre_2_simulazione.spec.ts   # e lo completi
+npx playwright test e2e/uc_rf_pre_2*     # oppure --ui per scriverli in modalità interattiva
+git add e2e/uc_rf_pre_2_simulazione.spec.ts && git commit -m "test(e2e): UC_RF_PRE_2 ..." && git push
 ```
 
-Rispondi: TypeScript, cartella dei test `e2e`, niente workflow GitHub (lo abbiamo già). Poi in
-`playwright.config.ts` usa l'indirizzo passato dalla CI:
-
-```ts
-use: { baseURL: process.env.BASE_URL ?? "http://localhost:3000" },
-```
-
-Da quel momento ogni PR esegue i test end-to-end sui flussi principali dei 6 casi d'uso (RNF_OP_1). I test
-vanno scritti in `frontend/e2e/`, uno o più file per caso d'uso. Aggiungi anche `playwright-report/` e
-`test-results/` al `frontend/.gitignore`.
+Nel titolo di ogni test metti l'identificativo del test case della TCS nel formato `TC_<n>.<m>` del Requirements Management Plan (es. `TC_3.1`), così il report di Playwright si
+collega a TCS, TIR e TSR. Report, trace e screenshot dei test falliti (`npx playwright show-report`, in CI l'artifact
+`playwright-report`) servono per il Test Incident Report.
 
 ---
 

@@ -65,3 +65,22 @@ class RecurringRuleRead(BaseModel):
     is_installment: bool
     status: str
     created_at: datetime
+
+
+class AmountChangePreview(BaseModel):
+    """New amount of an existing rule, to preview before saving it (RF_CF_2)."""
+
+    amount: Money
+
+
+class RulePreviewRead(BaseModel):
+    """STS and risk level before and after the rule (RF_CF_2). With Attenzione or Critico the
+    client shows the Data Critica and asks for confirmation before saving."""
+
+    safe_to_spend_before: Decimal
+    risk_level_before: str
+    safe_to_spend_after: Decimal
+    risk_level_after: str
+    minimum_balance_after: Decimal
+    critical_date_after: date
+    needs_confirmation: bool
