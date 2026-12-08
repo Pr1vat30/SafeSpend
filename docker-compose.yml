@@ -48,6 +48,21 @@ services:
       db:
         condition: service_healthy
 
+  # One-shot job: loads the demo users of the RAD scenarios (RNF_PK_1), then exits.
+  # Idempotent: users that already exist are skipped, nothing is overwritten or deleted.
+  seed:
+    build: ./backend
+    restart: "no"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-safespend}
+    command: ["python", "-m", "app.core.seed"]
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+
   backend:
     <<: *backend-app
     environment:
@@ -62,6 +77,9 @@ services:
       timeout: 3s
       retries: 5
     depends_on:
+      # The seed is a dependency so that `docker compose up --wait` treats it as a finished job
+      seed:
+        condition: service_completed_successfully
       db-init:
         condition: service_completed_successfully
 
