@@ -29,7 +29,7 @@ SafeSpend/
 │   └── pull_request_template.md
 ├── CONTRIBUTING.md          Team workflow: issues, branches, pull requests, CI (Italian)
 ├── .env.example             Docker Compose settings (ports, database credentials)
-├── docker-compose.yml       PostgreSQL 18 + schema init + backend + frontend + backup tools
+├── docker-compose.yml       PostgreSQL 18 + schema init + backend + scheduler + frontend + backup tools
 ├── backend/                 FastAPI application
 │   ├── app/
 │   │   ├── main.py          App factory: middleware, exception handlers, routers
@@ -161,11 +161,12 @@ docker compose up -d --build
 | `db` | 5433 | PostgreSQL 18. Data is stored in the named volume `safespend_pgdata`. |
 | `db-init` | n/a | One-shot job: applies `database/schema.sql` on **every** start, then exits. |
 | `backend` | 8000 | FastAPI, built from `backend/Dockerfile`. Starts after `db-init` succeeds. |
+| `scheduler` | n/a | Daily Scheduler (RNF_AF_6), same image as `backend`. At start it recovers the days missed while the stack was stopped, then runs every day at 00:05 (Europe/Rome): recurring occurrences, planned movements, goals, alerts and achievements. Starts after `db-init` succeeds. |
 | `frontend` | 3000 | Next.js production server, built from `frontend/Dockerfile`. |
 | `db-backup` / `db-restore` | n/a | On-demand tools (profile `tools`). See [Backup and restore](#backup-and-restore). |
 
 The startup order is enforced with health checks: `db` (healthy), then `db-init`
-(completed), then `backend` (healthy), then `frontend`. All long-running services use
+(completed), then `backend` (healthy) and `scheduler`, then `frontend`. All long-running services use
 `restart: unless-stopped`, so they come back automatically when Docker Desktop restarts.
 
 ### Data persistence
@@ -216,7 +217,9 @@ docker volume rm safespend_pgdata
 
 ### Demo data (seed)
 
-To fill an empty database with example data for the demo and manual tests:
+`docker compose up` loads example data for the demo and manual tests: the one-shot `seed` service
+runs after `db-init`, and the backend starts only when it has finished. Without Docker, after
+`init_db`:
 
 ```bash
 cd backend && uv run python -m app.core.seed
@@ -341,6 +344,15 @@ cd backend && uv run uvicorn app.main:app --reload
 
 The API runs at **http://localhost:8000**.
 
+The daily Scheduler (RNF_AF_6) is a separate process. In Docker it is the `scheduler` service; in
+local development run one pass (it also recovers the days missed since the last run) with:
+
+```bash
+cd backend && uv run python -m app.service.scheduler.run
+```
+
+Add `--loop` to keep it running and repeat the pass every day at 00:05 (Europe/Rome).
+
 | Variable | Default | Description |
 | --- | --- | --- |
 | `APP_NAME` | `SafeSpend API` | Title shown in the API docs |
@@ -433,7 +445,7 @@ The full guide, with commands and troubleshooting, is [CONTRIBUTING.md](CONTRIBU
 - **One branch per delivery, not per issue.** A branch groups related sub-issues of the same
   parent issue, lives 1–3 days and ends with one PR that can close several sub-issues
   (`Closes #12, closes #13`). Naming: `feature/<initials>-<delivery>` (also `fix/`, `docs/`,
-  `chore/`), for example `feature/lc-recurring-planned`.
+  `chore/`), for example `feature/lc-recurring`.
 - **Merging.** Only **squash merge** is allowed: one PR becomes one commit on `main`. Branches are
   **not** deleted automatically: the author deletes the branch after the merge
   (*Delete branch* button in the PR).
