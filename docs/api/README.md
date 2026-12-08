@@ -95,7 +95,7 @@ Dopo 5 tentativi falliti consecutivi l'account è bloccato per 15 minuti.
 
 ### `POST /api/v1/auth/logout` 🔒
 
-Uscita (RF_AUT_3): il token viene revocato e serve un nuovo accesso.
+Uscita (RF_AUT_3): i token emessi finora vengono revocati e serve un nuovo accesso.
 
 | Codice | Descrizione |
 |---|---|

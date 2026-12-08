@@ -72,10 +72,20 @@ class AuthService:
         return TokenResponse(access_token=token, expires_in=expires_in)
 
     async def logout(self, token: str) -> None:
-        """RF_AUT_3: the session token is revoked; a new login is required."""
+        """RF_AUT_3: the session ends; a new login is required (RNF_SE_1, SDD §4.1).
+
+        The logout instant is saved in `_user.tokens_valid_after`: the user's tokens issued before
+        it are rejected, also after a restart of the backend. A token already closed changes
+        nothing, so it cannot end a session opened later.
+        """
         claims = security.decode_access_token(token)
-        if claims is not None:
-            security.revoked_tokens.revoke(claims.jti, claims.expires_at)
+        if claims is None:
+            return
+        user = await self.users.get_by_id(claims.id_user)
+        if user is None or security.is_revoked(claims, user.tokens_valid_after):
+            return
+        user.tokens_valid_after = _now()
+        await self.users.update(user)
 
     async def authenticate(self, token: str | None) -> User:
         """Returns the user of a valid, non-revoked token (used by every protected route)."""
@@ -84,6 +94,8 @@ class AuthService:
             raise UnauthorizedError(msg.NOT_AUTHENTICATED)
         user = await self.users.get_by_id(claims.id_user)
         if user is None:  # account deleted (RF_AUT_4)
+            raise UnauthorizedError(msg.NOT_AUTHENTICATED)
+        if security.is_revoked(claims, user.tokens_valid_after):  # closed by logout (RF_AUT_3)
             raise UnauthorizedError(msg.NOT_AUTHENTICATED)
         return user
 
