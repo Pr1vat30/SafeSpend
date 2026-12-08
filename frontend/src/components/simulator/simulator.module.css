@@ -1,0 +1,490 @@
+﻿.header {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 16px;
+ margin-bottom: 24px;
+}
+
+.title {
+ margin: 0 0 4px;
+ font-size: 26px;
+}
+
+.sub {
+ margin: 0;
+ max-width: 62ch;
+ color: var(--text-2);
+ font-size: 13px;
+}
+
+.sort {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ font-size: 12px;
+}
+
+.sort select {
+ width: auto;
+ min-height: 34px;
+ font-size: 13px;
+}
+
+.inlineLink {
+ color: var(--primary);
+}
+
+.num {
+ font-family: var(--font-mono);
+ font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+ margin: 0;
+ font-size: 10px;
+ font-weight: 600;
+ letter-spacing: 0.08em;
+ text-transform: uppercase;
+ color: var(--text-2);
+}
+
+.negative {
+ color: #f87171;
+}
+
+.positive {
+ color: var(--success);
+}
+
+.strong {
+ color: var(--text);
+ font-weight: 600;
+}
+
+/* Current situation */
+.context {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+ gap: 12px;
+ margin: 0 0 16px;
+}
+
+.context > div {
+ padding: 12px 14px;
+ background: var(--s1);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+}
+
+.context dt {
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+.context dd {
+ margin: 2px 0 0;
+ font-size: 18px;
+ font-weight: 600;
+}
+
+/* Form */
+.form {
+ display: flex;
+ flex-direction: column;
+ gap: 16px;
+ margin: 16px 0 24px;
+ padding: 20px;
+}
+
+.formHead h2 {
+ margin: 0 0 2px;
+ font-size: 16px;
+}
+
+.formHead p {
+ margin: 0;
+ font-size: 13px;
+}
+
+.formGrid {
+ display: grid;
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+ gap: 16px;
+}
+
+.fieldset {
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ min-width: 0;
+ margin: 0;
+ padding: 0;
+ border: 0;
+}
+
+.fieldset legend {
+ padding: 0;
+ margin-bottom: 6px;
+}
+
+.span2 {
+ grid-column: span 2;
+}
+
+.installmentRow {
+ display: grid;
+ grid-template-columns: minmax(180px, 1fr) 1fr 1fr;
+ align-items: end;
+ gap: 12px;
+}
+
+.formActions {
+ display: flex;
+ align-items: center;
+ flex-wrap: wrap;
+ gap: 16px;
+}
+
+.disclaimer {
+ margin: 0;
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+/* Scenario cards */
+.grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+ gap: 16px;
+ margin-bottom: 24px;
+}
+
+.scenario {
+ display: flex;
+ flex-direction: column;
+ gap: 16px;
+ padding: 20px;
+}
+
+.scenarioBest {
+ border-color: rgba(167, 139, 250, 0.55);
+}
+
+.scenarioHead {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+}
+
+.scenarioTag {
+ font-size: 10px;
+ font-weight: 600;
+ letter-spacing: 0.08em;
+ text-transform: uppercase;
+ color: var(--text-2);
+ padding: 3px 8px;
+ background: var(--s3);
+ border-radius: 6px;
+}
+
+.chips {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: flex-end;
+ gap: 6px;
+}
+
+.scenarioTitle {
+ margin: 0 0 4px;
+ font-size: 17px;
+}
+
+.scenarioSub {
+ margin: 0;
+ font-size: 13px;
+ color: var(--text-2);
+}
+
+.metrics {
+ display: flex;
+ flex-direction: column;
+ margin: 0;
+ padding: 4px 12px;
+ background: var(--s0);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+}
+
+.metric {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 9px 0;
+ font-size: 13px;
+}
+
+.metric + .metric {
+ border-top: 1px solid var(--border);
+}
+
+.metric dt {
+ color: var(--text-2);
+ white-space: nowrap;
+}
+
+.metric dd {
+ margin: 0;
+ text-align: right;
+}
+
+.protected,
+.breached {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.protected {
+ color: var(--success);
+}
+
+.breached {
+ color: #f87171;
+}
+
+.stress {
+ display: flex;
+ flex-direction: column;
+ gap: 6px;
+ padding: 12px;
+ background: var(--s0);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ font-size: 12.5px;
+ color: var(--text-2);
+}
+
+.stress p {
+ margin: 0;
+ line-height: 1.5;
+}
+
+.stressHead {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+}
+
+.stressLevel {
+ font-size: 12px;
+}
+
+.stress_success .stressLevel {
+ color: var(--success);
+}
+
+.stress_primary .stressLevel {
+ color: var(--primary);
+}
+
+.stress_danger {
+ border-color: rgba(239, 68, 68, 0.4);
+}
+
+.stress_danger .stressLevel {
+ color: #f87171;
+}
+
+.scenario > button {
+ margin-top: auto;
+}
+
+/* Chart */
+.chartCard {
+ padding: 20px;
+ margin-bottom: 16px;
+}
+
+.chartHead {
+ display: flex;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 16px;
+ margin-bottom: 16px;
+}
+
+.chartTitle {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin: 0 0 4px;
+ font-size: 16px;
+}
+
+.chartTitle svg {
+ color: var(--success);
+}
+
+.legend {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: flex-start;
+ gap: 6px 16px;
+ margin: 0;
+ padding: 0;
+ list-style: none;
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+.legend li {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+}
+
+.swatch {
+ display: inline-block;
+ width: 10px;
+ height: 3px;
+ border-radius: 2px;
+ flex: none;
+}
+
+.swatchDash {
+ background: repeating-linear-gradient(90deg, #ef4444 0 4px, transparent 4px 7px);
+}
+
+.chartScroll {
+ overflow-x: auto;
+}
+
+.chart {
+ position: relative;
+ min-width: 640px;
+ padding: 8px;
+ background: var(--s0);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+}
+
+.chartSvg {
+ display: block;
+ width: 100%;
+ height: auto;
+}
+
+.axisText {
+ fill: #71717a;
+ font-family: var(--font-mono);
+ font-size: 11px;
+}
+
+.thresholdText {
+ fill: #f87171;
+ font-family: var(--font-mono);
+ font-size: 11px;
+}
+
+.tooltip {
+ position: absolute;
+ top: 16px;
+ z-index: 1;
+ min-width: 190px;
+ padding: 10px 12px;
+ background: var(--s2);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ font-size: 12px;
+ pointer-events: none;
+}
+
+.tooltipDate {
+ margin: 0 0 6px;
+ font-weight: 600;
+}
+
+.tooltipRow {
+ display: flex;
+ align-items: center;
+ gap: 8px;
+ margin: 3px 0 0;
+ color: var(--text-2);
+}
+
+.tooltipRow strong {
+ margin-left: auto;
+ color: var(--text);
+ font-family: var(--font-mono);
+ font-weight: 500;
+}
+
+.minGrid {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+ gap: 12px;
+ margin-bottom: 16px;
+}
+
+.minCard {
+ padding: 14px 16px;
+}
+
+.minValue {
+ margin: 4px 0 2px;
+ font-size: 20px;
+ font-weight: 600;
+}
+
+.minNote {
+ margin: 0;
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+/* Apply dialog */
+.summary {
+ display: flex;
+ flex-direction: column;
+ margin: 0;
+ padding: 4px 12px;
+ background: var(--s0);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+ font-size: 13px;
+}
+
+.summary > div {
+ display: flex;
+ justify-content: space-between;
+ gap: 12px;
+ padding: 8px 0;
+}
+
+.summary > div + div {
+ border-top: 1px solid var(--border);
+}
+
+.summary dt {
+ color: var(--text-2);
+}
+
+.summary dd {
+ margin: 0;
+ text-align: right;
+}
+
+@media (max-width: 760px) {
+ .formGrid,
+ .installmentRow {
+   grid-template-columns: minmax(0, 1fr);
+ }
+
+ .span2 {
+   grid-column: auto;
+ }
+}
