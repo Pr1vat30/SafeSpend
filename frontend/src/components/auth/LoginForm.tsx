@@ -60,6 +60,9 @@ export function LoginForm() {
   let notice: { tone: "info" | "success"; text: string } | null = null;
   if (params.get("expired")) notice = { tone: "info", text: "Sessione scaduta: accedi di nuovo." };
   if (params.get("logout")) notice = { tone: "success", text: "Disconnessione effettuata." };
+  if (params.get("deleted")) {
+    notice = { tone: "success", text: "Account e dati eliminati definitivamente." };
+  }
   if (params.get("registered")) {
     notice = { tone: "success", text: "Registrazione completata: ora puoi accedere." };
   }
