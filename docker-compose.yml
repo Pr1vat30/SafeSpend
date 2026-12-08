@@ -7,6 +7,14 @@ x-pg-client-env: &pg-client-env
   PGPASSWORD: ${POSTGRES_PASSWORD:-postgres}
   PGDATABASE: ${POSTGRES_DB:-safespend}
 
+# Settings shared by the backend API and the Scheduler: same image, same configuration
+x-backend-app: &backend-app
+  build: ./backend
+  restart: unless-stopped
+  env_file:
+    - path: ./backend/.env
+      required: false
+
 services:
   db:
     image: postgres:18
@@ -56,11 +64,7 @@ services:
         condition: service_completed_successfully
 
   backend:
-    build: ./backend
-    restart: unless-stopped
-    env_file:
-      - path: ./backend/.env
-        required: false
+    <<: *backend-app
     environment:
       # Inside the Compose network the database host is "db", not localhost
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-safespend}
@@ -76,6 +80,17 @@ services:
       # The seed is a dependency so that `docker compose up --wait` treats it as a finished job
       seed:
         condition: service_completed_successfully
+      db-init:
+        condition: service_completed_successfully
+
+  # Daily Scheduler (RNF_AF_6): at start it recovers the days missed while the stack was stopped,
+  # then runs every day at 00:05 Europe/Rome (occurrences, planned movements, goals, alerts, achievements).
+  scheduler:
+    <<: *backend-app
+    command: ["python", "-m", "app.service.scheduler.run", "--loop"]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-safespend}
+    depends_on:
       db-init:
         condition: service_completed_successfully
 
