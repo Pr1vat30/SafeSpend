@@ -6,7 +6,13 @@ import ui from "@/components/ui/ui.module.css";
 import type { Goal } from "@/services/goal-service";
 
 import styles from "./goals.module.css";
-import { daysAhead, formatLongDate, FREQUENCY_UNIT, periodsLeft, planBadge } from "./helpers";
+import {
+  daysAhead,
+  formatLongDate,
+  FREQUENCY_UNIT,
+  periodsLeft,
+  planBadge,
+} from "./helpers";
 
 interface GoalCardProps {
   goal: Goal;
@@ -23,7 +29,13 @@ const BADGE_CLASS = {
   neutral: "",
 } as const;
 
-export function GoalCard({ goal, onEdit, onToggle, onExtend, onDelete }: GoalCardProps) {
+export function GoalCard({
+  goal,
+  onEdit,
+  onToggle,
+  onExtend,
+  onDelete,
+}: GoalCardProps) {
   const badge = planBadge(goal);
   const pct = Math.round(goal.progress_percentage);
   const left = periodsLeft(goal);
@@ -34,18 +46,23 @@ export function GoalCard({ goal, onEdit, onToggle, onExtend, onDelete }: GoalCar
   return (
     <article className={`${ui.card} ${styles.goal}`}>
       <header className={styles.goalHead}>
-       <span className={styles.goalIcon} aria-hidden="true">
+        <span className={styles.goalIcon} aria-hidden="true">
           <Icon name="flag" size={18} />
         </span>
         <div className={styles.goalTitle}>
           <h3>{goal.name}</h3>
           <p>
-            Quota {goal.installment_frequency === "monthly" ? "mensile" : "settimanale"}{" "}
+            Quota{" "}
+            {goal.installment_frequency === "monthly"
+              ? "mensile"
+              : "settimanale"}{" "}
             automatica · prelievo dal conto principale
           </p>
         </div>
         <span className={`${ui.badge} ${BADGE_CLASS[badge.tone]}`}>
-          {badge.tone === "success" && <span className={ui.dot} aria-hidden="true" />}
+          {badge.tone === "success" && (
+            <span className={ui.dot} aria-hidden="true" />
+          )}
           {badge.label}
         </span>
       </header>
@@ -54,7 +71,10 @@ export function GoalCard({ goal, onEdit, onToggle, onExtend, onDelete }: GoalCar
         <p className={styles.eyebrow}>Progresso deterministico</p>
         <p className={styles.saved}>
           <span className={styles.num}>{formatMoney(goal.saved_amount)}</span>
-          <span className={styles.of}> / {formatMoney(goal.target_amount)}</span>
+          <span className={styles.of}>
+            {" "}
+            / {formatMoney(goal.target_amount)}
+          </span>
         </p>
         <div
           className={ui.progress}
@@ -80,26 +100,33 @@ export function GoalCard({ goal, onEdit, onToggle, onExtend, onDelete }: GoalCar
       </div>
 
       <dl className={styles.facts}>
-       <div>
+        <div>
           <dt>
             <Icon name="sync" size={14} />
             Accantonamento
           </dt>
           <dd className={styles.num}>
-            {formatMoney(goal.installment_amount)} / {FREQUENCY_UNIT[goal.installment_frequency]}
+            {formatMoney(goal.installment_amount)} /{" "}
+            {FREQUENCY_UNIT[goal.installment_frequency]}
           </dd>
         </div>
-       <div>
+        <div>
           <dt>
             <Icon name="calendar" size={14} />
             Stima raggiungimento
           </dt>
           <dd className={styles.num}>
-            {goal.estimated_completion_date ? formatLongDate(goal.estimated_completion_date) : "Non stimabile"}
+            {goal.estimated_completion_date
+              ? formatLongDate(goal.estimated_completion_date)
+              : "Non stimabile"}
             {ahead !== null && ahead !== 0 && (
               <span className={ahead > 0 ? styles.early : styles.late}>
                 {" "}
-                ({ahead > 0 ? `+${ahead}gg anticipo` : `${Math.abs(ahead)}gg di ritardo`})
+                (
+                {ahead > 0
+                  ? `+${ahead}gg anticipo`
+                  : `${Math.abs(ahead)}gg di ritardo`}
+                )
               </span>
             )}
           </dd>
@@ -115,17 +142,29 @@ export function GoalCard({ goal, onEdit, onToggle, onExtend, onDelete }: GoalCar
 
       <footer className={styles.actions}>
         {editable && (
-          <button type="button" className={`${ui.button} ${ui.ghost}`} onClick={() => onEdit(goal)}>
+          <button
+            type="button"
+            className={`${ui.button} ${ui.ghost}`}
+            onClick={() => onEdit(goal)}
+          >
             Modifica
           </button>
         )}
         {editable && (
-          <button type="button" className={`${ui.button} ${ui.ghost}`} onClick={() => onToggle(goal)}>
+          <button
+            type="button"
+            className={`${ui.button} ${ui.ghost}`}
+            onClick={() => onToggle(goal)}
+          >
             {goal.status === "active" ? "Sospendi" : "Riprendi"}
           </button>
         )}
         {expired && (
-          <button type="button" className={`${ui.button} ${ui.ghost}`} onClick={() => onExtend(goal)}>
+          <button
+            type="button"
+            className={`${ui.button} ${ui.ghost}`}
+            onClick={() => onExtend(goal)}
+          >
             Proroga scadenza
           </button>
         )}

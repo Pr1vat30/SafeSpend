@@ -41,7 +41,10 @@ export function Modal({ title, onClose, children }: ModalProps) {
   }, []);
 
   return (
-    <div className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div
+      className={styles.overlay}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
         ref={panel}
         className={styles.modal}
@@ -56,5 +59,51 @@ export function Modal({ title, onClose, children }: ModalProps) {
         {children}
       </div>
     </div>
+  );
+}
+
+interface ConfirmModalProps {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  /** "danger" for actions that delete data. */
+  tone?: "primary" | "danger";
+  busy?: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+/** Asks to confirm an action: Annulla closes the dialog, the other button runs it. */
+export function ConfirmModal({
+  title,
+  message,
+  confirmLabel,
+  tone = "primary",
+  busy = false,
+  onConfirm,
+  onCancel,
+}: ConfirmModalProps) {
+  return (
+    <Modal title={title} onClose={onCancel}>
+      <p className={styles.modalText}>{message}</p>
+      <div className={styles.modalActions}>
+        <button
+          type="button"
+          className={`${styles.button} ${styles.secondary}`}
+          onClick={onCancel}
+          disabled={busy}
+        >
+          Annulla
+        </button>
+        <button
+          type="button"
+          className={`${styles.button} ${tone === "danger" ? styles.danger : styles.primary}`}
+          onClick={onConfirm}
+          disabled={busy}
+        >
+          {confirmLabel}
+        </button>
+      </div>
+    </Modal>
   );
 }

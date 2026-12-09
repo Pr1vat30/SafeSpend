@@ -11,14 +11,20 @@ import { formatCount, iconFor, percent, unitOf } from "./progress";
 const MAX_WEEK_CHIPS = 12;
 
 export function AchievementCard({ achievement }: { achievement: Achievement }) {
-  const { unlocked, progress_current: current, progress_target: target } = achievement;
+  const {
+    unlocked,
+    progress_current: current,
+    progress_target: target,
+  } = achievement;
   const unit = unitOf(achievement);
   const weekly = unit?.one === "settimana" && target <= MAX_WEEK_CHIPS;
   const pct = percent(achievement);
   const missing = target - current;
 
   return (
-    <article className={`${ui.card} ${styles.card} ${unlocked ? styles.unlocked : ""}`}>
+    <article
+      className={`${ui.card} ${styles.card} ${unlocked ? styles.unlocked : ""}`}
+    >
       <header className={styles.cardHead}>
         <span className={styles.icon} aria-hidden="true">
           <Icon name={iconFor(achievement)} size={20} />
@@ -44,10 +50,15 @@ export function AchievementCard({ achievement }: { achievement: Achievement }) {
         <div className={styles.progressBlock}>
           <div className={styles.progressRow}>
             <span>
-              Cicli settimanali: <strong className={styles.num}>{current} / {target}</strong>{" "}
+              Cicli settimanali:{" "}
+              <strong className={styles.num}>
+                {current} / {target}
+              </strong>{" "}
               completati
             </span>
-            {unlocked && <span className={styles.coherent}>Perfetta coerenza</span>}
+            {unlocked && (
+              <span className={styles.coherent}>Perfetta coerenza</span>
+            )}
           </div>
           <ol className={styles.weeks} aria-label="Settimane completate">
             {Array.from({ length: target }, (_, index) => {
@@ -56,7 +67,9 @@ export function AchievementCard({ achievement }: { achievement: Achievement }) {
                 <li key={index} className={done ? styles.weekDone : undefined}>
                   <span>Sett {index + 1}</span>
                   <Icon name={done ? "check" : "lock"} size={12} />
-                  <span className={ui.srOnly}>{done ? "completata" : "da completare"}</span>
+                  <span className={ui.srOnly}>
+                    {done ? "completata" : "da completare"}
+                  </span>
                 </li>
               );
             })}
@@ -67,9 +80,15 @@ export function AchievementCard({ achievement }: { achievement: Achievement }) {
           <div className={styles.progressRow}>
             <span>
               Progresso: <strong className={styles.num}>{current}</strong> su{" "}
-              <strong className={styles.num}>{formatCount(target, unit)}</strong>
+              <strong className={styles.num}>
+                {formatCount(target, unit)}
+              </strong>
             </span>
-            <span className={`${styles.num} ${unlocked ? styles.coherent : styles.pct}`}>{pct}%</span>
+            <span
+              className={`${styles.num} ${unlocked ? styles.coherent : styles.pct}`}
+            >
+              {pct}%
+            </span>
           </div>
           <div
             className={ui.progress}
@@ -95,7 +114,8 @@ export function AchievementCard({ achievement }: { achievement: Achievement }) {
           </span>
         ) : (
           <span>
-            Mancano {formatCount(missing, unit)} · verifica automatica ogni notte
+            Mancano {formatCount(missing, unit)} · verifica automatica ogni
+            notte
           </span>
         )}
       </footer>

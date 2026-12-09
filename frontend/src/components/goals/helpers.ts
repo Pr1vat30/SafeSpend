@@ -1,7 +1,10 @@
-import type { Tone } from "@/components/simulator/scenarios";
 import type { Goal, GoalFrequency } from "@/services/goal-service";
 
-const longDate = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short", year: "numeric" });
+const longDate = new Intl.DateTimeFormat("it-IT", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+});
 
 /** "2026-10-12" -> "12 ott 2026" */
 export function formatLongDate(iso: string): string {
@@ -44,12 +47,17 @@ export function daysAhead(goal: Goal): number | null {
   return dayNumber(goal.deadline) - dayNumber(goal.estimated_completion_date);
 }
 
-export type GoalBadge = { label: string; tone: Tone | "neutral" };
+export type GoalBadge = {
+  label: string;
+  tone: "success" | "primary" | "danger" | "neutral";
+};
 
 export function planBadge(goal: Goal): GoalBadge {
-  if (goal.status === "completed") return { label: "Completato", tone: "success" };
+  if (goal.status === "completed")
+    return { label: "Completato", tone: "success" };
   if (goal.status === "suspended") return { label: "Sospeso", tone: "neutral" };
-  if (goal.status === "expired" || goal.is_overdue) return { label: "Scaduto", tone: "danger" };
+  if (goal.status === "expired" || goal.is_overdue)
+    return { label: "Scaduto", tone: "danger" };
   const ahead = daysAhead(goal);
   if (ahead === null) return { label: "Attivo", tone: "neutral" };
   return ahead >= 0

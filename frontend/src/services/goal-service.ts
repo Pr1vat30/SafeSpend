@@ -1,7 +1,11 @@
 /** Goal service (SS5): savings goals and their accrual rule (`/goals`). */
 
 import { apiFetch } from "@/lib/api-client";
-import { authed, jsonRequest } from "./http";
+
+const send = (method: string, body: unknown): RequestInit => ({
+  method,
+  body: JSON.stringify(body),
+});
 
 export type GoalStatus = "active" | "completed" | "suspended" | "expired";
 export type GoalFrequency = "weekly" | "monthly";
@@ -37,30 +41,38 @@ export interface GoalInput {
 }
 
 /** Fields to change on a goal: only the keys that are sent are modified. */
-export type GoalChanges = Partial<GoalInput> & { status?: "active" | "suspended" };
+export type GoalChanges = Partial<GoalInput> & {
+  status?: "active" | "suspended";
+};
 
 export const goalService = {
   list(): Promise<GoalListData> {
-    return apiFetch<GoalListData>("/goals", authed());
+    return apiFetch<GoalListData>("/goals");
   },
 
   /** 409 = the accrual makes the risk level worse: repeat with `confirmRisk` after the user agrees. */
   create(input: GoalInput, confirmRisk = false): Promise<Goal> {
-    return apiFetch<Goal>("/goals", jsonRequest("POST", { ...input, confirm_risk: confirmRisk }));
+    return apiFetch<Goal>(
+      "/goals",
+      send("POST", { ...input, confirm_risk: confirmRisk }),
+    );
   },
 
   update(id: number, changes: GoalChanges, confirmRisk = false): Promise<Goal> {
     return apiFetch<Goal>(
       `/goals/${id}`,
-      jsonRequest("PATCH", { ...changes, confirm_risk: confirmRisk }),
+      send("PATCH", { ...changes, confirm_risk: confirmRisk }),
     );
   },
 
   extend(id: number, newDeadline: string): Promise<Goal> {
-    return apiFetch<Goal>(`/goals/${id}/extend`, jsonRequest("POST", { new_deadline: newDeadline }));
+    return apiFetch<Goal>(
+      `/goals/${id}/extend`,
+      send("POST", { new_deadline: newDeadline }),
+    );
   },
 
- remove(id: number): Promise<null> {
-    return apiFetch<null>(`/goals/${id}`, authed("DELETE"));
+  remove(id: number): Promise<null> {
+    return apiFetch<null>(`/goals/${id}`, { method: "DELETE" });
   },
 };

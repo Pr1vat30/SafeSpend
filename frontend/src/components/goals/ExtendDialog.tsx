@@ -24,7 +24,13 @@ function nextDay(iso: string): string {
 }
 
 /** RF_OBI_2: new deadline of an expired goal; the accruals resume once it is saved. */
-export function ExtendDialog({ goal, busy, error, onConfirm, onCancel }: ExtendDialogProps) {
+export function ExtendDialog({
+  goal,
+  busy,
+  error,
+  onConfirm,
+  onCancel,
+}: ExtendDialogProps) {
   const [today] = useState(todayIso);
   const earliest = nextDay(goal.deadline > today ? goal.deadline : today);
   const [value, setValue] = useState("");
@@ -32,7 +38,9 @@ export function ExtendDialog({ goal, busy, error, onConfirm, onCancel }: ExtendD
 
   function confirm() {
     if (!value || value < earliest) {
-      setLocalError("La nuova scadenza deve essere successiva alla scadenza attuale e a oggi");
+      setLocalError(
+        "La nuova scadenza deve essere successiva alla scadenza attuale e a oggi",
+      );
       return;
     }
     setLocalError(null);
@@ -40,9 +48,13 @@ export function ExtendDialog({ goal, busy, error, onConfirm, onCancel }: ExtendD
   }
 
   return (
-    <Modal title="Proroga la scadenza" onClose={busy ? () => undefined : onCancel}>
+    <Modal
+      title="Proroga la scadenza"
+      onClose={busy ? () => undefined : onCancel}
+    >
       <p className={ui.modalText}>
-        «{goal.name}» è scaduto. Con una nuova scadenza gli accantonamenti riprendono.
+        «{goal.name}» è scaduto. Con una nuova scadenza gli accantonamenti
+        riprendono.
       </p>
       <label className={ui.field}>
         <span className={ui.label}>Nuova scadenza</span>
@@ -60,10 +72,20 @@ export function ExtendDialog({ goal, busy, error, onConfirm, onCancel }: ExtendD
         </p>
       )}
       <div className={ui.modalActions}>
-        <button type="button" className={`${ui.button} ${ui.primary}`} onClick={confirm} disabled={busy}>
+        <button
+          type="button"
+          className={`${ui.button} ${ui.primary}`}
+          onClick={confirm}
+          disabled={busy}
+        >
           {busy ? "Salvataggio…" : "Proroga"}
         </button>
-        <button type="button" className={`${ui.button} ${ui.secondary}`} onClick={onCancel} disabled={busy}>
+        <button
+          type="button"
+          className={`${ui.button} ${ui.secondary}`}
+          onClick={onCancel}
+          disabled={busy}
+        >
           Annulla
         </button>
       </div>

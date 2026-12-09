@@ -54,6 +54,25 @@
   background: var(--surface-high);
 }
 
+.danger {
+  background: var(--error);
+  color: #fff;
+}
+
+.danger:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+.ghostDanger {
+  background: transparent;
+  color: #fca5a5;
+}
+
+.ghostDanger:hover:not(:disabled) {
+  color: var(--error);
+  background: var(--surface-high);
+}
+
 .block {
   width: 100%;
 }
@@ -241,6 +260,11 @@
   color: var(--success);
 }
 
+.badgeDanger {
+  border-color: rgb(239 68 68 / 50%);
+  color: #fca5a5;
+}
+
 .dot {
   width: 6px;
   height: 6px;
@@ -327,4 +351,41 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.modalText {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---- Progress bar ------------------------------------------------------------------------- */
+
+.progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-highest);
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--primary);
+  transition: width 240ms ease;
+}
+
+.progressSuccess {
+  background: var(--success);
+}
+
+/* Text for screen readers only */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

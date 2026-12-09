@@ -2,9 +2,6 @@
 
 import { apiFetch } from "@/lib/api-client";
 
-
-import { authed } from "./http";
-
 export interface Achievement {
   id_achievement: number;
   name: string;
@@ -24,6 +21,6 @@ export interface AchievementListData {
 
 export const achievementService = {
   list(): Promise<AchievementListData> {
-    return apiFetch<AchievementListData>("/achievements", authed());
+    return apiFetch<AchievementListData>("/achievements");
   },
 };
