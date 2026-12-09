@@ -18,6 +18,8 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/alerts", label: "Alert" },
   { href: "/calendar", label: "Calendario" },
   { href: "/simulation", label: "Simulazione" },
+  { href: "/goals", label: "Obiettivi" },
+  { href: "/achievements", label: "Achievements" },
   { href: "/assistant", label: "Assistente" },
   { href: "/profile", label: "Profilo" },
 ];
