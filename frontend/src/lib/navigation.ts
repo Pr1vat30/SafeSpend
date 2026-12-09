@@ -9,10 +9,12 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Dashboard" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/transactions", label: "Transazioni" },
   { href: "/categories", label: "Categorie" },
   { href: "/reconciliation", label: "Riconciliazione" },
   { href: "/calendar", label: "Calendario" },
+  { href: "/simulation", label: "Simulazione" },
   { href: "/assistant", label: "Assistente" },
+  { href: "/profile", label: "Profilo" },
 ];

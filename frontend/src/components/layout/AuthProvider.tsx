@@ -23,7 +23,7 @@ import {
   type ReactNode,
 } from "react";
 
-import { getToken, isPublicRoute, onAuthChange } from "@/lib/auth";
+import { clearToken, getToken, isPublicRoute, onAuthChange } from "@/lib/auth";
 import { authService } from "@/services/auth-service";
 import type { User } from "@/types/auth";
 
@@ -33,7 +33,12 @@ interface AuthContextValue {
   status: Status;
   user: User | null;
   logout: () => Promise<void>;
+  /** RF_AUT_4: the account no longer exists; forget the session and show the login. */
+  accountDeleted: () => void;
 }
+
+/** Why the session ended on purpose: shown as a notice on the login page. */
+type ExitReason = "logout" | "deleted";
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
@@ -57,7 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const hydrated = useSyncExternalStore(noSubscription, () => true, () => false);
   const token = useSyncExternalStore(onAuthChange, getToken, () => null);
   const [checked, setChecked] = useState<CheckedSession | null>(null);
-  const loggingOut = useRef(false);
+  const exitReason = useRef<ExitReason | null>(null);
   const wasAuthenticated = useRef(false);
 
   // Validate each new token once.
@@ -85,19 +90,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     if (status !== "anonymous" || isPublicRoute(pathname)) return;
-    const params = new URLSearchParams({ next: pathname });
-    if (wasAuthenticated.current && !loggingOut.current) params.set("expired", "1");
-    if (loggingOut.current) params.set("logout", "1");
+    const reason = exitReason.current;
+    // After a deletion the page asked has no meaning any more: no "next".
+    const params = new URLSearchParams(reason === "deleted" ? {} : { next: pathname });
+    if (reason) params.set(reason, "1");
+    else if (wasAuthenticated.current) params.set("expired", "1");
     wasAuthenticated.current = false;
-    loggingOut.current = false;
+    exitReason.current = null;
     router.replace(`/login?${params.toString()}`);
   }, [status, pathname, router]);
 
   const logout = useCallback(async () => {
-    loggingOut.current = true;
+    exitReason.current = "logout";
     await authService.logout(); // always removes the token, even if the server call fails
   }, []);
 
-  const value = useMemo(() => ({ status, user, logout }), [status, user, logout]);
+  const accountDeleted = useCallback(() => {
+    exitReason.current = "deleted";
+    clearToken();
+  }, []);
+
+  const value = useMemo(
+    () => ({ status, user, logout, accountDeleted }),
+    [status, user, logout, accountDeleted],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
