@@ -1434,7 +1434,7 @@
           "Authentication"
         ],
         "summary": "Logout",
-        "description": "Uscita (RF_AUT_3): il token viene revocato e serve un nuovo accesso.",
+        "description": "Uscita (RF_AUT_3): i token emessi finora vengono revocati e serve un nuovo accesso.",
         "operationId": "logout_api_v1_auth_logout_post",
         "responses": {
           "200": {

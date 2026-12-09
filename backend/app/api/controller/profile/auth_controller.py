@@ -44,7 +44,7 @@ async def login(body: LoginRequest, auth: AuthServiceDep):
 
 @router.post("/logout", response_model=APIResponse[None])
 async def logout(token: BearerToken, auth: AuthServiceDep):
-    """Uscita (RF_AUT_3): il token viene revocato e serve un nuovo accesso."""
+    """Uscita (RF_AUT_3): i token emessi finora vengono revocati e serve un nuovo accesso."""
     await auth.logout(token)
     return APIResponse.ok(message=msg.LOGGED_OUT)
 

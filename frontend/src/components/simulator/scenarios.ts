@@ -16,12 +16,13 @@ const LETTERS: Record<PaymentMode, "A" | "B" | "C"> = {
   installments: "C",
 };
 
-export type Tone = "success" | "primary" | "danger";
+export type Tone = "success" | "warning" | "danger";
 
+/** Same labels and colours as the What-if result (RF_PRE_4, RNF_USA_1: colour plus label). */
 const RISK: Record<RiskLevel, { label: string; tone: Tone }> = {
-  Sostenibile: { label: "Rischio Basso", tone: "success" },
-  Attenzione: { label: "Rischio Medio", tone: "primary" },
-  Critico: { label: "Rischio Alto", tone: "danger" },
+  Sostenibile: { label: "Sostenibile", tone: "success" },
+  Attenzione: { label: "Attenzione", tone: "warning" },
+  Critico: { label: "Critico", tone: "danger" },
 };
 
 const dayMonth = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short" });
