@@ -17,15 +17,14 @@ export class ApiError extends Error {
 
 const UNREACHABLE = "Il server non è raggiungibile: riprova tra poco";
 
-/** Endpoints where a 401 means "wrong credentials", not "session expired". */
-const CREDENTIAL_ENDPOINTS = ["/auth/login", "/auth/register"];
-
 /**
- * Thin fetch wrapper: prefixes the API base URL, sends the JWT of the logged user and unwraps the
- * response envelope. When an authenticated request gets 401 (token expired after 60 minutes or
- * revoked by logout) the token is removed: the AuthProvider then sends the user to the login.
+ * Requests where a 401 means "wrong password", not "session expired": the session is kept.
+ * DELETE /profile asks the password to confirm the account deletion (RF_AUT_4).
  */
-export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+const CREDENTIAL_REQUESTS = ["POST /auth/login", "POST /auth/register", "DELETE /profile"];
+
+/** Sends the request with the JWT; on 401 of an authenticated request forgets the session. */
+async function send(path: string, init?: RequestInit): Promise<Response> {
   const auth = authHeader();
   let response: Response;
   try {
@@ -36,10 +35,42 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
   } catch {
     throw new ApiError(UNREACHABLE, 0);
   }
-
-  if (response.status === 401 && auth.Authorization && !CREDENTIAL_ENDPOINTS.includes(path)) {
+  const request = `${(init?.method ?? "GET").toUpperCase()} ${path}`;
+  if (response.status === 401 && auth.Authorization && !CREDENTIAL_REQUESTS.includes(request)) {
     clearToken(); // expired or revoked session
   }
+  return response;
+}
+
+/** Error message of a failed response, read from the envelope when there is one. */
+async function failure(response: Response): Promise<ApiError> {
+  try {
+    const body = (await response.json()) as APIResponse<unknown>;
+    return new ApiError(body.error ?? response.statusText, response.status, body.data ?? null);
+  } catch {
+    return new ApiError(response.statusText, response.status);
+  }
+}
+
+/**
+ * Downloads a file (e.g. the CSV export, RNF_PV_3) with the JWT of the logged user and returns
+ * its content and the file name suggested by the server.
+ */
+export async function apiDownload(path: string): Promise<{ blob: Blob; filename: string | null }> {
+  const response = await send(path, { headers: { Accept: "*/*" } });
+  if (!response.ok) throw await failure(response);
+  const disposition = response.headers.get("Content-Disposition") ?? "";
+  const filename = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? null;
+  return { blob: await response.blob(), filename };
+}
+
+/**
+ * Thin fetch wrapper: prefixes the API base URL, sends the JWT of the logged user and unwraps the
+ * response envelope. When an authenticated request gets 401 (token expired after 60 minutes or
+ * revoked by logout) the token is removed: the AuthProvider then sends the user to the login.
+ */
+export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init);
 
   let body: APIResponse<T> | null = null;
   try {

@@ -1,0 +1,203 @@
+/* Initial setup and financial profile (UI_RC_6), DESIGN.md: bordered cards, violet only for actions. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+
+.header {
+  margin-bottom: 8px;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-size: 26px;
+}
+
+.sub {
+  margin: 0;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.cardTitle {
+  margin: 0 0 4px;
+  font-size: 16px;
+}
+
+.cardSub {
+  margin: 0 0 16px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.fieldset legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Account data */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.facts dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Warning before saving a Safety Buffer that brings STS to zero (RF_CF_3) */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid rgb(251 191 36 / 45%);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+  color: var(--warn);
+  font-size: 13px;
+}
+
+.confirm p {
+  margin: 0;
+}
+
+/* AI consent switch row */
+.switchRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.switchRow p {
+  margin: 0;
+}
+
+.switch {
+  flex: none;
+  position: relative;
+  width: 40px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-highest);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-2);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+.switch[aria-checked="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.switch[aria-checked="true"]::after {
+  transform: translateX(18px);
+  background: var(--primary-ink);
+}
+
+.switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Delete account */
+.danger {
+  border-color: rgb(239 68 68 / 35%);
+}
+
+button.dangerButton {
+  background: transparent;
+  color: #fca5a5;
+  border-color: rgb(239 68 68 / 50%);
+}
+
+button.dangerButton:hover:not(:disabled) {
+  background: rgb(239 68 68 / 12%);
+}
+
+button.dangerSolid {
+  background: var(--error);
+  color: #fafafa;
+}
+
+button.dangerSolid:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+@media (max-width: 560px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.spaced {
+  margin-top: 12px;
+}
+
+.spacedBelow {
+  margin-bottom: 12px;
+}
