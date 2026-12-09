@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
+import { AlertsPanel } from "@/components/planning/AlertsPanel";
 import { NAV_ITEMS } from "@/lib/navigation";
 import { dashboardService, type DashboardRead, type PendingIncome } from "@/services/dashboard-service";
 import type { Horizon } from "@/services/profile-horizon-service";
@@ -146,14 +147,8 @@ export function DashboardOverview({ dashboard, onHorizonChange, updating }: Prop
 
         <section className={styles.panel} aria-labelledby="alert-title">
           <h2 id="alert-title">Alert</h2>
-          {/* FE-04 can mount the shared alert component here. */}
-          {dashboard.alerts.length === 0 ? <p>Nessun alert da mostrare.</p> : (
-            <ul className={styles.list}>
-              {dashboard.alerts.map((alert) => (
-                <li key={alert.id_alert}><div>{alert.message}<small>{formatDay(alert.trigger_date)} · {alert.status === "read" ? "Letto" : "Attivo"}</small></div></li>
-              ))}
-            </ul>
-          )}
+          {/* Alert attivi e letti, con apertura e azioni successive (FE-04, UC_RF_CG_3). */}
+          <AlertsPanel />
         </section>
       </div>
     </>
