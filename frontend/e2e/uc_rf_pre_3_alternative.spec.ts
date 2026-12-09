@@ -1,244 +1,121 @@
 /*
- * UC_RF_PRE_3 - Alternative Simulator.
+ * UC_RF_PRE_3 - Confrontare Alternative di Acquisto (RF_PRE_3, RNF_AF_1).
  *
- * Questi tre test verificano il frontend Playwright isolando le API con route.fulfill:
- * - caricamento del modulo;
- * - validazione client-side dell'importo;
- * - visualizzazione dei tre scenari e assenza di persistenza durante il confronto.
- *
- * NOTA: sono test E2E del flusso browser con API simulate, non verificano il backend reale.
- * Questo isolamento evita che un backend locale non aggiornato (404 su /categories o
- * /simulation) o un problema di registrazione/login renda impossibile testare la UI.
+ * Ogni test crea il proprio utente via API con saldo 1.000,00 € e Safety Buffer 300,00 €, senza
+ * transazioni. Dalla pagina Simulazione l'utente simula una spesa di 800 € (esito Attenzione) e
+ * apre "Confronta alternative", che riprende la stessa spesa. Le verifiche sui dati salvati
+ * (RNF_AF_1: nessun salvataggio finché non si applica uno scenario) si fanno via API.
  */
 
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
-const API = "**/api/v1";
+import { API_URL, authHeader, createUser } from "./helpers";
 
-function isoDate(daysFromToday = 0): string {
-  const date = new Date();
-  date.setHours(12, 0, 0, 0);
-  date.setDate(date.getDate() + daysFromToday);
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+const BALANCE = "1000.00";
+const BUFFER = "300.00";
+
+/** Data di oggi a Roma (yyyy-mm-dd), lo stesso "oggi" del backend. */
+function romeDate(daysFromToday = 0): string {
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Rome" }).format(new Date());
+  const day = new Date(today + "T12:00:00Z");
+  day.setUTCDate(day.getUTCDate() + daysFromToday);
+  return day.toISOString().slice(0, 10);
 }
 
-const context = {
-  reconciled_balance: "1500.00",
-  reconciliation_date: isoDate(),
-  safety_buffer: "200.00",
-  safe_to_spend: "1300.00",
-  risk_level: "Sostenibile",
-  horizon_start: isoDate(),
-  horizon_end: isoDate(90),
-  disclaimer: "Simulazione a scopo informativo; non costituisce consulenza finanziaria.",
-};
-
-const categories = [
-  {
-    id_category: 1,
-    name: "Trasporti",
-    type: "expense",
-    is_default: true,
-    created_at: `${isoDate()}T00:00:00`,
-  },
-];
-
-function projection(safeToSpend: string, minimumBalance: string) {
-  return {
-    daily_balances: [
-      { date: isoDate(), balance: minimumBalance },
-      { date: isoDate(1), balance: minimumBalance },
-    ],
-    minimum_balance: minimumBalance,
-    critical_date: isoDate(),
-    safe_to_spend: safeToSpend,
-    daily_safe_to_spend: "14.44",
-    risk_level: "Sostenibile",
-    variable_expense_estimate_missing: false,
-  };
-}
-
-const alternatives = {
-  expense: {
-    amount: "900.00",
-    expense_date: isoDate(),
-    id_category: 1,
-    postponed_date: null,
-    postpone_to_next_income: true,
-    installments: 3,
-    taeg: "0",
-  },
-  options: [
-    {
-      mode: "immediate",
-      payment_date: isoDate(),
-      installments: null,
-      installment_amount: null,
-      taeg: null,
-      total_cost: "900.00",
-      minimum_balance: "400.00",
-      critical_date: isoDate(),
-      risk_level: "Sostenibile",
-      active_installments_in_month: "0.00",
-      projection: projection("400.00", "400.00"),
-    },
-    {
-      mode: "postponed",
-      payment_date: isoDate(17),
-      installments: null,
-      installment_amount: null,
-      taeg: null,
-      total_cost: "900.00",
-      minimum_balance: "950.00",
-      critical_date: isoDate(17),
-      risk_level: "Sostenibile",
-      active_installments_in_month: "0.00",
-      projection: projection("950.00", "950.00"),
-    },
-    {
-      mode: "installments",
-      payment_date: isoDate(),
-      installments: 3,
-      installment_amount: "300.00",
-      taeg: "0.00",
-      total_cost: "900.00",
-      minimum_balance: "1000.00",
-      critical_date: isoDate(),
-      risk_level: "Sostenibile",
-      active_installments_in_month: "0.00",
-      projection: projection("1000.00", "1000.00"),
-    },
-  ],
-  best_mode: "installments",
-  disclaimer: "Simulazione a scopo informativo; non costituisce consulenza finanziaria.",
-};
-
-async function mockSimulatorApi(page: Page): Promise<{ compareCalls: () => number; applyCalls: () => number }> {
-  let comparisons = 0;
-  let applications = 0;
-
-  await page.addInitScript(() => {
-    window.localStorage.setItem("safespend_token", "playwright-mocked-token");
-  });
-
-  await page.route(`${API}/simulation`, async (route: Route) => {
-    if (route.request().method() === "GET") {
-      await route.fulfill({ status: 200, json: { success: true, message: null, error: null, data: context } });
-      return;
-    }
-    await route.continue();
-  });
-
-  await page.route(`${API}/categories`, async (route: Route) => {
-    if (route.request().method() === "GET") {
-      await route.fulfill({ status: 200, json: { success: true, message: null, error: null, data: categories } });
-      return;
-    }
-    await route.continue();
-  });
-
-  await page.route(`${API}/simulation/alternatives`, async (route: Route) => {
-    if (route.request().method() === "POST") {
-      comparisons += 1;
-      await route.fulfill({
-        status: 200,
-        json: { success: true, message: "Confronto completato", error: null, data: alternatives },
-      });
-      return;
-    }
-    await route.continue();
-  });
-
-  await page.route(`${API}/simulation/alternatives/apply`, async (route: Route) => {
-    if (route.request().method() === "POST") {
-      applications += 1;
-      await route.fulfill({
-        status: 201,
-        json: {
-          success: true,
-          message: "Scenario applicato",
-          error: null,
-          data: {
-            mode: "immediate",
-            id_planned_transaction: 1,
-            id_recurring_rule: null,
-            payment_date: isoDate(),
-            amount: "900.00",
-          },
-        },
-      });
-      return;
-    }
-    await route.continue();
-  });
-
-  return {
-    compareCalls: () => comparisons,
-    applyCalls: () => applications,
-  };
-}
-
-async function openSimulator(page: Page): Promise<void> {
-  await page.goto("/simulation");
-  await page.waitForLoadState("domcontentloaded");
-
-  console.log("URL effettivo:", page.url());
-  console.log("Titolo documento:", await page.title());
-
-  console.log(
-    "Contenuto pagina:",
-    (await page.locator("body").innerText()).slice(0, 3000),
+/** Saldo, STS, transazioni e movimenti pianificati salvati per l'utente. */
+async function savedState(request: APIRequestContext, token: string) {
+  const headers = authHeader(token);
+  const responses = await Promise.all(
+    ["/simulation", "/transactions", "/planned-transactions"].map((path) =>
+      request.get(`${API_URL}${path}`, { headers }),
+    ),
   );
+  for (const response of responses) expect(response.ok(), await response.text()).toBeTruthy();
+  const [ctx, transactions, planned] = await Promise.all(responses.map(async (r) => (await r.json()).data));
+  const count = (list: { items?: unknown[]; total?: number } | unknown[]) =>
+    Array.isArray(list) ? list.length : (list.items?.length ?? list.total);
+  return {
+    balance: ctx.reconciled_balance,
+    sts: ctx.safe_to_spend,
+    transactions: count(transactions),
+    planned: count(planned),
+  };
+}
 
-  await page.screenshot({
-    path: "simulation-debug.png",
-    fullPage: true,
-  });
+/** Passi 1-2: simulazione di 800 € oggi e apertura del confronto; restituisce il modulo. */
+async function openComparison(page: Page, token: string) {
+  await page.addInitScript((value) => localStorage.setItem("safespend_token", value), token);
+  await page.goto("/simulation");
+  await expect(page.getByRole("heading", { name: "Simula una spesa" })).toBeVisible();
+
+  await page.getByLabel("Importo (€)").fill("800");
+  await page.getByLabel("Data della spesa").fill(romeDate());
+  await page.getByLabel("Categoria").selectOption({ label: "Trasporti" });
+  await page.getByRole("button", { name: "Simula" }).click();
+  await expect(page.getByRole("region", { name: /^Spesa di 800,00 €/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Confronta alternative" }).click();
+  const form = page.locator("form").filter({ has: page.getByRole("heading", { name: "Confronta alternative" }) });
+  await expect(form).toBeVisible();
+  return form;
 }
 
 test.describe("UC_RF_PRE_3 - Confrontare Alternative di Acquisto", () => {
-  test("TC_4.2.1 - Il simulatore carica contesto finanziario e categorie", async ({ page }) => {
-    await mockSimulatorApi(page);
-    await openSimulator(page);
+  test("TC_4.2.1 - Il confronto riprende la spesa simulata, la situazione e le categorie", async ({
+    page,
+    request,
+  }) => {
+    const user = await createUser(request, { currentBalance: BALANCE, safetyBuffer: BUFFER });
+    const form = await openComparison(page, user.token);
 
-    await expect(page.getByText("Saldo riconciliato", { exact: false })).toBeVisible();
-    await expect(page.getByLabel("Importo (€)")).toBeVisible();
-    await expect(page.getByLabel("Categoria")).toBeVisible();
-    await expect(page.getByLabel("Categoria").getByRole("option", { name: "Trasporti" })).toBeAttached();
+    const situation = page.getByLabel("Situazione attuale");
+    await expect(situation).toContainText("1000,00 €");
+    await expect(situation).toContainText("300,00 €");
+
+    await expect(form.getByLabel("Importo (€)")).toHaveValue(/^800/);
+    await expect(form.getByLabel("Data della spesa")).toHaveValue(romeDate());
+    await expect(form.getByLabel("Categoria").getByRole("option", { name: "Trasporti" })).toBeAttached();
+    await expect(form.getByRole("button", { name: "Confronta scenari" })).toBeEnabled();
   });
 
-  test("TC_4.2.2 - Un importo pari a zero viene bloccato senza chiamare il confronto", async ({ page }) => {
-    const api = await mockSimulatorApi(page);
-    await openSimulator(page);
+  test("TC_4.2.2 - Un importo pari a zero viene bloccato senza calcolare né salvare scenari", async ({
+    page,
+    request,
+  }) => {
+    const user = await createUser(request, { currentBalance: BALANCE, safetyBuffer: BUFFER });
+    const before = await savedState(request, user.token);
+    const form = await openComparison(page, user.token);
 
-    await page.getByLabel("Importo (€)").fill("0");
-    await page.getByRole("button", { name: "Confronta scenari" }).click();
+    await form.getByLabel("Importo (€)").fill("0");
+    await form.getByRole("button", { name: "Confronta scenari" }).click();
 
-    await expect(page.getByRole("alert")).toContainText(
+    await expect(form.getByRole("alert")).toContainText(
       "Inserisci un importo maggiore di zero, con al massimo due decimali",
     );
-    expect(api.compareCalls()).toBe(0);
-    expect(api.applyCalls()).toBe(0);
-    await expect(page.getByRole("heading", { name: "Pagamento Immediato (Cash)" })).toHaveCount(0);
+    await expect(page.getByRole("region", { name: "Scenari a confronto" })).toHaveCount(0);
+    expect(await savedState(request, user.token)).toEqual(before);
   });
 
-  test("TC_4.2.3 - Il confronto mostra i tre scenari senza applicarne nessuno", async ({ page }) => {
-    const api = await mockSimulatorApi(page);
-    await openSimulator(page);
+  test("TC_4.2.3 - Il confronto mostra i tre scenari senza applicarne nessuno", async ({
+    page,
+    request,
+  }) => {
+    const user = await createUser(request, { currentBalance: BALANCE, safetyBuffer: BUFFER });
+    const before = await savedState(request, user.token);
+    const form = await openComparison(page, user.token);
 
-    await page.getByLabel("Importo (€)").fill("900");
-    await page.getByLabel("Categoria").selectOption("1");
-    await page.getByRole("button", { name: "Confronta scenari" }).click();
+    // Posticipo a una data fissa (l'utente non ha incassi), 3 rate a TAEG 0 (valori predefiniti)
+    await form.getByText("A una data", { exact: true }).click();
+    await form.getByLabel("Data di posticipo").fill(romeDate(10));
+    await form.getByRole("button", { name: "Confronta scenari" }).click();
 
-    await expect(page.getByRole("heading", { name: "Pagamento Immediato (Cash)" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Posticipo al prossimo incasso/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Rateizzazione 3x a Tasso Zero" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Scenari a confronto" })).toBeVisible();
+    const scenarios = page.getByRole("region", { name: "Scenari a confronto" });
+    await expect(scenarios).toBeVisible();
+    await expect(scenarios.getByRole("heading", { name: "Pagamento Immediato (Cash)" })).toBeVisible();
+    await expect(scenarios.getByRole("heading", { name: /^Posticipo al/ })).toBeVisible();
+    await expect(scenarios.getByRole("heading", { name: "Rateizzazione 3x a Tasso Zero" })).toBeVisible();
 
-    expect(api.compareCalls()).toBe(1);
-    expect(api.applyCalls()).toBe(0);
+    // RNF_AF_1: il confronto non salva niente finché non si applica uno scenario
+    expect(await savedState(request, user.token)).toEqual(before);
   });
 });
