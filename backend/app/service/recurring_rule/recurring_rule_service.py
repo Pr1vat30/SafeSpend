@@ -4,7 +4,7 @@ Raises exceptions from `app.core.exceptions`, never `HTTPException`.
 """
 
 from collections.abc import Callable
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Protocol
 
@@ -20,6 +20,7 @@ from app.dao.recurring_rule.recurring_rule_dao import RecurringRuleDAO
 from app.models.recurring_rule.recurring_rule_model import RecurringRule
 from app.service.cashflow.cashflow_service import HypotheticalRecurringRule, RecurringAmountChange
 from app.service.recurring_rule import messages as msg
+from app.service.scheduler.occurrences import occurrences_between
 
 # Which category types may be used by a rule of each type.
 _ALLOWED_CATEGORY_TYPES = {"income": {"income", "both"}, "expense": {"expense", "both"}}
@@ -142,6 +143,7 @@ class RecurringRuleService:
         rule = await self._get_editable(user_id, rule_id)
         if rule.status != "suspended":
             raise ConflictError(msg.ONLY_SUSPENDED_CAN_RESUME)
+        self._skip_suspended_occurrences(rule)
         rule.status = "active"
         return await self.dao.save(rule)
 
@@ -222,6 +224,8 @@ class RecurringRuleService:
         rule = await self.dao.get_by_goal(goal_id, user_id)
         if rule is None:
             return None
+        if rule.status == "suspended" and changes.get("status") == "active":
+            self._skip_suspended_occurrences(rule)
         for field, value in changes.items():
             setattr(rule, field, value)
         return await self.dao.save(rule)
@@ -232,6 +236,23 @@ class RecurringRuleService:
             await self.dao.delete(rule)
 
     # -- helpers -----------------------------------------------------------------------------
+
+    def _skip_suspended_occurrences(self, rule: RecurringRule) -> None:
+        """Mark as processed the occurrences that fell due while the rule was suspended.
+
+        The Scheduler registers every occurrence after `last_processed_occurrence_date`, so
+        without this a resumed rule would register at once all the occurrences of the
+        suspension. Today's occurrence is not skipped: it is registered as usual.
+        """
+        skipped = occurrences_between(
+            rule.first_occurrence_date,
+            rule.frequency,
+            rule.last_processed_occurrence_date,
+            self._today() - timedelta(days=1),
+            rule.end_date,
+        )
+        if skipped:
+            rule.last_processed_occurrence_date = skipped[-1]
 
     async def _get_editable(self, user_id: int, rule_id: int) -> RecurringRule:
         rule = await self.get(user_id, rule_id)

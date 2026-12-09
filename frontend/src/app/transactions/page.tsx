@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ConfirmDialog } from "@/components/transactions/ConfirmDialog";
+import { ReceiptUpload } from "@/components/transactions/ReceiptUpload";
 import { TransactionFilters } from "@/components/transactions/TransactionFilters";
 import { TransactionForm } from "@/components/transactions/TransactionForm";
 import { TransactionList } from "@/components/transactions/TransactionList";
@@ -13,6 +14,7 @@ import {
   EMPTY_FILTERS,
   transactionService,
   type Category,
+  type ReceiptData,
   type Reconciliation,
   type Transaction,
   type TransactionFilters as Filters,
@@ -20,8 +22,44 @@ import {
   type TransactionList as TransactionListData,
 } from "@/services/transaction-service";
 
+type FormTarget =
+  | { kind: "new" }
+  | { kind: "edit"; transaction: Transaction }
+  | { kind: "ocr"; receipt: ReceiptData; draftKey: number }
+  | null;
+
 function hasActiveFilters(filters: Filters): boolean {
   return Boolean(filters.dateFrom || filters.dateTo || filters.type || filters.idCategory !== "");
+}
+
+function matchesFilters(item: Transaction, filters: Filters): boolean {
+  if (filters.dateFrom && item.transaction_date < filters.dateFrom) return false;
+  if (filters.dateTo && item.transaction_date > filters.dateTo) return false;
+  if (filters.type && item.type !== filters.type) return false;
+  if (filters.idCategory !== "" && item.id_category !== filters.idCategory) return false;
+  return true;
+}
+
+function buildTransactionList(items: Transaction[]): TransactionListData {
+  const sorted = [...items].sort(
+    (a, b) =>
+      b.transaction_date.localeCompare(a.transaction_date) || b.id_transaction - a.id_transaction,
+  );
+  let incomeCents = 0;
+  let expenseCents = 0;
+  for (const item of sorted) {
+    const cents = Math.round(Number(item.amount) * 100);
+    if (item.type === "income") incomeCents += cents;
+    else if (item.type === "expense") expenseCents += cents;
+  }
+  return {
+    items: sorted,
+    totals: {
+      income: (incomeCents / 100).toFixed(2),
+      expense: (expenseCents / 100).toFixed(2),
+    },
+    count: sorted.length,
+  };
 }
 
 export default function TransactionsPage() {
@@ -31,13 +69,29 @@ export default function TransactionsPage() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
-  // "new" = insertion form, a Transaction = edit form, null = form closed.
-  const [formTarget, setFormTarget] = useState<"new" | Transaction | null>(null);
+  // Closed, manual insertion, OCR draft verification, or editing an existing transaction.
+  const [formTarget, setFormTarget] = useState<FormTarget>(null);
+  const [showOcrUpload, setShowOcrUpload] = useState(false);
+  const [ocrDraftCounter, setOcrDraftCounter] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [toDelete, setToDelete] = useState<Transaction | null>(null);
   const [lastReconciliation, setLastReconciliation] = useState<Reconciliation | null>(null);
   const [reconciliationNotice, setReconciliationNotice] = useState<string | null>(null);
+  const refreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+    };
+  }, []);
+
+  function scheduleSync() {
+    if (refreshTimerRef.current) clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = setTimeout(() => {
+      setVersion((v) => v + 1);
+    }, 250);
+  }
 
   useEffect(() => {
     let active = true;
@@ -92,11 +146,24 @@ export default function TransactionsPage() {
     setFormError(null);
     try {
       const previousDate =
-        formTarget && formTarget !== "new" ? formTarget.transaction_date : null;
-      if (formTarget && formTarget !== "new") {
-        await transactionService.update(formTarget.id_transaction, input);
+        formTarget?.kind === "edit" ? formTarget.transaction.transaction_date : null;
+      if (formTarget?.kind === "edit") {
+        const updated = await transactionService.update(formTarget.transaction.id_transaction, input);
+        setData((prev) => {
+          if (!prev) return prev;
+          const rest = prev.items.filter((t) => t.id_transaction !== updated.id_transaction);
+          return buildTransactionList(
+            matchesFilters(updated, filters) ? [updated, ...rest] : rest,
+          );
+        });
       } else {
-        await transactionService.create(input);
+        const created = await transactionService.create(input);
+        setData((prev) => {
+          if (!prev) return prev;
+          return buildTransactionList(
+            matchesFilters(created, filters) ? [created, ...prev.items] : prev.items,
+          );
+        });
       }
       setFormTarget(null);
       if (previousDate) {
@@ -105,7 +172,7 @@ export default function TransactionsPage() {
         checkReconciliationNotice(input.transaction_date);
       }
       // CASH FLOW: refresh balance / STS / projections here when the Cash Flow screens exist.
-      setVersion((v) => v + 1);
+      scheduleSync();
     } catch (e) {
       setFormError(errorMessage(e));
     } finally {
@@ -117,12 +184,18 @@ export default function TransactionsPage() {
     if (!toDelete) return;
     setSubmitting(true);
     try {
+      const deletedId = toDelete.id_transaction;
       const deletedDate = toDelete.transaction_date;
-      await transactionService.remove(toDelete.id_transaction);
+      await transactionService.remove(deletedId);
       setToDelete(null);
+      setData((prev) =>
+        prev
+          ? buildTransactionList(prev.items.filter((t) => t.id_transaction !== deletedId))
+          : prev,
+      );
       checkReconciliationNotice(deletedDate);
       // CASH FLOW: refresh balance / STS / projections here when the Cash Flow screens exist.
-      setVersion((v) => v + 1);
+      scheduleSync();
     } catch (e) {
       setError(errorMessage(e));
       setToDelete(null);
@@ -138,27 +211,62 @@ export default function TransactionsPage() {
     <main className={styles.page}>
       <div className={styles.header}>
         <h1>Transazioni</h1>
-        <button
-          type="button"
-          className={styles.button}
-          onClick={() => {
-            setFormError(null);
-            setFormTarget("new");
-          }}
-        >
-          Nuova transazione
-        </button>
+        <div className={styles.inline}>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.secondary}`}
+            onClick={() => {
+              setFormTarget(null);
+              setFormError(null);
+              setShowOcrUpload(true);
+            }}
+          >
+            Carica scontrino (OCR)
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            onClick={() => {
+              setShowOcrUpload(false);
+              setFormError(null);
+              setFormTarget({ kind: "new" });
+            }}
+          >
+            Nuova transazione
+          </button>
+        </div>
       </div>
       <nav className={styles.nav}>
         <Link href="/categories">Gestisci categorie →</Link>
         <Link href="/reconciliation">Riconcilia saldo →</Link>
       </nav>
 
+      {showOcrUpload && (
+        <ReceiptUpload
+          onExtract={(file) => transactionService.extractReceipt(file)}
+          onSuccess={(receipt) => {
+            const nextKey = ocrDraftCounter + 1;
+            setOcrDraftCounter(nextKey);
+            setShowOcrUpload(false);
+            setFormError(null);
+            setFormTarget({ kind: "ocr", receipt, draftKey: nextKey });
+          }}
+          onCancel={() => setShowOcrUpload(false)}
+        />
+      )}
+
       {formTarget && (
         <TransactionForm
-          key={formTarget === "new" ? "new" : formTarget.id_transaction}
+          key={
+            formTarget.kind === "new"
+              ? "new"
+              : formTarget.kind === "edit"
+                ? `edit-${formTarget.transaction.id_transaction}`
+                : `ocr-${formTarget.draftKey}`
+          }
           categories={categories}
-          transaction={formTarget === "new" ? null : formTarget}
+          transaction={formTarget.kind === "edit" ? formTarget.transaction : null}
+          ocrDraft={formTarget.kind === "ocr" ? formTarget.receipt : null}
           submitting={submitting}
           serverError={formError}
           onSubmit={(input) => void handleSubmit(input)}
@@ -201,8 +309,9 @@ export default function TransactionsPage() {
           <TransactionList
             items={data.items}
             onEdit={(transaction) => {
+              setShowOcrUpload(false);
               setFormError(null);
-              setFormTarget(transaction);
+              setFormTarget({ kind: "edit", transaction });
             }}
             onDelete={setToDelete}
           />

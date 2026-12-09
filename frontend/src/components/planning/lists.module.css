@@ -1,0 +1,135 @@
+/* Tables, alert cards and sections of the planning module. */
+
+/* ---- table --------------------------------------------------------------------------- */
+
+.tableCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 940px;
+}
+
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.table td {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-high);
+}
+
+.right {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.rowTitle {
+  font-weight: 600;
+}
+
+.rowSub {
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.rowActions {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}
+
+.empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--text-2);
+}
+
+/* ---- alerts and pending incomes ------------------------------------------------------ */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.alert {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.alertWarn {
+  border-left-color: var(--warn);
+}
+
+.alertCritical {
+  border-left-color: var(--error);
+}
+
+.alertPrimary {
+  border-left-color: var(--primary);
+}
+
+.alertRead {
+  opacity: 0.7;
+}
+
+.alertBody {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.alertMessage {
+  margin: 0;
+  font-weight: 500;
+}
+
+.section {
+  display: grid;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.inline {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
