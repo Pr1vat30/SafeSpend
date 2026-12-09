@@ -5,13 +5,20 @@ import { useState, type FormEvent } from "react";
 import { parseAmount } from "@/components/transactions/format";
 import ui from "@/components/ui/ui.module.css";
 import type { Category } from "@/services/transaction-service";
-import type { AlternativesInput, SimulationContext } from "@/services/simulation-service";
+import { toInput } from "@/components/ui/money";
+import type {
+  AlternativesInput,
+  SimulationContext,
+  WhatIfInput,
+} from "@/services/simulation-service";
 
 import styles from "./simulator.module.css";
 
 interface SimulatorFormProps {
   categories: Category[];
   context: SimulationContext;
+  /** The expense of the What-if simulation just made (UC_RF_PRE_3, step 2). */
+  initial?: WhatIfInput;
   submitting: boolean;
   serverError: string | null;
   onSubmit: (input: AlternativesInput) => void;
@@ -36,13 +43,14 @@ function addDays(iso: string, days: number): string {
     export function SimulatorForm({
                                       categories,
                                       context,
+                                      initial,
                                       submitting,
                                       serverError,
                                       onSubmit,
                                   }: SimulatorFormProps) {
-        const [amount, setAmount] = useState("");
-        const [date, setDate] = useState(context.horizon_start);
-        const [categoryId, setCategoryId] = useState<number | "">("");
+        const [amount, setAmount] = useState(toInput(initial?.amount));
+        const [date, setDate] = useState(initial?.expense_date ?? context.horizon_start);
+        const [categoryId, setCategoryId] = useState<number | "">(initial?.id_category ?? "");
         const [postponeMode, setPostponeMode] = useState<PostponeMode>("income");
         const [postponeDate, setPostponeDate] = useState("");
         const [useInstallments, setUseInstallments] = useState(true);
@@ -102,10 +110,10 @@ function addDays(iso: string, days: number): string {
         return (
             <form className={`${ui.card} ${styles.form}`} onSubmit={handleSubmit} noValidate>
                 <div className={styles.formHead}>
-                    <h2>Parametri della spesa</h2>
+                    <h2>Confronta alternative</h2>
                     <p className={ui.muted}>
-                        L&apos;importo viene confrontato in tre modalità. Nessun dato viene salvato finché non
-                        applichi uno scenario.
+                        La stessa spesa pagata subito, più avanti o a rate. Nessun dato viene salvato finché
+                        non applichi uno scenario.
                     </p>
                 </div>
 

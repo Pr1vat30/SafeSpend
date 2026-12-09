@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 
 import {
   transactionService,
@@ -19,14 +19,28 @@ interface CategoryManagerProps {
 }
 
 export function CategoryManager({ categories, onChanged }: CategoryManagerProps) {
+  const baseId = useId();
   const [name, setName] = useState("");
+  const [createTouched, setCreateTouched] = useState(false);
+  const [createSubmitted, setCreateSubmitted] = useState(false);
   const [type, setType] = useState<CategoryType>("expense");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [editingName, setEditingName] = useState("");
+  const [renameTouched, setRenameTouched] = useState(false);
+  const [renameSubmitted, setRenameSubmitted] = useState(false);
   const [deleting, setDeleting] = useState<Category | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  const rawCreateNameError = name.trim() === "" ? "Il nome della categoria è obbligatorio" : null;
+  const isCreateValid = rawCreateNameError === null;
+  const createNameError = createTouched || createSubmitted ? rawCreateNameError : null;
+
+  const rawRenameError =
+    editingName.trim() === "" ? "Il nome della categoria è obbligatorio" : null;
+  const isRenameValid = rawRenameError === null;
+  const renameError = renameTouched || renameSubmitted ? rawRenameError : null;
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -44,24 +58,24 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
 
   function handleCreate(event: FormEvent) {
     event.preventDefault();
-    if (name.trim() === "") {
-      setError("Il nome della categoria è obbligatorio");
-      return;
-    }
+    setCreateSubmitted(true);
+    if (!isCreateValid) return;
     void run(async () => {
       await transactionService.createCategory(name.trim(), type);
       setName("");
+      setCreateTouched(false);
+      setCreateSubmitted(false);
     });
   }
 
   function handleRename(category: Category) {
-    if (editingName.trim() === "") {
-      setError("Il nome della categoria è obbligatorio");
-      return;
-    }
+    setRenameSubmitted(true);
+    if (!isRenameValid) return;
     void run(async () => {
       await transactionService.renameCategory(category.id_category, editingName.trim());
       setEditingId(null);
+      setRenameTouched(false);
+      setRenameSubmitted(false);
     });
   }
 
@@ -83,7 +97,23 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
         <div className={styles.fields}>
           <label className={styles.field}>
             Nome
-            <input type="text" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
+            <input
+              type="text"
+              value={name}
+              maxLength={100}
+              aria-invalid={createNameError !== null}
+              aria-describedby={createNameError ? `${baseId}-create-name-error` : undefined}
+              onChange={(e) => {
+                setName(e.target.value);
+                if (!createTouched) setCreateTouched(true);
+              }}
+              onBlur={() => setCreateTouched(true)}
+            />
+            {createNameError && (
+              <span id={`${baseId}-create-name-error`} className={styles.error} role="alert">
+                {createNameError}
+              </span>
+            )}
           </label>
           <label className={styles.field}>
             Tipologia
@@ -95,43 +125,68 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
           </label>
         </div>
         <div className={styles.actions}>
-          <button type="submit" className={styles.button} disabled={busy}>
+          <button type="submit" className={styles.button} disabled={busy || !isCreateValid}>
             Crea categoria
           </button>
         </div>
       </form>
 
-      {error && <p className={styles.error}>{error}</p>}
-      {notice && <p className={styles.income}>{notice}</p>}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p className={styles.income} role="status">
+          {notice}
+        </p>
+      )}
 
       <div className={styles.panel}>
         <ul className={styles.list}>
           {categories.map((category) => (
             <li key={category.id_category} className={styles.listItem}>
               {editingId === category.id_category ? (
-                <div className={styles.inline}>
-                  <input
-                    type="text"
-                    value={editingName}
-                    maxLength={100}
-                    aria-label="Nuovo nome"
-                    onChange={(e) => setEditingName(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className={styles.button}
-                    disabled={busy}
-                    onClick={() => handleRename(category)}
-                  >
-                    Salva
-                  </button>
-                  <button
-                    type="button"
-                    className={`${styles.button} ${styles.secondary}`}
-                    onClick={() => setEditingId(null)}
-                  >
-                    Annulla
-                  </button>
+                <div className={styles.field}>
+                  <div className={styles.inline}>
+                    <input
+                      type="text"
+                      value={editingName}
+                      maxLength={100}
+                      aria-label="Nuovo nome"
+                      aria-invalid={renameError !== null}
+                      aria-describedby={renameError ? `${baseId}-rename-name-error` : undefined}
+                      onChange={(e) => {
+                        setEditingName(e.target.value);
+                        if (!renameTouched) setRenameTouched(true);
+                      }}
+                      onBlur={() => setRenameTouched(true)}
+                    />
+                    <button
+                      type="button"
+                      className={styles.button}
+                      disabled={busy || !isRenameValid}
+                      onClick={() => handleRename(category)}
+                    >
+                      Salva
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.button} ${styles.secondary}`}
+                      onClick={() => {
+                        setEditingId(null);
+                        setRenameTouched(false);
+                        setRenameSubmitted(false);
+                      }}
+                    >
+                      Annulla
+                    </button>
+                  </div>
+                  {renameError && (
+                    <span id={`${baseId}-rename-name-error`} className={styles.error} role="alert">
+                      {renameError}
+                    </span>
+                  )}
                 </div>
               ) : (
                 <>
@@ -150,6 +205,8 @@ export function CategoryManager({ categories, onChanged }: CategoryManagerProps)
                         onClick={() => {
                           setEditingId(category.id_category);
                           setEditingName(category.name);
+                          setRenameTouched(false);
+                          setRenameSubmitted(false);
                         }}
                       >
                         Rinomina

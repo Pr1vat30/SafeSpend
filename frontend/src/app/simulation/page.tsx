@@ -1,13 +1,21 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+/**
+ * Simulation section (UI_RC_2, UI_RC_3). First the What-if Simulator (UC_RF_PRE_2): one expense,
+ * projection with and without it. From its outcome the Alternative Simulator (UC_RF_PRE_3) compares
+ * the same expense paid now, later or in installments, and can apply the chosen mode.
+ * Nothing is saved until a mode is applied (RNF_AF_1).
+ */
 
-import { AppShell } from "@/components/shell/AppShell";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+
 import { ApplyDialog } from "@/components/simulator/ApplyDialog";
 import { RunwayChart, type ChartSeries } from "@/components/simulator/RunwayChart";
 import { ScenarioCard } from "@/components/simulator/ScenarioCard";
 import { SimulatorForm } from "@/components/simulator/SimulatorForm";
+import { WhatIfForm } from "@/components/simulator/WhatIfForm";
+import { WhatIfResult } from "@/components/simulator/WhatIfResult";
 import {
   buildScenario,
   MODE_ORDER,
@@ -26,6 +34,8 @@ import {
   type Alternatives,
   type AlternativesInput,
   type SimulationContext,
+  type WhatIfInput,
+  type WhatIfResult as WhatIf,
 } from "@/services/simulation-service";
 import { transactionService, type Category } from "@/services/transaction-service";
 
@@ -37,12 +47,20 @@ const SERIES_COLORS: Record<Scenario["mode"], string> = {
 
 const euro = (amount: number) => formatMoney(amount);
 
-export default function AlternativeSimulatorPage() {
+export default function SimulationPage() {
   const [context, setContext] = useState<SimulationContext | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
+  // What-if Simulator (UC_RF_PRE_2)
+  const [whatIf, setWhatIf] = useState<WhatIf | null>(null);
+  const [simulating, setSimulating] = useState(false);
+  const [whatIfError, setWhatIfError] = useState<string | null>(null);
+  const [comparing, setComparing] = useState(false);
+  const alternativesRef = useRef<HTMLDivElement>(null);
+
+  // Alternative Simulator (UC_RF_PRE_3)
   const [result, setResult] = useState<Alternatives | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -71,6 +89,10 @@ export default function AlternativeSimulatorPage() {
     };
   }, [version]);
 
+  useEffect(() => {
+    if (comparing) alternativesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [comparing]);
+
   const scenarios = useMemo(
     () =>
       result && context
@@ -80,6 +102,30 @@ export default function AlternativeSimulatorPage() {
   );
   const inModeOrder = useMemo(() => sortScenarios(scenarios, "scenario"), [scenarios]);
   const sorted = useMemo(() => sortScenarios(scenarios, sort), [scenarios, sort]);
+
+  async function handleSimulate(input: WhatIfInput) {
+    setSimulating(true);
+    setWhatIfError(null);
+    setAppliedNotice(null);
+    setComparing(false);
+    setResult(null);
+    try {
+      setWhatIf(await simulationService.simulateExpense(input));
+    } catch (e) {
+      setWhatIf(null);
+      setWhatIfError(errorMessage(e));
+    } finally {
+      setSimulating(false);
+    }
+  }
+
+  /** UC_RF_PRE_2, step 9: the scenario is discarded, saved data are unchanged. */
+  function closeSimulation() {
+    setWhatIf(null);
+    setComparing(false);
+    setResult(null);
+    setSubmitError(null);
+  }
 
   async function handleCompare(input: AlternativesInput) {
     setSubmitting(true);
@@ -105,7 +151,7 @@ export default function AlternativeSimulatorPage() {
         name,
       });
       setApplyTarget(null);
-      setResult(null);
+      closeSimulation();
       setAppliedNotice(
         applied.id_recurring_rule !== null
           ? `Piano a rate salvato: prima rata il ${formatDate(applied.payment_date)}. Safe-to-Spend e proiezione sono stati ricalcolati.`
@@ -127,33 +173,19 @@ export default function AlternativeSimulatorPage() {
     balances: scenario.option.projection.daily_balances.map((d) => Number(d.balance)),
     highlight: scenario.mode === result?.best_mode,
   }));
+  const categoryName = whatIf
+    ? (categories.find((c) => c.id_category === whatIf.expense.id_category)?.name ?? null)
+    : null;
 
   return (
-    <AppShell>
+    <div className={styles.page}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>Confronto Scenari a Parità di Spesa</h1>
+          <h1 className={styles.title}>Simulazione</h1>
           <p className={styles.sub}>
-            Confronta la resilienza del tuo portafoglio a seconda della strategia di liquidazione
-            scelta.
+            Prima di comprare, scopri come cambierebbe il tuo saldo e confronta i modi di pagare.
           </p>
         </div>
-        {scenarios.length > 1 && (
-          <label className={styles.sort}>
-            <span className={ui.muted}>Ordinamento per:</span>
-            <select
-              className={ui.select}
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-            >
-              {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
-                <option key={key} value={key}>
-                  {SORT_LABELS[key]}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
       </header>
 
       {loadError && (
@@ -190,91 +222,147 @@ export default function AlternativeSimulatorPage() {
             </p>
           )}
 
-          <SimulatorForm
+          <WhatIfForm
+            key={`whatif-${version}`}
             categories={categories}
             context={context}
+            submitting={simulating}
+            onSubmit={(input) => void handleSimulate(input)}
+          />
+          {whatIfError && (
+            <p className={`${ui.errorBox} ${styles.blockGap}`} role="alert">
+              {whatIfError}
+            </p>
+          )}
+
+          {whatIf && (
+            <WhatIfResult
+              result={whatIf}
+              safetyBuffer={context.safety_buffer}
+              categoryName={categoryName}
+              comparing={comparing}
+              onCompare={() => setComparing(true)}
+              onClose={closeSimulation}
+            />
+          )}
+        </>
+      )}
+
+      {context && whatIf && comparing && (
+        <div ref={alternativesRef} className={styles.alternatives}>
+          {scenarios.length > 1 && (
+            <div className={styles.header}>
+              <h2 className={styles.sectionTitle}>Confronto scenari a parità di spesa</h2>
+              <label className={styles.sort}>
+                <span className={ui.muted}>Ordinamento per:</span>
+                <select
+                  className={ui.select}
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as SortKey)}
+                >
+                  {(Object.keys(SORT_LABELS) as SortKey[]).map((key) => (
+                    <option key={key} value={key}>
+                      {SORT_LABELS[key]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
+
+          <SimulatorForm
+            key={`${whatIf.expense.amount}-${whatIf.expense.expense_date}-${whatIf.expense.id_category}`}
+            categories={categories}
+            context={context}
+            initial={whatIf.expense}
             submitting={submitting}
             serverError={submitError}
             onSubmit={(input) => void handleCompare(input)}
           />
-        </>
-      )}
 
-      {result && context && (
-        <>
-          <section className={styles.grid} aria-label="Scenari a confronto">
-            {sorted.map((scenario) => (
-              <ScenarioCard
-                key={scenario.mode}
-                scenario={scenario}
-                best={scenario.mode === result.best_mode && scenarios.length > 1}
-                euro={euro}
-                safetyBuffer={context.safety_buffer}
-                onApply={(target) => {
-                  setApplyError(null);
-                  setApplyTarget(target);
-                }}
-              />
-            ))}
-          </section>
-
-          <section className={`${ui.card} ${styles.chartCard}`} aria-labelledby="runway-title">
-            <div className={styles.chartHead}>
-              <div>
-                <h2 id="runway-title" className={styles.chartTitle}>
-                  <Icon name="trend" size={18} />
-                  Proiezione Dinamica Cash Runway a {Math.max(dates.length - 1, 0)} Giorni
-                </h2>
-                <p className={styles.sub}>
-                  Evoluzione della liquidità libera sotto le {scenarios.length} opzioni, con la
-                  soglia del Safety Buffer in evidenza.
-                </p>
-              </div>
-              <ul className={styles.legend}>
-                {series.map((s) => (
-                  <li key={s.key}>
-                    <span className={styles.swatch} style={{ background: s.color }} aria-hidden="true" />
-                    {s.label}
-                  </li>
+          {result && (
+            <>
+              <section className={styles.grid} aria-label="Scenari a confronto">
+                {sorted.map((scenario) => (
+                  <ScenarioCard
+                    key={scenario.mode}
+                    scenario={scenario}
+                    best={scenario.mode === result.best_mode && scenarios.length > 1}
+                    euro={euro}
+                    safetyBuffer={context.safety_buffer}
+                    onApply={(target) => {
+                      setApplyError(null);
+                      setApplyTarget(target);
+                    }}
+                  />
                 ))}
-                <li>
-                  <span className={`${styles.swatch} ${styles.swatchDash}`} aria-hidden="true" />
-                  Soglia Buffer ({euro(Number(context.safety_buffer))})
-                </li>
-              </ul>
-            </div>
+              </section>
 
-            <RunwayChart
-              dates={dates}
-              series={series}
-              buffer={Number(context.safety_buffer)}
-              euro={euro}
-            />
-          </section>
-
-          <section className={styles.minGrid} aria-label="Punto minimo di cassa">
-            {MODE_ORDER.map((mode) => inModeOrder.find((s) => s.mode === mode))
-              .filter((s): s is Scenario => s !== undefined)
-              .map((scenario) => (
-                <div key={scenario.mode} className={`${ui.card} ${styles.minCard}`}>
-                  <p className={styles.eyebrow}>Punto minimo di cassa (Scenario {scenario.letter})</p>
-                  <p
-                    className={`${styles.minValue} ${styles.num} ${scenario.bufferGap < 0 ? styles.negative : styles.positive}`}
-                  >
-                    {euro(scenario.minimumBalance)}
-                  </p>
-                  <p className={styles.minNote}>
-                    {scenario.bufferGap < 0
-                      ? `Sotto il buffer di ${euro(Math.abs(scenario.bufferGap))}`
-                      : `Margine sul buffer: ${euro(scenario.bufferGap)}`}{" "}
-                    · {formatDate(scenario.criticalDate)}
-                  </p>
+              <section className={`${ui.card} ${styles.chartCard}`} aria-labelledby="runway-title">
+                <div className={styles.chartHead}>
+                  <div>
+                    <h2 id="runway-title" className={styles.chartTitle}>
+                      <Icon name="trend" size={18} />
+                      Proiezione del saldo a {Math.max(dates.length - 1, 0)} giorni
+                    </h2>
+                    <p className={styles.sub}>
+                      Il saldo previsto con ognuna delle {scenarios.length} modalità, con la soglia
+                      del Safety Buffer in evidenza.
+                    </p>
+                  </div>
+                  <ul className={styles.legend}>
+                    {series.map((s) => (
+                      <li key={s.key}>
+                        <span
+                          className={styles.swatch}
+                          style={{ background: s.color }}
+                          aria-hidden="true"
+                        />
+                        {s.label}
+                      </li>
+                    ))}
+                    <li>
+                      <span className={`${styles.swatch} ${styles.swatchDash}`} aria-hidden="true" />
+                      Soglia Buffer ({euro(Number(context.safety_buffer))})
+                    </li>
+                  </ul>
                 </div>
-              ))}
-          </section>
 
-          <p className={styles.disclaimer}>{result.disclaimer}</p>
-        </>
+                <RunwayChart
+                  dates={dates}
+                  series={series}
+                  buffer={Number(context.safety_buffer)}
+                  euro={euro}
+                />
+              </section>
+
+              <section className={styles.minGrid} aria-label="Punto minimo di cassa">
+                {MODE_ORDER.map((mode) => inModeOrder.find((s) => s.mode === mode))
+                  .filter((s): s is Scenario => s !== undefined)
+                  .map((scenario) => (
+                    <div key={scenario.mode} className={`${ui.card} ${styles.minCard}`}>
+                      <p className={styles.eyebrow}>
+                        Punto minimo di cassa (Scenario {scenario.letter})
+                      </p>
+                      <p
+                        className={`${styles.minValue} ${styles.num} ${scenario.bufferGap < 0 ? styles.negative : styles.positive}`}
+                      >
+                        {euro(scenario.minimumBalance)}
+                      </p>
+                      <p className={styles.minNote}>
+                        {scenario.bufferGap < 0
+                          ? `Sotto il buffer di ${euro(Math.abs(scenario.bufferGap))}`
+                          : `Margine sul buffer: ${euro(scenario.bufferGap)}`}{" "}
+                        · {formatDate(scenario.criticalDate)}
+                      </p>
+                    </div>
+                  ))}
+              </section>
+
+              <p className={styles.disclaimer}>{result.disclaimer}</p>
+            </>
+          )}
+        </div>
       )}
 
       {applyTarget && (
@@ -286,6 +374,6 @@ export default function AlternativeSimulatorPage() {
           onCancel={() => setApplyTarget(null)}
         />
       )}
-    </AppShell>
+    </div>
   );
 }

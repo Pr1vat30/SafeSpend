@@ -94,6 +94,33 @@ async def test_logout_revokes_the_token(api, user):
     assert (await api.get(PROFILE, headers=user["headers"])).status_code == 401
 
 
+async def test_logout_is_saved_in_the_database(api, sql, user):
+    """The revocation is in _user.tokens_valid_after (SDD 4.1), so it survives a restart."""
+    await api.post(LOGOUT, headers=user["headers"])
+
+    rows = await sql("SELECT tokens_valid_after FROM _user WHERE id_user = :id", id=user["id"])
+    assert rows[0][0] is not None
+
+
+async def test_logout_closes_every_session_of_the_user(api, user):
+    login = await api.post(LOGIN, json={"email": user["email"], "password": PASSWORD})
+    other = {"Authorization": f"Bearer {login.json()['data']['access_token']}"}
+
+    await api.post(LOGOUT, headers=user["headers"])
+
+    assert (await api.get(ME, headers=other)).status_code == 401
+
+
+async def test_closed_token_cannot_end_a_later_session(api, user):
+    await api.post(LOGOUT, headers=user["headers"])
+    login = await api.post(LOGIN, json={"email": user["email"], "password": PASSWORD})
+    fresh = {"Authorization": f"Bearer {login.json()['data']['access_token']}"}
+
+    await api.post(LOGOUT, headers=user["headers"])  # old token, already closed
+
+    assert (await api.get(ME, headers=fresh)).status_code == 200
+
+
 async def test_protected_routes_need_a_valid_token(api):
     assert (await api.get(PROFILE)).status_code == 401
     bad = await api.get(PROFILE, headers={"Authorization": "Bearer non-un-token"})

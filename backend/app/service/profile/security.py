@@ -1,14 +1,12 @@
 """Password hashing, JWT handling and logout revocation for SS1 (RNF_SE_1, RF_AUT_3).
 
 Passwords are hashed with Argon2 (salt included in the hash). Access tokens are JWT signed with
-JWT_SECRET_KEY and valid for ACCESS_TOKEN_EXPIRE_MINUTES (60). Each token has a unique id
-(`jti`): at logout that id is added to an in-memory revocation list until the token expires, so
-the token cannot be used again (RF_AUT_3) without adding tables to the data dictionary.
+JWT_SECRET_KEY and valid for ACCESS_TOKEN_EXPIRE_MINUTES (60). Each token carries the instant it
+was issued (`iat`, with sub-second precision). At logout the instant is saved in
+`_user.tokens_valid_after` (SDD §4.1): every token of that user issued before it is rejected,
+also after a restart of the backend, while a new login issues a valid token.
 """
 
-import threading
-import time
-import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -36,7 +34,7 @@ def verify_password(password: str, hashed: str) -> bool:
 @dataclass(frozen=True)
 class TokenClaims:
     id_user: int
-    jti: str
+    issued_at: float  # Unix timestamp, with fractions of a second
     expires_at: float  # Unix timestamp
 
 
@@ -46,8 +44,8 @@ def create_access_token(id_user: int) -> tuple[str, int]:
     now = datetime.now(UTC)
     payload = {
         "sub": str(id_user),
-        "jti": uuid.uuid4().hex,
-        "iat": now,
+        # A float keeps the microseconds: a login in the same second as a logout stays valid.
+        "iat": now.timestamp(),
         "exp": now + timedelta(seconds=expires_in),
     }
     token = jwt.encode(payload, settings.JWT_SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
@@ -55,48 +53,22 @@ def create_access_token(id_user: int) -> tuple[str, int]:
 
 
 def decode_access_token(token: str) -> TokenClaims | None:
-    """Returns the claims of a valid, unexpired and not revoked token, otherwise None."""
+    """Returns the claims of a token with a valid signature that has not expired, otherwise None.
+
+    Whether the token was closed by a logout depends on the user: see `is_revoked`.
+    """
     try:
         payload = jwt.decode(
             token,
             settings.JWT_SECRET_KEY,
             algorithms=[settings.JWT_ALGORITHM],
-            options={"require": ["sub", "exp", "jti"]},
+            options={"require": ["sub", "iat", "exp"]},
         )
-        claims = TokenClaims(int(payload["sub"]), str(payload["jti"]), float(payload["exp"]))
+        return TokenClaims(int(payload["sub"]), float(payload["iat"]), float(payload["exp"]))
     except (jwt.PyJWTError, ValueError, TypeError):
         return None
-    if revoked_tokens.is_revoked(claims.jti):
-        return None
-    return claims
 
 
-class RevokedTokens:
-    """Ids of the tokens closed by logout, kept only until their natural expiry.
-
-    SafeSpend runs as a single backend instance (modular monolith, RNF_SCA_1), so the list lives
-    in the process memory. If the backend restarts the list is empty: a token closed before the
-    restart would be accepted again until it expires (at most 60 minutes). The frontend deletes
-    the token at logout in any case.
-    """
-
-    def __init__(self) -> None:
-        self._expiry_by_jti: dict[str, float] = {}
-        self._lock = threading.Lock()
-
-    def revoke(self, jti: str, expires_at: float) -> None:
-        with self._lock:
-            self._purge_expired()
-            self._expiry_by_jti[jti] = expires_at
-
-    def is_revoked(self, jti: str) -> bool:
-        with self._lock:
-            return jti in self._expiry_by_jti
-
-    def _purge_expired(self) -> None:
-        now = time.time()
-        for jti in [j for j, exp in self._expiry_by_jti.items() if exp <= now]:
-            del self._expiry_by_jti[jti]
-
-
-revoked_tokens = RevokedTokens()
+def is_revoked(claims: TokenClaims, tokens_valid_after: datetime | None) -> bool:
+    """True if the token was issued before the user's last logout (RF_AUT_3)."""
+    return tokens_valid_after is not None and claims.issued_at < tokens_valid_after.timestamp()

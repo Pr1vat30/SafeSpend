@@ -1,4 +1,4 @@
-﻿.header {
+.header {
  display: flex;
  align-items: flex-start;
  justify-content: space-between;
@@ -73,7 +73,7 @@
 
 .context > div {
  padding: 12px 14px;
- background: var(--s1);
+ background: var(--surface);
  border: 1px solid var(--border);
  border-radius: 8px;
 }
@@ -186,7 +186,7 @@
  text-transform: uppercase;
  color: var(--text-2);
  padding: 3px 8px;
- background: var(--s3);
+ background: var(--surface-highest);
  border-radius: 6px;
 }
 
@@ -213,7 +213,7 @@
  flex-direction: column;
  margin: 0;
  padding: 4px 12px;
- background: var(--s0);
+ background: var(--surface-lowest);
  border: 1px solid var(--border);
  border-radius: 8px;
 }
@@ -261,7 +261,7 @@
  flex-direction: column;
  gap: 6px;
  padding: 12px;
- background: var(--s0);
+ background: var(--surface-lowest);
  border: 1px solid var(--border);
  border-radius: 8px;
  font-size: 12.5px;
@@ -287,8 +287,12 @@
  color: var(--success);
 }
 
-.stress_primary .stressLevel {
- color: var(--primary);
+.stress_warning {
+ border-color: rgba(251, 191, 36, 0.4);
+}
+
+.stress_warning .stressLevel {
+ color: var(--warn);
 }
 
 .stress_danger {
@@ -367,7 +371,7 @@
  position: relative;
  min-width: 640px;
  padding: 8px;
- background: var(--s0);
+ background: var(--surface-lowest);
  border: 1px solid var(--border);
  border-radius: 8px;
 }
@@ -396,7 +400,7 @@
  z-index: 1;
  min-width: 190px;
  padding: 10px 12px;
- background: var(--s2);
+ background: var(--surface-high);
  border: 1px solid var(--border);
  border-radius: 8px;
  font-size: 12px;
@@ -452,7 +456,7 @@
  flex-direction: column;
  margin: 0;
  padding: 4px 12px;
- background: var(--s0);
+ background: var(--surface-lowest);
  border: 1px solid var(--border);
  border-radius: 8px;
  font-size: 13px;
@@ -487,4 +491,119 @@
  .span2 {
    grid-column: auto;
  }
+}
+
+/* What-if Simulator outcome (UC_RF_PRE_2, step 7) */
+.page {
+ display: flex;
+ flex-direction: column;
+ max-width: 1120px;
+}
+
+.whatIf {
+ display: flex;
+ flex-direction: column;
+ gap: 16px;
+ margin: 0 0 24px;
+}
+
+.whatIfHead {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ flex-wrap: wrap;
+ gap: 12px;
+}
+
+/* Risk level: colour plus label (RF_PRE_4, RNF_USA_1) */
+.risk {
+ display: inline-flex;
+ align-items: center;
+ gap: 8px;
+ padding: 4px 12px;
+ border: 1px solid currentColor;
+ border-radius: 999px;
+ font-size: 13px;
+ font-weight: 600;
+}
+
+.riskDot {
+ width: 8px;
+ height: 8px;
+ border-radius: 50%;
+ background: currentColor;
+}
+
+.riskSuccess {
+ color: var(--success);
+}
+
+.riskWarning {
+ color: var(--warn);
+}
+
+.riskDanger {
+ color: #f87171;
+}
+
+.riskText {
+ margin: 0;
+ color: var(--text-2);
+ font-size: 13px;
+}
+
+.outcome {
+ display: grid;
+ grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+ gap: 12px;
+ margin: 0;
+}
+
+.outcome > div {
+ padding: 12px 14px;
+ background: var(--surface-lowest);
+ border: 1px solid var(--border);
+ border-radius: 8px;
+}
+
+.outcome dt {
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+.outcome dd {
+ margin: 2px 0 0;
+ font-size: 18px;
+ font-weight: 600;
+}
+
+.outcomeNote {
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+.chartNote {
+ margin: 8px 0 0;
+ font-size: 12px;
+ color: var(--text-2);
+}
+
+.whatIfActions {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ gap: 12px;
+}
+
+.sectionTitle {
+ margin: 8px 0 4px;
+ font-size: 20px;
+}
+
+.blockGap {
+ margin: -8px 0 24px;
+}
+
+.alternatives {
+ scroll-margin-top: 16px;
 }

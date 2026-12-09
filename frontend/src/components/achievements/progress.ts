@@ -20,7 +20,9 @@ export function formatCount(value: number, unit: Unit | null): string {
 }
 
 export function percent(achievement: Achievement): number {
-  return Math.round((achievement.progress_current / achievement.progress_target) * 100);
+  return Math.round(
+    (achievement.progress_current / achievement.progress_target) * 100,
+  );
 }
 
 export function iconFor(achievement: Achievement): IconName {

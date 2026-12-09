@@ -1,0 +1,176 @@
+/* Chat of RF_PRE_5 (mock-up UI_RC_5). Tokens come from .screen in frame.module.css. */
+
+.chat {
+  display: grid;
+  gap: 20px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.privacy {
+  font-size: 12px;
+  max-width: 640px;
+}
+
+.suggestions {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.suggestion {
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  cursor: pointer;
+}
+
+.suggestion:hover:not(:disabled) {
+  background: var(--surface-high);
+  border-color: var(--primary);
+}
+
+.messages {
+  display: grid;
+  gap: 16px;
+}
+
+.question {
+  justify-self: end;
+  max-width: min(640px, 85%);
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #09090b;
+  white-space: pre-wrap;
+}
+
+.reply {
+  justify-self: start;
+  max-width: min(760px, 100%);
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.reply > :first-child {
+  justify-self: start;
+}
+
+.replyText {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.values {
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-lowest);
+}
+
+.valueList {
+  margin: 8px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.valueRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.valueRow dt {
+  color: var(--text-2);
+}
+
+.valueRow dd {
+  margin: 0;
+  text-align: right;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.pending {
+  margin: 0;
+}
+
+.consent {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.consent p {
+  margin: 0;
+}
+
+.composer {
+  position: sticky;
+  bottom: 16px;
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.input {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-lowest);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.composerFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.counter {
+  font-size: 12px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

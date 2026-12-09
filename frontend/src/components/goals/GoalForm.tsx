@@ -29,17 +29,29 @@ function tomorrowIso(today: string): string {
   return `${date.getFullYear()}-${month}-${day}`;
 }
 
-export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCancelEdit }: GoalFormProps) {
+export function GoalForm({
+  goal = null,
+  submitting,
+  serverError,
+  onSubmit,
+  onCancelEdit,
+}: GoalFormProps) {
   const [today] = useState(todayIso);
   const [name, setName] = useState(goal?.name ?? "");
   const [target, setTarget] = useState(goal?.target_amount ?? "");
   const [deadline, setDeadline] = useState(goal?.deadline ?? "");
-  const [frequency, setFrequency] = useState<GoalFrequency>(goal?.installment_frequency ?? "monthly");
-  const [installment, setInstallment] = useState(goal?.installment_amount ?? "");
+  const [frequency, setFrequency] = useState<GoalFrequency>(
+    goal?.installment_frequency ?? "monthly",
+  );
+  const [installment, setInstallment] = useState(
+    goal?.installment_amount ?? "",
+  );
   const [error, setError] = useState<string | null>(null);
 
   const parsedInstallment = parseAmount(installment);
-  const impact = parsedInstallment ? dailyImpact(Number(parsedInstallment), frequency) : null;
+  const impact = parsedInstallment
+    ? dailyImpact(Number(parsedInstallment), frequency)
+    : null;
 
   function reset() {
     setName(goal?.name ?? "");
@@ -59,7 +71,9 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
       return;
     }
     if (parsedTarget === null) {
-      setError("Inserisci un importo da raggiungere maggiore di zero, con al massimo due decimali");
+      setError(
+        "Inserisci un importo da raggiungere maggiore di zero, con al massimo due decimali",
+      );
       return;
     }
     if (!deadline || deadline <= today) {
@@ -67,7 +81,9 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
       return;
     }
     if (parsedInstallment === null) {
-      setError("Inserisci un accantonamento maggiore di zero, con al massimo due decimali");
+      setError(
+        "Inserisci un accantonamento maggiore di zero, con al massimo due decimali",
+      );
       return;
     }
     if (Number(parsedInstallment) > Number(parsedTarget)) {
@@ -87,16 +103,19 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
   const shownError = error ?? serverError;
 
   return (
-    <form className={`${ui.card} ${styles.form}`} onSubmit={handleSubmit} noValidate>
-
-
-
+    <form
+      className={`${ui.card} ${styles.form}`}
+      onSubmit={handleSubmit}
+      noValidate
+    >
       <div className={styles.formHead}>
         <span className={styles.formIcon} aria-hidden="true">
           <Icon name={goal ? "target" : "plus"} size={18} />
         </span>
         <div>
-          <h2>{goal ? "Modifica obiettivo" : "Nuovo Obiettivo di Risparmio"}</h2>
+          <h2>
+            {goal ? "Modifica obiettivo" : "Nuovo Obiettivo di Risparmio"}
+          </h2>
           <p>Allocazione vincolata su base ricorrente</p>
         </div>
       </div>
@@ -130,7 +149,7 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
               onChange={(e) => setTarget(e.target.value)}
             />
           </span>
-       </label>
+        </label>
         <label className={ui.field}>
           <span className={ui.label}>Data desiderata</span>
           <input
@@ -158,14 +177,15 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
               <span>{FREQUENCY_LABELS[value]}</span>
             </label>
           ))}
-       </div>
+        </div>
       </fieldset>
 
       <label className={ui.field}>
         <span className={styles.labelRow}>
           <span className={ui.label}>Quota singola</span>
           <span className={styles.impact} aria-live="polite">
-            {impact !== null && `Impatto Safe-to-Spend: −${formatMoney(impact)}/giorno`}
+            {impact !== null &&
+              `Impatto Safe-to-Spend: −${formatMoney(impact)}/giorno`}
           </span>
         </span>
         <span className={styles.affix}>
@@ -186,9 +206,9 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
         <Icon name="lock" size={16} />
         <div>
           <p className={styles.protectTitle}>Protezione Safe-to-Spend</p>
-         <p className={styles.protectText}>
-            Sempre attiva: la quota viene esclusa dal budget giornaliero spendibile, nel rispetto
-            del Safety Buffer.
+          <p className={styles.protectText}>
+            Sempre attiva: la quota viene esclusa dal budget giornaliero
+            spendibile, nel rispetto del Safety Buffer.
           </p>
         </div>
         <span className={styles.switch} role="img" aria-label="Attiva">
@@ -203,9 +223,17 @@ export function GoalForm({ goal = null, submitting, serverError, onSubmit, onCan
       )}
 
       <div className={styles.formActions}>
-        <button type="submit" className={`${ui.button} ${ui.primary}`} disabled={submitting}>
+        <button
+          type="submit"
+          className={`${ui.button} ${ui.primary}`}
+          disabled={submitting}
+        >
           <Icon name="flag" size={16} />
-          {submitting ? "Salvataggio…" : goal ? "Salva modifiche" : "Crea Obiettivo"}
+          {submitting
+            ? "Salvataggio…"
+            : goal
+              ? "Salva modifiche"
+              : "Crea Obiettivo"}
         </button>
         <button
           type="button"
