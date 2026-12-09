@@ -45,6 +45,15 @@ Test frames
   TF21 past month: empty, nothing read [single]
   TF22 projection not available [error]: movements still shown, with the reason
   TF23 no financial profile: default horizon of 30 days [single]
+  Boundary frames (Boundary Value Analysis)
+  TF24 horizon of 90 days (maximum of RF_CF_5): ends on 28 February 2027
+  TF25 month of the next year inside the horizon
+  TF26 horizon from the first day of the month: the last day is excluded
+  TF27 today is the last day of the month
+  TF28 month out of range [error]
+
+The test cases of the TCS (TC_2.2.x, derived from the Category Partition of the Test Plan) are in
+tests/category_partition/test_calendar_service.py.
 """
 
 from calendar import monthrange
@@ -380,3 +389,65 @@ async def test_tf23_get_calendar_without_a_profile_uses_the_default_horizon_of_3
     assert calendar.horizon_end == date(2026, 12, 29)
     assert [d.date for d in calendar.days] == [date(2026, 12, 10), date(2026, 12, 20)]
     assert calendar.forecast_unavailable_reason == reason
+
+
+async def test_tf24_get_calendar_with_a_horizon_of_90_days():
+    today = date(2026, 12, 1)
+    stubs = Stubs(
+        rules=[rule()], horizon_days=90, daily_balances=balances(today, *(["700.00"] * 90))
+    )
+    february = await stubs.service.get_calendar(user_id=1, year=2027, month=2, as_of=today)
+
+    assert (february.horizon_start, february.horizon_end) == (today, date(2027, 2, 28))
+    assert [d.date for d in february.days] == [date(2027, 2, 10)]
+    assert [b.date for b in february.daily_balances] == [date(2027, 2, d) for d in range(1, 29)]
+
+
+async def test_tf25_get_calendar_of_a_month_of_the_next_year():
+    stubs = Stubs(
+        rules=[rule()],
+        planned=[planned(planned_date=date(2027, 1, 15))],
+        daily_balances=balances(AS_OF, *(["500.00"] * 60)),
+    )
+    january = await stubs.service.get_calendar(user_id=1, year=2027, month=1, as_of=AS_OF)
+
+    assert january.month == "2027-01"
+    assert january.horizon_end == date(2027, 1, 28)
+    assert [d.date for d in january.days] == [date(2027, 1, 10), date(2027, 1, 15)]
+    assert stubs.planned.calls == [(1, date(2027, 1, 1), date(2027, 1, 28))]
+
+
+async def test_tf26_get_calendar_from_the_first_day_excludes_the_last_day():
+    today = date(2026, 12, 1)  # 30 days: from 1 to 30 December
+    stubs = Stubs(
+        rules=[rule(first_occurrence_date=date(2026, 11, 30))],
+        planned=[planned(planned_date=date(2026, 12, 31))],
+        horizon_days=30,
+        daily_balances=balances(today, *(["500.00"] * 30)),
+    )
+    calendar = await december(stubs, as_of=today)
+
+    assert calendar.horizon_end == date(2026, 12, 30)
+    assert [d.date for d in calendar.days] == [date(2026, 12, 30)]
+    assert len(calendar.daily_balances) == 30
+
+
+async def test_tf27_get_calendar_when_today_is_the_last_day_of_the_month():
+    stubs = Stubs(
+        rules=[rule(first_occurrence_date=date(2026, 10, 30))],
+        planned=[planned(planned_date=date(2026, 11, 29))],  # yesterday: not shown
+        daily_balances=balances(AS_OF, *(["500.00"] * 60)),
+    )
+    november = await stubs.service.get_calendar(user_id=1, year=2026, month=11, as_of=AS_OF)
+
+    assert [d.date for d in november.days] == [AS_OF]
+    assert [b.date for b in november.daily_balances] == [AS_OF]
+    assert stubs.planned.calls == [(1, AS_OF, AS_OF)]
+
+
+async def test_tf28_get_calendar_of_a_month_out_of_range():
+    stubs = Stubs(rules=[rule()], planned=[planned()])
+
+    with pytest.raises(ValueError):
+        await stubs.service.get_calendar(user_id=1, year=2026, month=13, as_of=AS_OF)
+    assert not stubs.read_movements

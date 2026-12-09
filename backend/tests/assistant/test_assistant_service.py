@@ -28,6 +28,12 @@ Test frames
   TF12 model down and engine not available → message only
   TF13 calls, engine not available → error sent to the model
   TF14 repeated calls → values box without duplicates
+  TF15 exactly MAX_FUNCTION_ROUNDS rounds of calls, then the answer (boundary)
+  TF16 results with errors only: numbers of the text are not verified
+  TF17-19 disclaimer (RNF_USA_6) in the outcomes out_of_scope, unverified, unavailable
+
+The test cases of the TCS (TC_7.1.x, derived from the Category Partition of the Test Plan) are in
+tests/category_partition/test_assistant_service.py.
 """
 
 import pytest
@@ -178,3 +184,39 @@ async def test_tf14_values_of_repeated_calls_are_not_duplicated():
     reply = await ask(service(model))
     labels = [v.label for v in reply.values]
     assert len(labels) == len(set(labels))
+
+
+async def test_tf15_exactly_max_function_rounds_then_the_answer():
+    data = ScenarioData()
+    model = FakeModel(
+        *[calls((GET_SITUATION, {}))] * MAX_FUNCTION_ROUNDS,
+        text("Il tuo Safe-to-Spend è 480,00 €."),
+    )
+    reply = await ask(service(model, data))
+
+    assert reply.outcome == "answer"
+    assert len(data.calls) == MAX_FUNCTION_ROUNDS
+
+
+async def test_tf16_results_with_errors_do_not_verify_the_numbers():
+    model = FakeModel(calls((SIMULATE_EXPENSE, {"amount": -600})), text("Ti resterebbero 600 €."))
+    reply = await ask(service(model))
+
+    assert "error" in model.sent[1][0].payload
+    assert (reply.outcome, reply.text) == ("unverified", msg.UNVERIFIED)
+
+
+@pytest.mark.parametrize(
+    ("model", "outcome"),
+    [
+        (FakeModel(text(msg.OUT_OF_SCOPE_MARKER)), "out_of_scope"),
+        (FakeModel(text("Ti restano 999 €.")), "unverified"),
+        (FakeModel(ModelUnavailableError("503")), "unavailable"),
+    ],
+    ids=["TF17-out-of-scope", "TF18-unverified", "TF19-unavailable"],
+)
+async def test_disclaimer_in_every_outcome(model, outcome):
+    reply = await ask(service(model))
+
+    assert reply.outcome == outcome
+    assert reply.disclaimer == msg.DISCLAIMER

@@ -17,6 +17,11 @@ Environment
   engine          available | not available yet [single] | rejects the arguments [single]
 
 Test frames (id → test): see the `ids` of each parametrized test and the TF numbers below.
+Further frames: TF30 amount not finite ("Infinity") [error], TF31 decimal comma ("600,50"),
+TF32 empty expense_date → today.
+
+The test cases of the TCS (TC_7.2.x, derived from the Category Partition of the Test Plan) are in
+tests/category_partition/test_assistant_tools.py.
 """
 
 from datetime import date
@@ -105,7 +110,7 @@ async def test_valid_amounts_reach_the_engine(amount, expected):
     ],
     ids=[
         "TF06-missing",
-        "TF07-nan",
+        "TF07-not-a-number",
         "TF08-bool",
         "TF09-zero",
         "TF10-negative",
@@ -236,3 +241,25 @@ async def test_tf28_engine_errors_are_returned_to_the_model():
 async def test_tf29_current_situation_only_when_the_engine_answers():
     assert await tools(UnavailableData()).current_situation() is None
     assert (await tools().current_situation()).payload["risk_level"] == "Sostenibile"
+
+
+async def test_tf30_amount_not_finite_is_returned_to_the_model():
+    data = ScenarioData()
+    result = await run(SIMULATE_EXPENSE, data, amount="Infinity")
+
+    assert result.payload == {"error": msg.AMOUNT_INVALID}
+    assert data.calls == []
+
+
+async def test_tf31_amount_with_a_decimal_comma():
+    data = ScenarioData()
+    await run(SIMULATE_EXPENSE, data, amount="600,50", expense_date="2026-12-01")
+
+    assert data.calls[0][3:] == (Decimal("600.50"), date(2026, 12, 1))
+
+
+async def test_tf32_empty_date_means_today():
+    data = ScenarioData()
+    await run(SIMULATE_EXPENSE, data, amount=600, expense_date="")
+
+    assert data.calls[0][4] == TODAY

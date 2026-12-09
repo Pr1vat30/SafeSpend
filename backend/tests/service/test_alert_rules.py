@@ -50,10 +50,12 @@ def test_format_day():
 # -- (a) risk level -----------------------------------------------------------------------
 
 
+# TC_6.1.1 - TF01
 def test_risk_sustainable_gives_no_alert():
     assert risk_message(projection(), [], TODAY) is None
 
 
+# TC_6.1.2 - TF02
 def test_risk_attention_scenario_sc_rf_cg_3():
     """Chiara: the 480 € car insurance of the 23rd takes the balance to 150 €."""
     insurance = UpcomingExpense("Assicurazione auto", Decimal("480"), date(2026, 11, 23))
@@ -64,6 +66,7 @@ def test_risk_attention_scenario_sc_rf_cg_3():
     )
 
 
+# TC_6.1.3 - TF03
 def test_risk_critical_names_the_biggest_expense_and_no_buffer():
     rent = UpcomingExpense("Affitto", Decimal("650"), date(2026, 11, 23))
     gym = UpcomingExpense("Palestra", Decimal("40"), date(2026, 11, 23))
@@ -71,6 +74,7 @@ def test_risk_critical_names_the_biggest_expense_and_no_buffer():
     assert message == "«Affitto» di 650 € del 23 porta il saldo a −250 €"
 
 
+# TC_6.1.4 - TF04
 def test_risk_without_expense_on_critical_date():
     message = risk_message(projection("Attenzione", "150"), [], TODAY)
     assert message == "Il 23 il saldo previsto scende a 150 €, sotto il tuo Safety Buffer di 200 €"
@@ -83,20 +87,28 @@ def expense(day, amount="100", name="Bolletta"):
     return UpcomingExpense(name, Decimal(amount), day)
 
 
-def test_impending_today_and_on_day_3_are_included():
+# TC_6.2.1 - TF01: spesa oggi
+def test_impending_today_is_included():
+    assert impending_message(projection(daily="20"), [expense(TODAY)], TODAY) is not None
+
+
+# TC_6.2.2 - TF02: spesa al 3 giorno
+def test_impending_on_day_3_is_included():
     p = projection(daily="20")
-    assert impending_message(p, [expense(TODAY)], TODAY) is not None
     assert impending_message(p, [expense(date(2026, 11, 23))], TODAY) is not None
 
 
+# TC_6.2.3 - TF03: spesa al 4 giorno
 def test_impending_on_day_4_is_excluded():
     assert impending_message(projection(), [expense(date(2026, 11, 24))], TODAY) is None
 
 
+# TC_6.2.4 - TF04: uguale allo STS giornaliero
 def test_impending_equal_to_daily_sts_is_excluded():
     assert impending_message(projection(daily="100"), [expense(TODAY, "100")], TODAY) is None
 
 
+# TC_6.2.5 - TF05: messaggio e conteggio altre uscite
 def test_impending_message_and_count_of_others():
     upcoming = [
         expense(date(2026, 11, 22), "650", "Affitto"),
@@ -114,34 +126,48 @@ def test_impending_message_and_count_of_others():
 # -- (c) STS drop -------------------------------------------------------------------------
 
 
+# TC_6.3.6 - TF06
 def test_sts_drop_scenario_sc_rf_cf_4():
     """Marco: daily STS from 5,68 € to 3,32 € after a 45 € book (−41.5%)."""
     message = sts_drop_message(Decimal("5.68"), Decimal("3.32"))
     assert message == "Il tuo STS giornaliero è sceso da 5,68 € a 3,32 €"
 
 
+# TC_6.3.4 - TF04
 def test_sts_drop_of_exactly_30_percent_is_not_enough():
     assert sts_drop_message(Decimal("10.00"), Decimal("7.00")) is None
 
 
+# TC_6.3.5 - TF05
 def test_sts_drop_just_over_30_percent():
     assert sts_drop_message(Decimal("10.00"), Decimal("6.99")) is not None
 
 
-def test_sts_increase_or_missing_previous_value():
-    assert sts_drop_message(Decimal("5.00"), Decimal("8.00")) is None
+# TC_6.3.1 - TF01
+def test_sts_missing_previous_value():
     assert sts_drop_message(None, Decimal("3.00")) is None
+
+
+# TC_6.3.2 - TF02
+def test_sts_previous_zero():
     assert sts_drop_message(Decimal("0.00"), Decimal("0.00")) is None
+
+
+# TC_6.3.3 - TF03
+def test_sts_increase():
+    assert sts_drop_message(Decimal("5.00"), Decimal("8.00")) is None
 
 
 # -- all together -------------------------------------------------------------------------
 
 
+# TC_6.4.1 - TF01
 def test_evaluate_returns_every_type():
     result = evaluate(projection(), [], None, TODAY)
     assert result == {"risk_level": None, "impending_expense": None, "sts_drop": None}
 
 
+# TC_6.4.2 - TF02
 def test_evaluate_uses_expenses_on_the_critical_date_for_the_risk():
     insurance = UpcomingExpense("Assicurazione auto", Decimal("480"), date(2026, 11, 23))
     other_day = UpcomingExpense("Cena", Decimal("70"), date(2026, 11, 21))
