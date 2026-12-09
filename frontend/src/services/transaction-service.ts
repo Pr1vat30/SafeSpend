@@ -3,10 +3,14 @@
  * (`/transactions` and `/categories`), so components never build URLs themselves.
  */
 
-import { apiFetch } from "@/lib/api-client";
+import { ApiError, apiFetch } from "@/lib/api-client";
+import { config } from "@/lib/config";
+import type { APIResponse } from "@/types/api";
 
 export type TransactionType = "income" | "expense";
 export type CategoryType = TransactionType | "both";
+export type TransactionOrigin = "manual" | "ocr";
+export type OcrField = "amount" | "transaction_date" | "description";
 
 export interface Category {
   id_category: number;
@@ -35,6 +39,17 @@ export interface TransactionInput {
   transaction_date: string;
   id_category: number;
   description: string | null;
+  origin?: TransactionOrigin;
+}
+
+export interface ReceiptData {
+  type: "expense";
+  amount: string | null;
+  transaction_date: string | null;
+  description: string | null;
+  suggested_category_name: string;
+  confidence: number;
+  fields_to_check: OcrField[];
 }
 
 export interface TransactionFilters {
@@ -161,5 +176,25 @@ export const transactionService = {
 
   reconcileBalance(input: ReconciliationInput): Promise<Reconciliation> {
     return apiFetch<Reconciliation>("/reconciliations", json("POST", input));
+  },
+
+  async extractReceipt(file: File): Promise<ReceiptData> {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await fetch(`${config.apiUrl}${config.apiPrefix}/transactions/ocr`, {
+      method: "POST",
+      headers: authHeaders(),
+      body: formData,
+    });
+    let body: APIResponse<ReceiptData> | null = null;
+    try {
+      body = (await response.json()) as APIResponse<ReceiptData>;
+    } catch {
+      body = null;
+    }
+    if (!response.ok || !body?.success) {
+      throw new ApiError(body?.error ?? response.statusText, response.status);
+    }
+    return body.data as ReceiptData;
   },
 };

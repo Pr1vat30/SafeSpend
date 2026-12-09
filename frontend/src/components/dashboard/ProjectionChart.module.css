@@ -1,0 +1,33 @@
+.chart { --gutter: clamp(3.75rem, 7vw, 6.25rem); min-width: 0; }
+.header, .legend, .legend span, .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.header { justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.header p, .detail p { margin: 6px 0 0; font-size: 13px; }
+.chart strong { color: var(--text); }
+.legend { color: #b4b4bd; font-size: 12px; gap: 16px; }
+.legend span { gap: 6px; }
+.sample, .dashed { width: 18px; border-top: 2px solid var(--primary); }
+.dashed { border-top: 1.5px dashed var(--text-2); }
+.plot { position: relative; margin-inline: var(--gutter) 8px; height: clamp(215px, 23vw, 295px); }
+.plot svg { display: block; width: 100%; height: 100%; }
+.plot rect { cursor: pointer; }
+.tick, .minimum, .dot { position: absolute; pointer-events: none; }
+.tick { right: calc(100% + 8px); transform: translateY(-50%); white-space: nowrap; color: #b4b4bd; font-size: 11px; }
+.minimum::before {
+  content: ""; position: absolute; width: 8px; height: 8px; background: var(--text);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.left, .right { position: absolute; top: 8px; padding: 3px 6px; border-radius: 4px; border: 1px solid #343438; white-space: nowrap; font-size: 11px; background: #18181b; }
+.left { right: 0; } .right { left: 0; }
+.dot { width: 13px; height: 13px; border: 2px solid var(--primary); border-radius: 50%; transform: translate(-50%, -50%); }
+.axis { display: flex; justify-content: space-between; margin: 4px 8px 0 var(--gutter); color: var(--text-2); font-size: 11px; }
+.controls { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 14px; font-size: 13px; color: #d4d4d8; }
+.chart button, .chart select { border: 1px solid #414146; border-radius: 6px; background: #18181b; color: var(--text); font: inherit; padding: 6px 9px; cursor: pointer; }
+.controls button { margin-left: auto; }
+.detail { margin-top: 15px; border-top: 1px solid var(--border); padding-top: 14px; }
+.detail h3 { margin: 0; font-size: 14px; }
+.detail ul { list-style: none; padding: 0; }
+.detail li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13px; }
+@media (max-width: 600px) {
+  .controls button { margin-left: 0; }
+  .axis time:nth-child(2):not(:last-child) { display: none; }
+}

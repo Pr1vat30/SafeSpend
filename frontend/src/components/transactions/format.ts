@@ -2,10 +2,30 @@
 
 import type { CategoryType, TransactionType } from "@/services/transaction-service";
 
-const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+// RNF_IN_4: 1.234,56 €. "always" forces the thousands separator, which it-IT omits by default
+// for four-digit amounts (1650,00 € instead of 1.650,00 €).
+const euro = new Intl.NumberFormat("it-IT", {
+  style: "currency",
+  currency: "EUR",
+  useGrouping: "always",
+});
 
 export function formatEuro(amount: string | number): string {
   return euro.format(Number(amount));
+}
+
+/** RNF_IN_4: Italian decimal number with comma, e.g. 81,5 (percentages, file sizes). */
+export function formatDecimal(value: number, fractionDigits = 1): string {
+  return new Intl.NumberFormat("it-IT", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+    useGrouping: "always",
+  }).format(value);
+}
+
+/** Amount for an editable input field, with the Italian decimal comma: "34.90" → "34,90". */
+export function toAmountInput(amount: string): string {
+  return amount.replace(".", ",");
 }
 
 export function formatDate(isoDate: string): string {
