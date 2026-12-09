@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1247 1247" width="1247" height="1247" role="img" aria-labelledby="sd-uc-rf-cg-3-title sd-uc-rf-cg-3-desc">
+<title id="sd-uc-rf-cg-3-title">SD_UC_RF_CG_3</title>
+<desc id="sd-uc-rf-cg-3-desc">Sequence diagram del caso d'uso: messaggi numerati tra Boundary, Control ed Entity.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="520.63" y="569" width="334.0" height="121" rx="2" fill="none" stroke="#1F4E60" stroke-width="1"/>
+<line x1="520.63" y1="624" x2="854.63" y2="624" stroke="#1F4E60" stroke-dasharray="6,4"/>
+<rect x="498.63" y="537" width="394.0" height="165" rx="2" fill="none" stroke="#1F4E60" stroke-width="1"/>
+<rect x="235.75" y="166" width="682.88" height="588" rx="2" fill="none" stroke="#1F4E60" stroke-width="1"/>
+<line x1="235.75" y1="291" x2="918.63" y2="291" stroke="#1F4E60" stroke-dasharray="6,4"/>
+<rect x="512.63" y="958" width="673.89" height="195" rx="2" fill="none" stroke="#1F4E60" stroke-width="1"/>
+<line x1="104.0" y1="86" x2="104.0" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="252.75" y1="76" x2="252.75" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="396.25" y1="76" x2="396.25" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="529.63" y1="76" x2="529.63" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="725.63" y1="76" x2="725.63" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="837.63" y1="76" x2="837.63" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="952.27" y1="76" x2="952.27" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<line x1="1158.77" y1="86" x2="1158.77" y2="1171" stroke="#54A2C3" stroke-dasharray="4,4"/>
+<path d="M104.0,121 L247.75,121" fill="none" stroke="#2F6F8A" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M257.75,148 L391.25,148" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M391.25,207 L257.75,207" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M257.75,267 L281.75,267 Q285.75,267 285.75,271 L285.75,275 Q285.75,279 281.75,279 L259.75,279" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M391.25,328 L257.75,328" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M257.75,355 L832.63,355" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M832.63,395 L257.75,395" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M257.75,435 L524.63,435" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M534.63,456 L558.63,456 Q562.63,456 562.63,460 L562.63,464 Q562.63,468 558.63,468 L536.63,468" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M534.63,519 L725.63,519" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M534.63,610 L725.63,610" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M534.63,674 L725.63,674" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M257.75,738 L837.63,738" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M1158.77,815 L957.27,815" fill="none" stroke="#2F6F8A" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M947.27,842 L534.63,842" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M534.63,869 L947.27,869" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M957.27,890 L981.27,890 Q985.27,890 985.27,894 L985.27,898 Q985.27,902 981.27,902 L959.27,902" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M957.27,940 L1158.77,940" fill="none" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-teal)"/>
+<path d="M1158.77,999 L957.27,999" fill="none" stroke="#2F6F8A" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M947.27,1026 L534.63,1026" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M534.63,1053 L725.63,1053" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M957.27,1087 L981.27,1087 Q985.27,1087 985.27,1091 L985.27,1095 Q985.27,1099 981.27,1099 L959.27,1099" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M957.27,1137 L1158.77,1137" fill="none" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-teal)"/>
+<rect x="391.25" y="144" width="10" height="188" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="832.63" y="351" width="10" height="48" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="524.63" y="431" width="10" height="247" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="247.75" y="117" width="10" height="625" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="524.63" y="838" width="10" height="35" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="524.63" y="1022" width="10" height="35" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="947.27" y="811" width="10" height="330" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="112.5" y="107.0" width="126.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="115.5" y="117" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">1</tspan> runDailyChecks(date)</text>
+<rect x="263.8" y="134.0" width="121.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="266.8" y="144" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">2</tspan> calculateCashFlow()</text>
+<rect x="297.9" y="193.0" width="53.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="300.9" y="203" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">3</tspan> errore</text>
+<rect x="288.8" y="220.0" width="111.0" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="291.8" y="230" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">4</tspan> registra l'errore</text>
+<rect x="288.8" y="233.0" width="90.0" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="291.8" y="243" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">nel log, riprova</text>
+<rect x="288.8" y="246.0" width="48.0" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="291.8" y="256" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">al ciclo</text>
+<rect x="288.8" y="259.0" width="58.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="291.8" y="269" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">successivo</text>
+<rect x="287.4" y="314.0" width="74.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="290.4" y="324" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">5</tspan> projection</text>
+<rect x="476.6" y="341.0" width="137.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="479.6" y="351" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">6</tspan> previousDailySts(date)</text>
+<rect x="455.6" y="368.0" width="179.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="458.6" y="378" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">7</tspan> ultimo STS giornaliero salvato</text>
+<rect x="508.1" y="381.0" width="74.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="511.1" y="391" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">prima di oggi</text>
+<rect x="312.1" y="408.0" width="158.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="315.1" y="418" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">8</tspan> evaluateAlerts(projection,</text>
+<rect x="343.6" y="421.0" width="95.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="346.6" y="431" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">previousDailySts)</text>
+<rect x="565.6" y="448.0" width="163.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="568.6" y="458" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">9</tspan> resolveObsolete(projection)</text>
+<rect x="545.8" y="479.0" width="168.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="548.8" y="489" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">10</tspan> stato RISOLTO per gli alert</text>
+<rect x="556.3" y="492.0" width="147.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="559.3" y="502" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">con condizione non più vera</text>
+<rect x="614.0" y="505.0" width="32.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="617.0" y="515" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">[3.a]</text>
+<rect x="543.1" y="596.0" width="174.0" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="546.1" y="606" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">11</tspan> aggiorna messaggio e importi</text>
+<rect x="545.8" y="647.0" width="168.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="548.8" y="657" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">12</tspan> «create» nuovo alert, stato</text>
+<rect x="611.4" y="660.0" width="37.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="614.4" y="670" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">ATTIVO</text>
+<rect x="458.1" y="711.0" width="179.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="461.1" y="721" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">13</tspan> save(date, dailySts), elimina</text>
+<rect x="484.3" y="724.0" width="126.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="487.3" y="734" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">i valori oltre 7 giorni</text>
+<line x1="24" y1="772" x2="1222.77" y2="772" stroke="#1F4E60" stroke-width="1" stroke-dasharray="2,3"/>
+<rect x="507.435" y="762" width="231.9" height="20" rx="3" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1"/>
+<text x="623.385" y="776" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Al successivo accesso dell'Utente</text>
+<rect x="1028.8" y="801.0" width="58.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="1031.8" y="811" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">14</tspan> open()</text>
+<rect x="690.7" y="828.0" width="100.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="693.7" y="838" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">15</tspan> activeAlerts()</text>
+<rect x="711.7" y="855.0" width="58.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="714.7" y="865" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">16</tspan> alerts</text>
+<rect x="988.3" y="882.0" width="132.0" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="991.3" y="892" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">17</tspan> renderAlerts(alerts)</text>
+<rect x="984.1" y="913.0" width="147.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="987.1" y="923" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">18</tspan> alert con il colore del</text>
+<rect x="1036.6" y="926.0" width="42.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="1039.6" y="936" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">rischio</text>
+<rect x="1010.4" y="985.0" width="95.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="1013.4" y="995" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">19</tspan> openAlert(id)</text>
+<rect x="690.7" y="1012.0" width="100.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="693.7" y="1022" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">20</tspan> markAsRead(id)</text>
+<rect x="587.8" y="1039.0" width="84.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="590.8" y="1049" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">21</tspan> stato LETTO</text>
+<rect x="988.3" y="1066.0" width="163.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="991.3" y="1076" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">22</tspan> showProjection(projection,</text>
+<rect x="988.3" y="1079.0" width="74.2" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="991.3" y="1089" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">criticalDate)</text>
+<rect x="965.8" y="1110.0" width="184.5" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="968.8" y="1120" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45"><tspan font-weight="700" fill="#1F4E60">23</tspan> proiezione con la Data Critica</text>
+<rect x="1026.1" y="1123.0" width="63.8" height="13" fill="#FFFFFF" fill-opacity="0.9"/>
+<text x="1029.1" y="1133" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" fill="#1F3A45">evidenziata</text>
+<circle cx="104.0" cy="32" r="7" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.2"/><path d="M104.0,39 L104.0,54 M94.0,45 L114.0,45 M104.0,54 L96.0,65 M104.0,54 L112.0,65" stroke="#2F6F8A" stroke-width="1.2" fill="none"/>
+<text x="104.0" y="80" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Scheduler</text>
+<rect x="204.75" y="24" width="96" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="204.75" y="24" width="96" height="52" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="252.75" y="46.0125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">:Scheduler</text>
+<text x="252.75" y="64.6125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#5F7A86" text-anchor="middle">Control</text>
+<rect x="332.73" y="24" width="127.04" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="332.73" y="24" width="127.04" height="52" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="396.25" y="46.0125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">:CashFlowService</text>
+<text x="396.25" y="64.6125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#5F7A86" text-anchor="middle">Control</text>
+<rect x="475.77" y="24" width="107.72000000000001" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="475.77" y="24" width="107.72000000000001" height="52" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="529.63" y="46.0125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">:AlertService</text>
+<text x="529.63" y="64.6125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#5F7A86" text-anchor="middle">Control</text>
+<rect x="677.63" y="24" width="96" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="677.63" y="24" width="96" height="52" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="725.63" y="46.0125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">:Alert</text>
+<text x="725.63" y="64.6125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#5F7A86" text-anchor="middle">Entity</text>
+<rect x="789.63" y="24" width="96" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="789.63" y="24" width="96" height="52" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="837.63" y="46.0125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">:DailySts</text>
+<text x="837.63" y="64.6125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#5F7A86" text-anchor="middle">Entity</text>
+<rect x="901.63" y="24" width="101.28" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="901.63" y="24" width="101.28" height="52" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="952.27" y="46.0125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">:DashboardUI</text>
+<text x="952.27" y="64.6125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#5F7A86" text-anchor="middle">Boundary</text>
+<circle cx="1158.77" cy="32" r="7" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.2"/><path d="M1158.77,39 L1158.77,54 M1148.77,45 L1168.77,45 M1158.77,54 L1150.77,65 M1158.77,54 L1166.77,65" stroke="#2F6F8A" stroke-width="1.2" fill="none"/>
+<text x="1158.77" y="80" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Utente</text>
+<path d="M520.63,569 L556.93,569 L556.93,580 L549.93,587 L520.63,587 Z" fill="#C6E0EB" stroke="#1F4E60"/>
+<text x="528.63" y="582" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">alt</text>
+<rect x="562.93" y="572" width="284.0" height="14" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="566.93" y="582" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">[alert dello stesso tipo attivo o letto [4.a]]</text>
+<rect x="524.63" y="628" width="182.0" height="14" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="528.63" y="639" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">[nessun alert attivo o letto]</text>
+<path d="M498.63,537 L541.03,537 L541.03,548 L534.03,555 L498.63,555 Z" fill="#C6E0EB" stroke="#1F4E60"/>
+<text x="506.63" y="550" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">loop</text>
+<rect x="547.03" y="540" width="344.0" height="14" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="551.03" y="550" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">[per ogni condizione vera (rischio, scadenza, calo STS)]</text>
+<path d="M235.75,166 L272.05,166 L272.05,177 L265.05,184 L235.75,184 Z" fill="#C6E0EB" stroke="#1F4E60"/>
+<text x="243.75" y="179" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">alt</text>
+<rect x="278.05" y="169" width="176.0" height="14" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="282.05" y="179" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">[calcolo non riuscito [2.a]]</text>
+<rect x="239.75" y="295" width="116.0" height="14" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="243.75" y="306" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">[calcolo riuscito]</text>
+<path d="M512.63,958 L548.93,958 L548.93,969 L541.93,976 L512.63,976 Z" fill="#C6E0EB" stroke="#1F4E60"/>
+<text x="520.63" y="971" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">opt</text>
+<rect x="554.93" y="961" width="188.0" height="14" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="558.93" y="971" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">[Utente seleziona l'alert [6]]</text>
+<line x1="24" y1="1195" x2="1222.77" y2="1195" stroke="#D3E2E9" stroke-width="1"/>
+<text x="24" y="1217" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M94,1213 L120,1213" stroke="#2F6F8A" stroke-width="1.2" fill="none" marker-end="url(#solid-teal)"/>
+<text x="128" y="1217" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">chiamata</text>
+<path d="M206.0,1213 L232.0,1213" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="240.0" y="1217" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">risposta</text>
+<rect x="318.0" y="1206" width="26" height="14" rx="3" fill="#C6E0EB" stroke="#2F6F8A"/>
+<text x="352.0" y="1217" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">barra di attivazione</text>
+</svg>

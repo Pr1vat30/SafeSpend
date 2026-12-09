@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 450" width="1060" height="450" role="img" aria-labelledby="scd-alert-title scd-alert-desc">
+<title id="scd-alert-title">Statechart di Alert</title>
+<desc id="scd-alert-desc">Stati Attivo, Letto e Risolto di un alert con gli eventi della verifica giornaliera e della lettura.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M240,37 L240,110" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<path d="M420,150 L640,150" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<path d="M240,210 L240,341 Q240,349 248,349 L330,349" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<path d="M820,210 L820,341 Q820,349 812,349 L730,349" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<path d="M530,378 L530,404" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<rect x="60" y="110" width="360" height="100" rx="14" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="60" y="110" width="360" height="100" rx="14" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.2"/>
+<text x="240.0" y="130" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Attivo</text>
+<line x1="60" y1="140" x2="420" y2="140" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="72" y="156" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">entry / mostra l'alert in dashboard con il colore</text>
+<text x="72" y="171" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">del rischio</text>
+<text x="72" y="186" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">evaluateAlerts(p, previous) [condizione ancora vera]</text>
+<text x="72" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">/ aggiorna messaggio e importi</text>
+<rect x="640" y="110" width="360" height="100" rx="14" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="640" y="110" width="360" height="100" rx="14" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.2"/>
+<text x="820.0" y="130" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Letto</text>
+<line x1="640" y1="140" x2="1000" y2="140" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="652" y="156" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">entry / apre la proiezione con la Data Critica</text>
+<text x="652" y="171" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">evidenziata</text>
+<text x="652" y="186" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">evaluateAlerts(p, previous) [condizione ancora vera]</text>
+<text x="652" y="201" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">/ aggiorna messaggio e importi</text>
+<rect x="330" y="320" width="400" height="58" rx="14" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="330" y="320" width="400" height="58" rx="14" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.2"/>
+<text x="530.0" y="340" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Risolto</text>
+<line x1="330" y1="350" x2="730" y2="350" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="342" y="366" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">entry / rimuove l'alert dalla dashboard, registra resolved_at</text>
+<circle cx="240" cy="30" r="7" fill="#1F3A45"/>
+<rect x="249.0" y="49.0" width="271.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="252" y="58.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">evaluateAlerts(p, previous) [condizione vera e nessun</text>
+<rect x="249.0" y="62.0" width="201.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="252" y="71.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">alert dello stesso tipo attivo o letto]</text>
+<rect x="492.0" y="131.0" width="76.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="530" y="140.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="middle">markAsRead(id)</text>
+<rect x="249.0" y="261.0" width="141.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="252" y="270.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">evaluateAlerts(p, previous)</text>
+<rect x="249.0" y="274.0" width="131.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="252" y="283.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">[condizione non più vera]</text>
+<rect x="670.0" y="261.0" width="141.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="808" y="270.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="end">evaluateAlerts(p, previous)</text>
+<rect x="680.0" y="274.0" width="131.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="808" y="283.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="end">[condizione non più vera]</text>
+<circle cx="530" cy="414" r="9" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.3"/><circle cx="530" cy="414" r="5" fill="#1F3A45"/>
+</svg>

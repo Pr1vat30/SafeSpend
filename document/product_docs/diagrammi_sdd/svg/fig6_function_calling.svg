@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 824" width="920" height="824" role="img" aria-labelledby="fig6-function-calling-title fig6-function-calling-desc">
+<title id="fig6-function-calling-title">Ciclo di Function Calling dell'assistente AI</title>
+<desc id="fig6-function-calling-desc">La domanda dell'utente passa dall'AssistantService al GeminiAdapter e a Gemini, che richiede l'esecuzione di una funzione; il servizio la esegue sui motori deterministici e Gemini formula la spiegazione; se Gemini non risponde entro 10 secondi si usa il fallback.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<line x1="88" y1="96" x2="88" y2="696" stroke="#54A2C3" stroke-width="1" stroke-dasharray="4,4"/>
+<line x1="288" y1="96" x2="288" y2="696" stroke="#54A2C3" stroke-width="1" stroke-dasharray="4,4"/>
+<line x1="472" y1="96" x2="472" y2="696" stroke="#54A2C3" stroke-width="1" stroke-dasharray="4,4"/>
+<line x1="656" y1="96" x2="656" y2="696" stroke="#54A2C3" stroke-width="1" stroke-dasharray="4,4"/>
+<line x1="832" y1="96" x2="832" y2="696" stroke="#54A2C3" stroke-width="1" stroke-dasharray="4,4"/>
+<rect x="48" y="148" width="836" height="524" rx="2" fill="none" stroke="#1F4E60" stroke-width="1"/>
+<path d="M48,148 L96,148 L96,160 L88,168 L48,168 Z" fill="#C6E0EB" stroke="#1F4E60"/>
+<text x="58" y="162" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">alt</text>
+<text x="108" y="162" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">[Gemini risponde entro 10 s]</text>
+<line x1="48" y1="512" x2="884" y2="512" stroke="#1F4E60" stroke-dasharray="6,4"/>
+<text x="58" y="530" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">[errore o timeout: fallback, OD_6]</text>
+<path d="M88,132 L283,132" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M293,196 L467,196" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M477,224 L656,224" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M656,252 L477,252" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-teal)"/>
+<path d="M467,280 L293,280" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M293,312 L827,312" fill="none" stroke="#B4532A" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-accent)"/>
+<path d="M827,340 L293,340" fill="none" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-accent)"/>
+<path d="M293,372 L467,372" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M477,400 L656,400" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M656,428 L477,428" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-teal)"/>
+<path d="M467,456 L293,456" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M283,488 L88,488" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-teal)"/>
+<path d="M467,560 L293,560" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M293,592 L827,592" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M827,620 L293,620" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M283,652 L88,652" fill="none" stroke="#2F6F8A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-teal)"/>
+<rect x="8" y="40" width="160" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="8" y="40" width="160" height="56" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="88.0" y="63.85" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">ChatUI</text>
+<text x="88.0" y="83.14999999999999" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle">Boundary · SS7</text>
+<rect x="208" y="40" width="160" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="208" y="40" width="160" height="56" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="288.0" y="63.85" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AssistantService</text>
+<text x="288.0" y="83.14999999999999" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle">Control · SS7</text>
+<rect x="392" y="40" width="160" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="392" y="40" width="160" height="56" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="472.0" y="63.85" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">GeminiAdapter</text>
+<text x="472.0" y="83.14999999999999" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle">Boundary · SS7</text>
+<rect x="576" y="40" width="160" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="576" y="40" width="160" height="56" rx="6" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="656.0" y="63.85" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">Google Gemini API</text>
+<text x="656.0" y="83.14999999999999" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle">servizio esterno</text>
+<rect x="752" y="40" width="160" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="752" y="40" width="160" height="56" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="832.0" y="63.85" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">Motori deterministici</text>
+<text x="832.0" y="83.14999999999999" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle">SS2 · SS6</text>
+<rect x="283" y="124" width="10" height="540" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="467" y="190" width="10" height="100" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="467" y="366" width="10" height="96" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="467" y="548" width="10" height="18" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="827" y="304" width="10" height="42" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<rect x="827" y="584" width="10" height="42" rx="1" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.9"/>
+<text x="48" y="724" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Il consenso all'assistente (ai_consent del profilo, SS1) è verificato a ogni messaggio; start_chat apre la conversazione con le funzioni disponibili.</text>
+<text x="48" y="739" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Le funzioni esposte a Gemini sono quelle di CashFlowService (SS2), WhatIfSimulator e AlternativeSimulator (SS6).</text>
+<text x="48" y="754" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Prima della risposta, interpret_response verifica che ogni valore provenga dalle funzioni (RNF_AF_7).</text>
+<rect x="90.9" y="114.0" width="189.2" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="185.5" y="125" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">1  process_message(text, context)</text>
+<rect x="340.3" y="178.0" width="79.4" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="380.0" y="189" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">2  send(text)</text>
+<rect x="477.4" y="206.0" width="178.2" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="566.5" y="217" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">3  domanda senza dati personali</text>
+<rect x="521.3" y="234.0" width="90.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="566.5" y="245" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">4  FunctionCall</text>
+<rect x="334.8" y="262.0" width="90.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="380.0" y="273" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">5  FunctionCall</text>
+<rect x="470.9" y="294.0" width="178.2" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="560.0" y="305" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#B4532A" text-anchor="middle" letter-spacing="0.05em">6  esegue la funzione richiesta</text>
+<rect x="503.8" y="322.0" width="112.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="560.0" y="333" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#B4532A" text-anchor="middle" letter-spacing="0.05em">7  valori calcolati</text>
+<rect x="312.9" y="354.0" width="134.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="380.0" y="365" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">8  send_result(results)</text>
+<rect x="496.6" y="382.0" width="139.8" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="566.5" y="393" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">9  solo valori aggregati</text>
+<rect x="521.3" y="410.0" width="90.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="566.5" y="421" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">10  spiegazione</text>
+<rect x="334.8" y="438.0" width="90.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="380.0" y="449" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">11  GeminiReply</text>
+<rect x="96.4" y="470.0" width="178.2" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="185.5" y="481" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">12  risposta e valori calcolati</text>
+<rect x="321.1" y="542.0" width="117.8" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="380.0" y="553" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">F1  errore o timeout</text>
+<rect x="484.6" y="574.0" width="150.7" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="560.0" y="585" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">F2  calcolo deterministico</text>
+<rect x="503.8" y="602.0" width="112.3" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="560.0" y="613" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">F3  valori numerici</text>
+<rect x="96.4" y="634.0" width="178.2" height="15.0" rx="2" fill="#FFFFFF"/>
+<text x="185.5" y="645" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">F4  valori + messaggio standard</text>
+<line x1="32" y1="764" x2="888" y2="764" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="786" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,782 L128,782" stroke="#2F6F8A" stroke-width="1.2" fill="none" marker-end="url(#solid-teal)"/>
+<text x="136" y="786" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">chiamata</text>
+<path d="M214.0,782 L240.0,782" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="248.0" y="786" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">risposta</text>
+<path d="M326.0,782 L352.0,782" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-accent)"/>
+<text x="360.0" y="786" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">esecuzione deterministica: unico punto in cui nascono i numeri</text>
+</svg>

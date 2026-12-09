@@ -1,0 +1,23 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+actor Utente
+actor Scheduler
+actor "Google Gemini API" as Gemini
+rectangle "Sistema SafeSpend" {
+  usecase "Gestire l'account\ne il profilo finanziario" as A
+  usecase "Gestire i dati\nfinanziari" as B
+  usecase "Monitorare la situazione\nfinanziaria" as C
+  usecase "Valutare la sostenibilità\ndi una spesa" as D
+  usecase "Pianificare\nil risparmio" as E
+}
+Utente -- A
+Utente -- B
+Utente -- C
+Utente -- D
+Utente -- E
+B -- Scheduler
+C -- Scheduler
+E -- Scheduler
+D -- Gemini
+@enduml

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 558" width="920" height="558" role="img" aria-labelledby="fig13-dao-title fig13-dao-desc">
+<title id="fig13-dao-title">Pattern Data Access Object</title>
+<desc id="fig13-dao-desc">I servizi accedono ai dati solo tramite i DAO, che incapsulano le query SQLAlchemy sulla sessione asincrona condivisa e restituiscono modelli o valori di dominio.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M240.0,126 L240.0,200" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M680.0,110 L680.0,200" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M240.0,328 L240.0,384" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M680.0,312 L680.0,384" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="40" y="40" width="400" height="86" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="40" width="400" height="86" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="240.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«service»</text>
+<text x="240.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">TransactionService</text>
+<line x1="40" y1="84" x2="440" y2="84" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="52.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ create_transaction(user_id, ...)</text>
+<text x="52.0" y="116" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ list_transactions(user_id, ...)</text>
+<text x="440" y="34" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">CLIENT</text>
+<rect x="480" y="40" width="400" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="480" y="40" width="400" height="70" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="680.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«service»</text>
+<text x="680.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">WhatIfSimulator</text>
+<line x1="480" y1="84" x2="880" y2="84" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="492.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ submit_simulation(user_id, data)</text>
+<text x="880" y="34" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">CLIENT</text>
+<rect x="40" y="200" width="400" height="128" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="200" width="400" height="128" rx="6" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.6"/>
+<text x="240.0" y="217" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«DAO»</text>
+<text x="240.0" y="234" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">TransactionDAO</text>
+<line x1="40" y1="244" x2="440" y2="244" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="52.0" y="260" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">- db: AsyncSession</text>
+<line x1="40" y1="270" x2="440" y2="270" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="52.0" y="286" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ add(t: Transaction): Transaction</text>
+<text x="52.0" y="302" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ list(user_id, filtri): list[Transaction]</text>
+<text x="52.0" y="318" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ calculated_balance(user_id): Decimal</text>
+<text x="440" y="194" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">DATA ACCESS OBJECT</text>
+<rect x="480" y="200" width="400" height="112" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="480" y="200" width="400" height="112" rx="6" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.6"/>
+<text x="680.0" y="217" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«DAO»</text>
+<text x="680.0" y="234" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">SimulationDAO</text>
+<line x1="480" y1="244" x2="880" y2="244" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="492.0" y="260" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">- db: AsyncSession</text>
+<line x1="480" y1="270" x2="880" y2="270" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="492.0" y="286" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ is_usable_expense_category(user_id,</text>
+<text x="516.0" y="302" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">id_category): bool</text>
+<text x="880" y="194" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">DATA ACCESS OBJECT</text>
+<rect x="40" y="384" width="840" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="384" width="840" height="70" rx="6" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="460.0" y="401" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«SQLAlchemy»</text>
+<text x="460.0" y="418" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">AsyncSession</text>
+<line x1="40" y1="428" x2="880" y2="428" stroke="#8D9CA4" stroke-width="0.8"/>
+<text x="52.0" y="444" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">flush() nei DAO · commit() o rollback() una sola volta in get_db, a fine richiesta</text>
+<text x="880" y="378" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">DATA SOURCE</text>
+<text x="40" y="484" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Ogni query filtra su id_user (RNF_SE_3); il servizio decide come usare il risultato.</text>
+<line x1="32" y1="514" x2="888" y2="514" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="536" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,532 L128,532" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="136" y="536" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza «use»</text>
+<rect x="258.0" y="525" width="26" height="14" rx="3" fill="#F4F5F6" stroke="#8D9CA4"/>
+<text x="292.0" y="536" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">componente esterno</text>
+</svg>

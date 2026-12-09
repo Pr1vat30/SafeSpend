@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1286 780" width="1286" height="780" role="img" aria-labelledby="cd-uc-rf-pre-3-title cd-uc-rf-pre-3-desc">
+<title id="cd-uc-rf-pre-3-title">CD_UC_RF_PRE_3</title>
+<desc id="cd-uc-rf-pre-3-desc">Classi del caso d'uso Confrontare Alternative di Acquisto.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M601,155.5 L601,231.5" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt"/>
+<path d="M773.6,296 L874.9,296" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt"/>
+<path d="M658,360.5 L658,436.5" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt"/>
+<path d="M763.0,488 L869.6,488" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt"/>
+<path d="M601,538.5 L601,628.0" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt"/>
+<path d="M744.45,666 L887.0,666" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M1022.6,679 L1136.0,679" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<path d="M1034.7,282 L1136.0,282" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)"/>
+<path d="M428.3,262 L332.3,262" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M543,360.5 L543,398.5 Q543,404.5 537,404.5 L192,404.5 Q186,404.5 186,410.5 L186,436.5" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M186,231.5 L186,155.5" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M186,498.0 L186,628.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="462.75" y="40" width="276.4" height="115.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="462.75" y="40" width="276.4" height="115.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M462.75,80 L462.75,46 Q462.75,40 468.75,40 L733.15,40 Q739.15,40 739.15,46 L739.15,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="600.95" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Boundary»</text>
+<text x="600.95" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">SimulationUI</text>
+<line x1="462.75" y1="80" x2="739.15" y2="80" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="472.75" y="95.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+requestComparison(options: List&lt;PaymentOption&gt;)</text>
+<text x="472.75" y="108.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+renderComparison(results: List&lt;Projection&gt;,</text>
+<text x="492.75" y="122.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">best: PaymentOption)</text>
+<text x="472.75" y="135.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+askConfirmation(message: String): Boolean</text>
+<text x="472.75" y="149.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+showInlineError(message: String)</text>
+<rect x="428.3" y="231.5" width="345.3" height="129.0" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="428.3" y="231.5" width="345.3" height="129.0" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M428.3,271.5 L428.3,237.5 Q428.3,231.5 434.3,231.5 L767.6,231.5 Q773.6,231.5 773.6,237.5 L773.6,271.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="600.95" y="246.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Control»</text>
+<text x="600.95" y="263.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AlternativeSimulator</text>
+<line x1="428.3" y1="271.5" x2="773.6" y2="271.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="438.3" y="286.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+compareAlternatives(base: Scenario,</text>
+<text x="458.3" y="300.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">options: List&lt;PaymentOption&gt;): List&lt;Projection&gt;</text>
+<text x="438.3" y="313.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+evaluateBestOption(results: List&lt;Projection&gt;): PaymentOption</text>
+<text x="438.3" y="327.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+applyOption(option: PaymentOption)</text>
+<text x="438.3" y="340.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-validateOptions(options: List&lt;PaymentOption&gt;): Boolean</text>
+<text x="438.3" y="354.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-totalCost(option: PaymentOption): Decimal</text>
+<rect x="438.9" y="436.5" width="324.1" height="102.0" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="438.9" y="436.5" width="324.1" height="102.0" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M438.9,476.5 L438.9,442.5 Q438.9,436.5 444.9,436.5 L757.0,436.5 Q763.0,436.5 763.0,442.5 L763.0,476.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="600.95" y="451.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Control»</text>
+<text x="600.95" y="468.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">WhatIfSimulator</text>
+<line x1="438.9" y1="476.5" x2="763.0" y2="476.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="448.9" y="491.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+createScenario(amount, date, category, frequency [0..1],</text>
+<text x="468.9" y="505.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">endDate [0..1]): Scenario</text>
+<text x="448.9" y="518.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+evaluateScenario(s: Scenario): Projection [2]</text>
+<text x="448.9" y="532.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+discardScenario(s: Scenario)</text>
+<rect x="457.45000000000005" y="628.0" width="287.0" height="75.0" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="457.45000000000005" y="628.0" width="287.0" height="75.0" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M457.45000000000005,668.0 L457.45000000000005,634.0 Q457.45000000000005,628.0 463.45000000000005,628.0 L738.45,628.0 Q744.45,628.0 744.45,634.0 L744.45,668.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="600.95" y="643.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Control»</text>
+<text x="600.95" y="660.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">CashFlowService</text>
+<line x1="457.45000000000005" y1="668.0" x2="744.45" y2="668.0" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="467.45000000000005" y="683.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+calculateCashFlow(s: Scenario [0..1]): Projection</text>
+<text x="467.45000000000005" y="696.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+classifyRisk(p: Projection): RiskLevel</text>
+<rect x="40.0" y="231.5" width="292.3" height="61.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40.0" y="231.5" width="292.3" height="61.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M40.0,271.5 L40.0,237.5 Q40.0,231.5 46.0,231.5 L326.3,231.5 Q332.3,231.5 332.3,237.5 L332.3,271.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="186.15" y="246.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Control»</text>
+<text x="186.15" y="263.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">PlannedTransactionService</text>
+<line x1="40.0" y1="271.5" x2="332.3" y2="271.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="50.0" y="286.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+createPlannedTransaction(data): PlannedTransaction</text>
+<rect x="90.35" y="436.5" width="191.60000000000002" height="61.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="90.35" y="436.5" width="191.60000000000002" height="61.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M90.35,476.5 L90.35,442.5 Q90.35,436.5 96.35,436.5 L275.95000000000005,436.5 Q281.95000000000005,436.5 281.95000000000005,442.5 L281.95000000000005,476.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="186.15" y="451.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Control»</text>
+<text x="186.15" y="468.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">RecurringRuleService</text>
+<line x1="90.35" y1="476.5" x2="281.95000000000005" y2="476.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="100.35" y="491.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+createRule(data): RecurringRule</text>
+<rect x="874.9" y="231.5" width="159.8" height="102.0" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="874.9" y="231.5" width="159.8" height="102.0" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="4,3"/>
+<path d="M874.9,271.5 L874.9,237.5 Q874.9,231.5 880.9,231.5 L1028.7,231.5 Q1034.7,231.5 1034.7,237.5 L1034.7,271.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="4,3"/>
+<text x="954.8" y="246.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Entity, in memoria»</text>
+<text x="954.8" y="263.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">PaymentOption</text>
+<line x1="874.9" y1="271.5" x2="1034.7" y2="271.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="884.9" y="286.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-mode: PaymentMode</text>
+<text x="884.9" y="300.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-deferredDate: Date [0..1]</text>
+<text x="884.9" y="313.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-installments: int [0..1]</text>
+<text x="884.9" y="327.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-taeg: Decimal [0..1]</text>
+<rect x="869.6" y="436.5" width="170.4" height="115.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="869.6" y="436.5" width="170.4" height="115.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="4,3"/>
+<path d="M869.6,476.5 L869.6,442.5 Q869.6,436.5 875.6,436.5 L1034.0,436.5 Q1040.0,436.5 1040.0,442.5 L1040.0,476.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="4,3"/>
+<text x="954.8000000000001" y="451.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Entity, in memoria»</text>
+<text x="954.8000000000001" y="468.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">Scenario</text>
+<line x1="869.6" y1="476.5" x2="1040.0" y2="476.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="879.6" y="491.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-amount: Decimal</text>
+<text x="879.6" y="505.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-date: Date</text>
+<text x="879.6" y="518.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-category: Category</text>
+<text x="879.6" y="532.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-frequency: Frequency [0..1]</text>
+<text x="879.6" y="545.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-endDate: Date [0..1]</text>
+<rect x="887.0" y="628.0" width="135.6" height="102.0" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="887.0" y="628.0" width="135.6" height="102.0" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="4,3"/>
+<path d="M887.0,668.0 L887.0,634.0 Q887.0,628.0 893.0,628.0 L1016.6,628.0 Q1022.6,628.0 1022.6,634.0 L1022.6,668.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1" stroke-dasharray="4,3"/>
+<text x="954.8" y="643.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Entity, in memoria»</text>
+<text x="954.8" y="660.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">Projection</text>
+<line x1="887.0" y1="668.0" x2="1022.6" y2="668.0" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="897.0" y="683.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-minBalance: Decimal</text>
+<text x="897.0" y="696.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-criticalDate: Date</text>
+<text x="897.0" y="710.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-sts: Decimal</text>
+<text x="897.0" y="723.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-riskLevel: RiskLevel</text>
+<rect x="107.35000000000001" y="40" width="157.6" height="115.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="107.35000000000001" y="40" width="157.6" height="115.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M107.35000000000001,80 L107.35000000000001,46 Q107.35000000000001,40 113.35000000000001,40 L258.95,40 Q264.95,40 264.95,46 L264.95,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="186.15" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Entity»</text>
+<text x="186.15" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">PlannedTransaction</text>
+<line x1="107.35000000000001" y1="80" x2="264.95" y2="80" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="117.35000000000001" y="95.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-type: TransactionType</text>
+<text x="117.35000000000001" y="108.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-amount: Decimal</text>
+<text x="117.35000000000001" y="122.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-plannedDate: Date</text>
+<text x="117.35000000000001" y="135.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-origin: Origin</text>
+<text x="117.35000000000001" y="149.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-status: PlannedStatus</text>
+<rect x="106.25" y="628.0" width="159.8" height="102.0" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="106.25" y="628.0" width="159.8" height="102.0" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M106.25,668.0 L106.25,634.0 Q106.25,628.0 112.25,628.0 L260.05,628.0 Q266.05,628.0 266.05,634.0 L266.05,668.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="186.15" y="643.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«Entity»</text>
+<text x="186.15" y="660.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">RecurringRule</text>
+<line x1="106.25" y1="668.0" x2="266.05" y2="668.0" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="116.25" y="683.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-amount: Decimal</text>
+<text x="116.25" y="696.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-frequency: Frequency</text>
+<text x="116.25" y="710.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-firstOccurrenceDate: Date</text>
+<text x="116.25" y="723.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">-endDate: Date [0..1]</text>
+<rect x="1136.0" y="231.5" width="110" height="88.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1136.0" y="231.5" width="110" height="88.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1136.0,271.5 L1136.0,237.5 Q1136.0,231.5 1142.0,231.5 L1240.0,231.5 Q1246.0,231.5 1246.0,237.5 L1246.0,271.5 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1191.0" y="246.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«enumeration»</text>
+<text x="1191.0" y="263.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">PaymentMode</text>
+<line x1="1136.0" y1="271.5" x2="1246.0" y2="271.5" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="1146.0" y="286.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">IMMEDIATA</text>
+<text x="1146.0" y="300.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">POSTICIPATA</text>
+<text x="1146.0" y="313.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">RATE</text>
+<rect x="1136.0" y="628.0" width="110" height="88.5" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1136.0" y="628.0" width="110" height="88.5" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1136.0,668.0 L1136.0,634.0 Q1136.0,628.0 1142.0,628.0 L1240.0,628.0 Q1246.0,628.0 1246.0,634.0 L1246.0,668.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1191.0" y="643.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«enumeration»</text>
+<text x="1191.0" y="660.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">RiskLevel</text>
+<line x1="1136.0" y1="668.0" x2="1246.0" y2="668.0" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="1146.0" y="683.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">SOSTENIBILE</text>
+<text x="1146.0" y="696.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">ATTENZIONE</text>
+<text x="1146.0" y="710.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">CRITICO</text>
+<rect x="603.0" y="167.0" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="606" y="175.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="603.0" y="211.0" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="606" y="219.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="778.6" y="282.5" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="781.6" y="291.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="844.9" y="282.5" width="25.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="866.9" y="291.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="end">1..3</text>
+<rect x="799.9" y="267.5" width="48.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="824.25" y="276.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">confronta</text>
+<rect x="660.0" y="372.0" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="663" y="380.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="660.0" y="416.0" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="663" y="424.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="661.0" y="393.0" width="124.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="664" y="401.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">uno scenario per modalità</text>
+<rect x="768.0" y="474.5" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="771.0" y="483.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="839.6" y="474.5" width="25.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="861.6" y="483.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="end">1..3</text>
+<rect x="782.4" y="459.5" width="67.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="816.3" y="468.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">crea e scarta</text>
+<rect x="603.0" y="550.0" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="606" y="558.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="603.0" y="607.5" width="10.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="606" y="616.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#1F3A45" text-anchor="start">1</text>
+<rect x="803.2" y="651.5" width="25.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="815.725" y="660.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">crea</text>
+<rect x="298.9" y="247.5" width="162.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="380.3" y="256.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">applica (immediata o posticipata)</text>
+<rect x="323.5" y="390.0" width="82.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="364.5" y="398.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">applica (a rate)</text>
+<rect x="189.0" y="188.0" width="25.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="192" y="196.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">crea</text>
+<rect x="189.0" y="557.5" width="115.2" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="192" y="566.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">crea (con data di fine)</text>
+</svg>

@@ -1,0 +1,40 @@
+@startuml
+!include style.iuml
+|Utente|
+start
+:Scrive una domanda nella chat;
+|Sistema|
+:Invia a Google Gemini API la domanda e l'elenco
+delle funzioni, senza dati personali (RNF_PV_1);
+if (Gemini non disponibile, errore
+o oltre 10 secondi?) then (sì)
+  :Mostra "Assistente non disponibile"
+  con STS e livello di rischio correnti;
+  stop
+endif
+|Google Gemini API|
+if (Domanda pertinente e completa?) then (no)
+  |Sistema|
+  :Chiede di riformulare la domanda
+  indicando i dati mancanti;
+  stop
+endif
+|Google Gemini API|
+:Individua l'intento e richiede l'esecuzione
+di una funzione con i parametri estratti;
+|Sistema|
+:Esegue la funzione con il Cash Flow Engine
+e restituisce solo valori aggregati;
+|Google Gemini API|
+:Formula la spiegazione;
+|Sistema|
+if (Ogni valore numerico compare nei
+risultati delle funzioni? (RNF_AF_7)) then (sì)
+  :Mostra la spiegazione, i valori in un riquadro
+  separato e la nota "non consulenza";
+else (no)
+  :Mostra un testo standard con i valori
+  del motore di calcolo;
+endif
+stop
+@enduml

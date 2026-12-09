@@ -1,0 +1,13 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty description
+state Attivo : entry / mostra l'alert in dashboard con il colore del rischio\nevaluateAlerts(p, previous) [condizione ancora vera] / aggiorna messaggio e importi
+state Letto : entry / apre la proiezione con la Data Critica evidenziata\nevaluateAlerts(p, previous) [condizione ancora vera] / aggiorna messaggio e importi
+state Risolto : entry / rimuove l'alert dalla dashboard, registra resolved_at
+[*] --> Attivo : evaluateAlerts(p, previous) [condizione vera e nessun alert\ndello stesso tipo attivo o letto]
+Attivo --> Letto : markAsRead(id)
+Attivo --> Risolto : evaluateAlerts(p, previous) [condizione non più vera]
+Letto --> Risolto : evaluateAlerts(p, previous) [condizione non più vera]
+Risolto --> [*]
+@enduml

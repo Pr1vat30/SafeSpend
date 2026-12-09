@@ -1,0 +1,87 @@
+@startuml
+class User <<Entity>> {
+  -name: String
+  -email: String
+}
+class FinancialProfile <<Entity>> {
+  -safetyBuffer: Decimal
+  -horizonDays: int
+  -monthlyVariableExpense: Decimal [0..1]
+  -assistantConsent: Boolean
+}
+class Transaction <<Entity>> {
+  -type: TransactionType
+  -amount: Decimal
+  -date: Date
+  -description: String [0..1]
+  -origin
+}
+class Category <<Entity>> {
+  -name: String
+  -type
+}
+class BalanceSnapshot <<Entity>> {
+  -date: Date
+  -actualBalance: Decimal
+}
+enum TransactionType {
+  ENTRATA
+  USCITA
+  RETTIFICA
+}
+class RecurringRule <<Entity>> {
+  -type
+  -amount: Decimal
+  -frequency
+  -firstOccurrenceDate: Date
+  -endDate: Date [0..1]
+  -status
+}
+class PlannedTransaction <<Entity>> {
+  -type
+  -amount: Decimal
+  -plannedDate: Date
+  -description: String [0..1]
+  -origin
+  -status
+}
+class Goal <<Entity>> {
+  -name: String
+  -targetAmount: Decimal
+  -deadline: Date
+  -frequency
+  -contributionAmount: Decimal
+  -creationDate: Date
+}
+class Alert <<Entity>> {
+  -type
+  -date: Date
+  -message: String
+  -status
+}
+class Achievement <<Entity>> {
+  -type
+}
+class DailySts <<Entity>> {
+  -date: Date
+  -dailySts: Decimal
+}
+User "1" -- "1" FinancialProfile
+User "1" -- "0..*" Transaction
+User "1" -- "0..*" RecurringRule
+User "1" -- "0..*" PlannedTransaction
+User "1" -- "0..*" BalanceSnapshot
+User "1" -- "0..*" Goal
+User "1" -- "0..*" Alert
+User "1" -- "0..*" DailySts
+User "0..*" -- "0..*" Achievement : sblocca
+User "0..1" -- "0..*" Category : categorie personali
+Transaction --> TransactionType
+Transaction "0..*" -- "0..1" Category
+BalanceSnapshot "0..1" -- "0..1" Transaction : rettifica
+RecurringRule "1" -- "0..*" Transaction : genera
+RecurringRule "0..*" -- "1" Category
+PlannedTransaction "0..1" -- "0..1" Transaction : diventa
+PlannedTransaction "0..*" -- "1" Category
+Goal "0..1" -- "0..1" RecurringRule : accantonamento
+@enduml

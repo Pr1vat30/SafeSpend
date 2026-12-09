@@ -1,0 +1,69 @@
+@startuml
+class P0 <<package>> {
+  ProfileUI (Boundary)
+  AuthService (Control)
+  ProfileService (Control)
+}
+class P1 <<package>> {
+  DashboardUI (Boundary)
+  CalendarUI (Boundary)
+  CashFlowService (Control)
+  ForecastEngine (Control)
+  Projection (in memoria)
+  ProjectedMovement (DataType)
+  RiskLevel (enumeration)
+}
+class P2 <<package>> {
+  TransactionUI (Boundary)
+  ReconciliationUI (Boundary)
+  TransactionService (Control)
+  OcrService (Control)
+  CategoryService (Control)
+  ReconciliationService (Control)
+}
+class P3 <<package>> {
+  RecurringRuleUI (Boundary)
+  RecurringRuleService (Control)
+  PlannedTransactionService (Control)
+}
+class P4 <<package>> {
+  SimulationUI (Boundary)
+  WhatIfSimulator (Control)
+  AlternativeSimulator (Control)
+  Scenario (in memoria)
+  PaymentOption (in memoria)
+}
+class P5 <<package>> {
+  GoalUI (Boundary)
+  GoalService (Control)
+}
+class P6 <<package>> {
+  Scheduler (Control)
+  AlertService (Control)
+  AchievementUI (Boundary)
+  AchievementService (Control)
+}
+class P7 <<package>> {
+  ChatUI (Boundary)
+  AssistantService (Control)
+  GeminiAdapter (Boundary)
+  FunctionCall (in memoria)
+  FunctionResult (in memoria)
+}
+P3 ..> P4 : anteprima
+P5 ..> P4 : sostenibilità
+P5 ..> P3 : accantonamento
+P1 ..> P6 : alert attivi
+P1 ..> P0 : impostazioni, orizzonte
+P1 ..> P3 : voci e movimenti
+P1 ..> P2 : legge B₀ e storico
+P4 ..> P1 : calcolo
+P4 ..> P3 : applica la modalità
+P6 ..> P3 : occorrenze e uscite
+P6 ..> P5 : checkGoalStatus
+P6 ..> P2 : riconciliazioni
+P6 ..> P1 : proiezione
+P7 ..> P1 : funzioni
+P7 ..> P4 : funzioni
+P7 ..> P0 : consenso
+@enduml

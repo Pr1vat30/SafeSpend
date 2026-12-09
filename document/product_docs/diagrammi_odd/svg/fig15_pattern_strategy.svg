@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 434" width="920" height="434" role="img" aria-labelledby="fig15-strategy-title fig15-strategy-desc">
+<title id="fig15-strategy-title">Pattern Strategy – previsione delle spese variabili</title>
+<desc id="fig15-strategy-desc">ForecastEngine delega la stima di ogni categoria a una ForecastStrategy intercambiabile; PercentileStrategy è la strategia configurata con FORECAST_STRATEGY.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M420,92 L500,92" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#open-ink)" marker-start="url(#hollow-diamond)"/>
+<path d="M720.0,210 L720.0,110" fill="none" stroke="#1F3A45" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#hollow-tri)"/>
+<path d="M230.0,230 L230.0,152" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="453.4" y="73.5" width="13.2" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="460.0" y="84" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#1F3A45" text-anchor="middle" letter-spacing="0.05em">1</text>
+<rect x="40" y="40" width="380" height="112" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="40" width="380" height="112" rx="6" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.6"/>
+<text x="230.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«service»</text>
+<text x="230.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">ForecastEngine</text>
+<line x1="40" y1="84" x2="420" y2="84" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="52.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">- strategy: ForecastStrategy</text>
+<line x1="40" y1="110" x2="420" y2="110" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="52.0" y="126" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ forecast_daily_expenses(user_id,</text>
+<text x="76.0" y="142" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">as_of, horizon_days)</text>
+<text x="420" y="34" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">CONTEXT</text>
+<rect x="500" y="40" width="380" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="500" y="40" width="380" height="70" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="690.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«interface»</text>
+<text x="690.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle" font-style="italic">ForecastStrategy</text>
+<line x1="500" y1="84" x2="880" y2="84" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="512.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ estimate(daily_expenses: list[Decimal]): Decimal</text>
+<text x="880" y="34" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">STRATEGY</text>
+<rect x="560" y="210" width="320" height="96" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="560" y="210" width="320" height="96" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="720.0" y="227" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«strategy»</text>
+<text x="720.0" y="244" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">PercentileStrategy</text>
+<line x1="560" y1="254" x2="880" y2="254" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="572.0" y="270" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">- percentile: int = 75</text>
+<line x1="560" y1="280" x2="880" y2="280" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="572.0" y="296" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ estimate(daily_expenses): Decimal</text>
+<text x="880" y="204" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">CONCRETE STRATEGY</text>
+<rect x="40" y="230" width="380" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="230" width="380" height="70" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="230.0" y="247" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«service»</text>
+<text x="230.0" y="264" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">CashFlowService</text>
+<line x1="40" y1="274" x2="420" y2="274" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="52.0" y="290" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ calculate_cash_flow(user_id, ...)</text>
+<text x="420" y="224" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">CLIENT</text>
+<text x="40" y="334" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Un nuovo algoritmo implementa estimate e si registra tra le strategie</text>
+<text x="40" y="349" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">disponibili: ForecastEngine e CashFlowService non cambiano.</text>
+<line x1="32" y1="390" x2="888" y2="390" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="412" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,408 L128,408" stroke="#1F3A45" stroke-width="1.2" fill="none" marker-end="url(#open-ink)" marker-start="url(#hollow-diamond)"/>
+<text x="136" y="412" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">aggregazione</text>
+<path d="M236.0,408 L262.0,408" stroke="#1F3A45" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#hollow-tri)"/>
+<text x="270.0" y="412" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">realizzazione</text>
+<path d="M375.5,408 L401.5,408" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="409.5" y="412" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza «use»</text>
+</svg>

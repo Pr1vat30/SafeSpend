@@ -1,0 +1,93 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty members
+class DashboardUI <<Boundary>> {
+  +open()
+  +renderDashboard(p: Projection, next: List<ProjectedMovement>, alerts: List<Alert>)
+  +selectHorizon(days: int)
+  +showDayDetail(day: Date)
+  +showWarning(message: String)
+  +showError(message: String)
+}
+class CashFlowService <<Control>> {
+  +calculateCashFlow(s: Scenario [0..1]): Projection
+  +classifyRisk(p: Projection): RiskLevel
+  -startingBalance(): Decimal
+  -estimateDailyBalance(day: Date): Decimal
+}
+class ForecastEngine <<Control>> {
+  +calculateForecast(horizonDays: int): ExpenseEstimate
+  -hasEnoughHistory(): Boolean
+}
+class ProfileService <<Control>> {
+  +getProjectionSettings(): FinancialProfile
+  +setHorizon(days: int)
+}
+class AlertService <<Control>> {
+  +activeAlerts(): List<Alert>
+}
+class FinancialProfile <<Entity>> {
+  -safetyBuffer: Decimal
+  -horizonDays: int = 30
+  -monthlyVariableExpense: Decimal [0..1]
+}
+class BalanceSnapshot <<Entity>>
+class Transaction <<Entity>>
+class RecurringRule <<Entity>>
+class PlannedTransaction <<Entity>> {
+  -type: TransactionType
+  -amount: Decimal
+  -plannedDate: Date
+  -status: PlannedStatus
+}
+class Projection <<Entity, in memoria>> {
+  -dailyBalances: Map<Date, Decimal>
+  -minBalance: Decimal
+  -criticalDate: Date
+  -sts: Decimal
+  -dailySts: Decimal
+  -stsFromUnconfirmedIncome: Decimal
+  -riskLevel: RiskLevel
+  -warnings: List<String>
+  +dayDetail(day: Date): List<ProjectedMovement>
+  +nextExpenses(limit: int): List<ProjectedMovement>
+}
+class ProjectedMovement <<DataType>> {
+  +date: Date
+  +type: TransactionType
+  +amount: Decimal
+  +category: Category
+  +source: MovementSource
+}
+class ExpenseEstimate <<DataType>> {
+  +dailyAmountByCategory: Map<Category, Decimal>
+  +missingEstimate: Boolean
+}
+enum MovementSource {
+  VOCE_RICORRENTE
+  MOVIMENTO_PIANIFICATO
+  ACCANTONAMENTO
+  STIMA_VARIABILE
+}
+enum RiskLevel {
+  SOSTENIBILE
+  ATTENZIONE
+  CRITICO
+}
+DashboardUI "1" -- "1" CashFlowService : richiede la proiezione
+DashboardUI "1" -- "1" ProfileService : cambia orizzonte
+DashboardUI "1" -- "1" AlertService : legge gli alert
+ProfileService ..> FinancialProfile : aggiorna
+CashFlowService "1" -- "1" ForecastEngine : stima le spese variabili
+ForecastEngine ..> ExpenseEstimate : restituisce
+CashFlowService "1" -- "1" ProfileService : legge le impostazioni
+CashFlowService ..> BalanceSnapshot : B₀
+CashFlowService ..> Transaction : B₀
+CashFlowService ..> RecurringRule
+CashFlowService ..> PlannedTransaction
+CashFlowService ..> Projection : crea
+Projection "1" *-- "0..*" ProjectedMovement
+ProjectedMovement --> MovementSource
+Projection --> RiskLevel
+@enduml

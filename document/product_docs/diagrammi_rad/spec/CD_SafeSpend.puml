@@ -1,0 +1,316 @@
+@startuml
+!pragma layout elk
+!include style.iuml
+hide empty members
+skinparam dpi 110
+package "Account e profilo" {
+  class ProfileUI <<Boundary>>
+  class AuthService <<Control>> {
+    +register()
+    +login()
+    +logout()
+    +deleteAccount()
+  }
+  class ProfileService <<Control>> {
+    +getProjectionSettings(): FinancialProfile
+    +setSafetyBuffer(amount)
+    +setHorizon(days)
+    +setAssistantConsent(granted)
+  }
+  class User <<Entity>> {
+    -name: String
+    -email: String
+  }
+  class FinancialProfile <<Entity>> {
+    -safetyBuffer: Decimal
+    -horizonDays: int
+    -monthlyVariableExpense: Decimal [0..1]
+    -assistantConsent: Boolean
+  }
+}
+package "Transazioni e saldo" {
+  class TransactionUI <<Boundary>>
+  class ReconciliationUI <<Boundary>>
+  class TransactionService <<Control>> {
+    +createTransaction(data): Transaction
+    +updateTransaction(id, data)
+    +deleteTransaction(id)
+  }
+  class OcrService <<Control>> {
+    +extractReceiptData(image)
+  }
+  class CategoryService <<Control>> {
+    +getCategories(): List<Category>
+    +createCategory(name, type)
+    +renameCategory(id, name)
+    +deleteCategory(id)
+  }
+  class ReconciliationService <<Control>> {
+    +reconcileBalance(actualBalance)
+  }
+  class Transaction <<Entity>> {
+    -type: TransactionType
+    -amount: Decimal
+    -date: Date
+    -description: String [0..1]
+    -origin
+  }
+  class BalanceSnapshot <<Entity>> {
+    -date: Date
+    -actualBalance: Decimal
+  }
+  class Category <<Entity>> {
+    -name: String
+    -type
+  }
+  enum TransactionType {
+    ENTRATA
+    USCITA
+    RETTIFICA
+  }
+}
+package "Ricorrenze e pianificazione" {
+  class RecurringRuleUI <<Boundary>>
+  class RecurringRuleService <<Control>> {
+    +previewImpact(data): Projection [2]
+    +createRule(data): RecurringRule
+    +updateRule(id, data)
+    +suspendRule(id)
+    +resumeRule(id)
+    +deleteRule(id)
+    +registerDueOccurrences(date)
+  }
+  class RecurringRule <<Entity>> {
+    -type
+    -amount: Decimal
+    -frequency
+    -firstOccurrenceDate: Date
+    -endDate: Date [0..1]
+    -status
+  }
+  class PlannedTransactionService <<Control>> {
+    +createPlannedTransaction(data): PlannedTransaction
+    +updatePlannedTransaction(id, data)
+    +deletePlannedTransaction(id)
+    +confirmPlannedIncome(id): Transaction
+    +postponePlannedIncome(id, newDate)
+    +executeDuePlannedTransactions(date)
+  }
+  class PlannedTransaction <<Entity>> {
+    -type
+    -amount: Decimal
+    -plannedDate: Date
+    -description: String [0..1]
+    -origin
+    -status
+  }
+}
+package "Obiettivi di risparmio" {
+  class GoalUI <<Boundary>>
+  class GoalService <<Control>> {
+    +saveGoal()
+    +deleteGoal(id)
+    +calculateProgress()
+    +checkGoalStatus(date)
+  }
+  class Goal <<Entity>> {
+    -name: String
+    -targetAmount: Decimal
+    -deadline: Date
+    -frequency
+    -contributionAmount: Decimal
+    -creationDate: Date
+  }
+}
+package "Proiezione e dashboard" {
+  class DashboardUI <<Boundary>>
+  class CalendarUI <<Boundary>>
+  class CashFlowService <<Control>> {
+    +calculateCashFlow(s: Scenario [0..1]): Projection
+    +classifyRisk(p: Projection): RiskLevel
+  }
+  class ForecastEngine <<Control>> {
+    +calculateForecast(horizonDays: int): ExpenseEstimate
+  }
+  class Projection <<Entity in memoria>> {
+    -dailyBalances: Map<Date, Decimal>
+    -minBalance: Decimal
+    -criticalDate: Date
+    -sts: Decimal
+    -dailySts: Decimal
+    -stsFromUnconfirmedIncome: Decimal
+    -riskLevel: RiskLevel
+    +dayDetail(day): List<ProjectedMovement>
+    +nextExpenses(limit): List<ProjectedMovement>
+  }
+  class ProjectedMovement <<DataType>> {
+    +date: Date
+    +type: TransactionType
+    +amount: Decimal
+    +source
+  }
+  enum RiskLevel {
+    SOSTENIBILE
+    ATTENZIONE
+    CRITICO
+  }
+}
+package "Simulazioni e alternative" {
+  class SimulationUI <<Boundary>>
+  class WhatIfSimulator <<Control>> {
+    +createScenario(amount, date, category, frequency [0..1], endDate [0..1]): Scenario
+    +evaluateScenario(s: Scenario): Projection [2]
+    +discardScenario(s: Scenario)
+  }
+  class AlternativeSimulator <<Control>> {
+    +compareAlternatives(base: Scenario, options): List<Projection>
+    +evaluateBestOption(results): PaymentOption
+    +applyOption(option: PaymentOption)
+  }
+  class Scenario <<Entity in memoria>> {
+    -amount: Decimal
+    -date: Date
+    -category: Category
+    -frequency [0..1]
+    -endDate: Date [0..1]
+  }
+  class PaymentOption <<Entity in memoria>> {
+    -mode
+    -deferredDate: Date [0..1]
+    -installments: int [0..1]
+    -taeg: Decimal [0..1]
+  }
+}
+package "Verifiche periodiche" {
+  class Scheduler <<Control>> {
+    +runDailyChecks(date: Date)
+  }
+  class AlertService <<Control>> {
+    +evaluateAlerts(p: Projection, previousDailySts: Decimal)
+    +activeAlerts(): List<Alert>
+    +markAsRead(id)
+  }
+  class DailySts <<Entity>> {
+    -date: Date
+    -dailySts: Decimal
+  }
+  class Alert <<Entity>> {
+    -type
+    -date: Date
+    -message: String
+    -status
+  }
+  class AchievementUI <<Boundary>>
+  class AchievementService <<Control>> {
+    +checkAchievements(date: Date)
+    +getAchievements(): List<Achievement>
+  }
+  class Achievement <<Entity>> {
+    -type
+  }
+}
+package "Assistente conversazionale" {
+  class ChatUI <<Boundary>>
+  class AssistantService <<Control>> {
+    +processMessage(text, context)
+    -executeFunction(call): FunctionResult
+    -checkValues(answer, results): Boolean
+  }
+  class GeminiAdapter <<Boundary>> {
+    +send(prompt, functions): GeminiReply
+    +sendResult(result): GeminiReply
+  }
+  class FunctionCall <<Entity in memoria>> {
+    -functionName: String
+    -parameters
+  }
+  class FunctionResult <<Entity in memoria>> {
+    -aggregatedValues
+  }
+}
+ProfileUI --> ProfileService
+ProfileService ..> FinancialProfile
+AuthService ..> User
+User "1" -- "1" FinancialProfile
+User "1" -- "0..*" Transaction
+User "1" -- "0..*" RecurringRule
+User "1" -- "0..*" PlannedTransaction
+User "1" -- "0..*" BalanceSnapshot
+User "1" -- "0..*" Goal
+User "1" -- "0..*" Alert
+User "1" -- "0..*" DailySts
+User "0..*" -- "0..*" Achievement : sblocca
+User "0..1" -- "0..*" Category : categorie personali
+TransactionUI --> TransactionService
+TransactionService ..> OcrService : precompila
+TransactionService ..> Transaction
+ReconciliationUI --> ReconciliationService
+ReconciliationService ..> BalanceSnapshot : crea
+ReconciliationService ..> Transaction : crea rettifica
+Transaction --> TransactionType
+Transaction "0..*" -- "0..1" Category
+BalanceSnapshot "0..1" -- "0..1" Transaction : rettifica
+RecurringRuleUI --> RecurringRuleService
+RecurringRuleService ..> RecurringRule
+RecurringRuleService ..> WhatIfSimulator : anteprima
+RecurringRule "1" -- "0..*" Transaction : genera
+RecurringRule "0..*" -- "1" Category
+PlannedTransactionService ..> PlannedTransaction
+PlannedTransaction "0..1" -- "0..1" Transaction : diventa
+PlannedTransaction "0..*" -- "1" Category
+GoalUI --> GoalService
+GoalService ..> Goal
+GoalService ..> WhatIfSimulator : valuta accantonamento
+GoalService ..> RecurringRuleService : crea accantonamento
+Goal "0..1" -- "0..1" RecurringRule : accantonamento
+DashboardUI --> CashFlowService
+DashboardUI --> AlertService
+DashboardUI --> ProfileService : cambia orizzonte
+CalendarUI --> CashFlowService
+CalendarUI --> PlannedTransactionService : movimenti pianificati
+CashFlowService --> ForecastEngine
+CashFlowService --> ProfileService : impostazioni
+CashFlowService ..> BalanceSnapshot
+CashFlowService ..> Transaction
+CashFlowService ..> RecurringRule
+CashFlowService ..> PlannedTransaction
+CashFlowService ..> Projection : crea
+Projection *-- "0..*" ProjectedMovement
+Projection --> RiskLevel
+ForecastEngine ..> Transaction : legge storico
+SimulationUI --> WhatIfSimulator
+SimulationUI --> AlternativeSimulator
+WhatIfSimulator ..> Scenario : crea e scarta
+WhatIfSimulator --> CashFlowService
+AlternativeSimulator --> WhatIfSimulator
+AlternativeSimulator ..> PaymentOption : confronta
+AlternativeSimulator ..> PlannedTransactionService : spesa unica
+AlternativeSimulator ..> RecurringRuleService : rate
+Scheduler ..> RecurringRuleService : registerDueOccurrences
+Scheduler ..> PlannedTransactionService : executeDuePlannedTransactions
+Scheduler ..> AlertService : evaluateAlerts
+Scheduler ..> GoalService : checkGoalStatus
+Scheduler ..> BalanceSnapshot : verifica riconciliazioni
+Scheduler ..> AchievementService : checkAchievements
+AchievementUI --> AchievementService
+AchievementService ..> Achievement : assegna
+AchievementService ..> BalanceSnapshot : verifica regole
+AlertService --> CashFlowService
+AlertService ..> Alert
+AlertService ..> DailySts
+ChatUI --> AssistantService
+AssistantService --> GeminiAdapter
+AssistantService --> CashFlowService
+AssistantService --> WhatIfSimulator
+AssistantService --> AlternativeSimulator
+AssistantService ..> FunctionCall : riceve
+AssistantService ..> FunctionResult : crea
+AssistantService --> ProfileService : consenso
+FinancialProfile -[hidden]down- TransactionUI
+TransactionType -[hidden]down- RecurringRuleUI
+PlannedTransaction -[hidden]down- DashboardUI
+RiskLevel -[hidden]down- SimulationUI
+PaymentOption -[hidden]down- Scheduler
+Achievement -[hidden]down- ChatUI
+GoalUI -[hidden]right- RecurringRuleUI
+@enduml

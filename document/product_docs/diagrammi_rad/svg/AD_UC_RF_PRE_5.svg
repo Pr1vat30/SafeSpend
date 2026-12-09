@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 941" width="1152" height="941" role="img" aria-labelledby="ad-uc-rf-pre-5-title ad-uc-rf-pre-5-desc">
+<title id="ad-uc-rf-pre-5-title">AD_UC_RF_PRE_5</title>
+<desc id="ad-uc-rf-pre-5-desc">Activity diagram del caso d'uso con le corsie degli attori e del sistema.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="24" y="16" width="224.34000000000003" height="897.0" rx="0" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<rect x="24" y="16" width="224.34000000000003" height="32" rx="0" fill="#C6E0EB" stroke="#54A2C3" stroke-width="1"/>
+<text x="136.17000000000002" y="37" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Utente</text>
+<rect x="248.34000000000003" y="16" width="578.64" height="897.0" rx="0" fill="#FFFFFF" stroke="#54A2C3" stroke-width="1"/>
+<rect x="248.34000000000003" y="16" width="578.64" height="32" rx="0" fill="#C6E0EB" stroke="#54A2C3" stroke-width="1"/>
+<text x="537.6600000000001" y="37" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Sistema</text>
+<rect x="826.98" y="16" width="300.78" height="897.0" rx="0" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<rect x="826.98" y="16" width="300.78" height="32" rx="0" fill="#C6E0EB" stroke="#54A2C3" stroke-width="1"/>
+<text x="977.37" y="37" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="middle">Google Gemini API</text>
+<path d="M136.17000000000002,82 L136.17000000000002,104" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M136.17000000000002,134 L136.17000000000002,139.0 Q136.17000000000002,144 141.17000000000002,144.0 L403.65000000000003,144 Q409.65000000000003,144 409.65000000000003,150 L409.65000000000003,156" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M409.65000000000003,200 L409.65000000000003,222" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M692.97,301.0 L692.97,323.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M507.65000000000003,243.0 L686.97,243.0 Q692.97,243.0 692.97,249.0 L692.97,257.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M409.65000000000003,264 L409.65000000000003,339.0 Q409.65000000000003,345.0 415.65000000000003,345.0 L971.37,345.0 Q977.37,345.0 977.37,351.0 L977.37,357.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M692.97,429.0 L692.97,451.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M879.37,371.0 L698.97,371.0 Q692.97,371.0 692.97,377.0 L692.97,385.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M977.37,385.0 L977.37,485.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M977.37,529.0 L977.37,534.0 Q977.37,539.0 972.37,539.0 L415.65000000000003,539.0 Q409.65000000000003,539.0 409.65000000000003,545.0 L409.65000000000003,551.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M409.65000000000003,595.0 L409.65000000000003,600.0 Q409.65000000000003,605.0 414.65000000000003,605.0 L971.37,605.0 Q977.37,605.0 977.37,611.0 L977.37,617.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M977.37,647.0 L977.37,652.0 Q977.37,657.0 972.37,657.0 L415.65000000000003,657.0 Q409.65000000000003,657.0 409.65000000000003,663.0 L409.65000000000003,669.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M409.65000000000003,711.0 L409.65000000000003,739.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M409.65000000000003,783.0 L409.65000000000003,805.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M523.25,690.0 L686.97,690.0 Q692.97,690.0 692.97,696.0 L692.97,739.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M692.97,783.0 L692.97,810.0 Q692.97,816.0 686.97,816.0 L420.65000000000003,816.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M409.65000000000003,827.0 L409.65000000000003,849.0" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<circle cx="136.17000000000002" cy="73.0" r="9" fill="#1F3A45"/>
+<rect x="44.000000000000014" y="104" width="184.34" height="30" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="44.000000000000014" y="104" width="184.34" height="30" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="57.000000000000014" y="123" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Scrive una domanda nella chat</text>
+<rect x="268.34000000000003" y="156" width="282.62" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="268.34000000000003" y="156" width="282.62" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="281.34000000000003" y="175" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Invia a Google Gemini API la domanda e l'elenco</text>
+<text x="281.34000000000003" y="189" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">delle funzioni, senza dati personali (RNF_PV_1)</text>
+<path d="M311.65000000000003,243.0 L325.65000000000003,222 L493.65000000000003,222 L507.65000000000003,243.0 L493.65000000000003,264 L325.65000000000003,264 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="409.65000000000003" y="239.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="middle">Gemini non disponibile, errore</text>
+<text x="409.65000000000003" y="253.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="middle">o oltre 10 secondi?</text>
+<rect x="578.96" y="257.0" width="228.02" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="578.96" y="257.0" width="228.02" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="591.96" y="276.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Mostra "Assistente non disponibile"</text>
+<text x="591.96" y="290.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">con STS e livello di rischio correnti</text>
+<circle cx="692.97" cy="334.0" r="11" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.3"/><circle cx="692.97" cy="334.0" r="6.5" fill="#1F3A45"/>
+<path d="M879.37,371.0 L893.37,357.0 L1061.37,357.0 L1075.37,371.0 L1061.37,385.0 L893.37,385.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="977.37" y="374.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="middle">Domanda pertinente e completa?</text>
+<rect x="592.61" y="385.0" width="200.72" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="592.61" y="385.0" width="200.72" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="605.61" y="404.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Chiede di riformulare la domanda</text>
+<text x="605.61" y="418.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">indicando i dati mancanti</text>
+<circle cx="692.97" cy="462.0" r="11" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.3"/><circle cx="692.97" cy="462.0" r="6.5" fill="#1F3A45"/>
+<rect x="846.98" y="485.0" width="260.78" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="846.98" y="485.0" width="260.78" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="859.98" y="504.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Individua l'intento e richiede l'esecuzione</text>
+<text x="859.98" y="518.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">di una funzione con i parametri estratti</text>
+<rect x="281.99" y="551.0" width="255.32000000000002" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="281.99" y="551.0" width="255.32000000000002" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="294.99" y="570.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Esegue la funzione con il Cash Flow Engine</text>
+<text x="294.99" y="584.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">e restituisce solo valori aggregati</text>
+<rect x="904.31" y="617.0" width="146.12" height="30" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="904.31" y="617.0" width="146.12" height="30" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="917.31" y="636.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Formula la spiegazione</text>
+<path d="M296.05,690.0 L310.05,669.0 L509.25,669.0 L523.25,690.0 L509.25,711.0 L310.05,711.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="409.65000000000003" y="686.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="middle">Ogni valore numerico compare nei</text>
+<text x="409.65000000000003" y="700.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="middle">risultati delle funzioni? (RNF_AF_7)</text>
+<rect x="271.07000000000005" y="739.0" width="277.15999999999997" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="271.07000000000005" y="739.0" width="277.15999999999997" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="284.07000000000005" y="758.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Mostra la spiegazione, i valori in un riquadro</text>
+<text x="284.07000000000005" y="772.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">separato e la nota "non consulenza"</text>
+<rect x="578.96" y="739.0" width="228.02" height="44" rx="10" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="578.96" y="739.0" width="228.02" height="44" rx="10" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="591.96" y="758.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Mostra un testo standard con i valori</text>
+<text x="591.96" y="772.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">del motore di calcolo</text>
+<path d="M398.65000000000003,816.0 L409.65000000000003,805.0 L420.65000000000003,816.0 L409.65000000000003,827.0 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<circle cx="409.65000000000003" cy="860.0" r="11" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.3"/><circle cx="409.65000000000003" cy="860.0" r="6.5" fill="#1F3A45"/>
+<rect x="510.7" y="228.0" width="16.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="513.6500000000001" y="237.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">sì</text>
+<rect x="414.7" y="268.0" width="16.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="417.65000000000003" y="277.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">no</text>
+<rect x="860.4" y="356.0" width="16.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="873.37" y="365.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="end">no</text>
+<rect x="982.4" y="389.0" width="16.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="985.37" y="398.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">sì</text>
+<rect x="414.7" y="715.0" width="16.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="417.65000000000003" y="724.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">sì</text>
+<rect x="526.2" y="675.0" width="16.0" height="13.0" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="529.25" y="684.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="600" fill="#1F4E60" text-anchor="start">no</text>
+</svg>

@@ -1,0 +1,59 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+left to right direction
+actor Utente
+actor Scheduler
+actor "Google Gemini API" as Gemini
+rectangle "Sistema SafeSpend" {
+  package "Gestire l'account e il profilo finanziario" {
+    usecase "Gestire l'account" as A1
+    usecase "Configurare il\nprofilo finanziario" as A2
+  }
+  package "Gestire i dati finanziari" {
+    usecase "Gestire le\ntransazioni" as B1
+    usecase "Gestire le\nvoci ricorrenti" as B2
+    usecase "Gestire entrate e\nuscite pianificate" as B3
+    usecase "Riconciliare\nil saldo" as B4
+  }
+  package "Monitorare la situazione finanziaria" {
+    usecase "Consultare la proiezione\ndel saldo e lo STS" as C1
+    usecase "Consultare\nil calendario" as C2
+    usecase "Ricevere e gestire\nun alert di rischio" as C3
+    usecase "Ricevere il promemoria\ndi riconciliazione" as C4
+    usecase "Ricevere un\nachievement" as C5
+  }
+  package "Valutare la sostenibilità di una spesa" {
+    usecase "Simulare una spesa" as D1
+    usecase "Confrontare alternative\ndi acquisto" as D2
+    usecase "Consultare l'assistente\nconversazionale" as D3
+  }
+  package "Pianificare il risparmio" {
+    usecase "Gestire gli obiettivi e\nconsultarne l'avanzamento" as E1
+  }
+}
+Utente -- A1
+Utente -- A2
+Utente -- B1
+Utente -- B2
+Utente -- B3
+Utente -- B4
+Utente -- C1
+Utente -- C2
+Utente -- C3
+Utente -- C4
+Utente -- C5
+Utente -- D1
+Utente -- D2
+Utente -- D3
+Utente -- E1
+B2 -- Scheduler
+B3 -- Scheduler
+C3 -- Scheduler
+C4 -- Scheduler
+C5 -- Scheduler
+E1 -- Scheduler
+D3 -- Gemini
+D1 .> C1 : <<extend>>
+D2 .> D1 : <<extend>>
+@enduml

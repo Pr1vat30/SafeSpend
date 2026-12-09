@@ -1,0 +1,80 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty members
+class ChatUI <<Boundary>> {
+  +sendMessage(text: String)
+  +displayResponse(text: String, values: List<FunctionResult>)
+  +clearChat()
+}
+class AssistantService <<Control>> {
+  -context: List<String>
+  +processMessage(text: String, context: List<String>)
+  +interpretResponse(reply: GeminiReply)
+  -executeFunction(call: FunctionCall): FunctionResult
+  -checkValues(answer: String, results: List<FunctionResult>): Boolean
+}
+class GeminiAdapter <<Boundary>> {
+  +send(prompt, functions): GeminiReply
+  +sendResult(result: FunctionResult): GeminiReply
+}
+class CashFlowService <<Control>> {
+  +calculateCashFlow(s: Scenario [0..1]): Projection
+  +classifyRisk(p: Projection): RiskLevel
+}
+class WhatIfSimulator <<Control>> {
+  +createScenario(amount, date, category, frequency [0..1], endDate [0..1]): Scenario
+  +evaluateScenario(s: Scenario): Projection [2]
+  +discardScenario(s: Scenario)
+}
+class AlternativeSimulator <<Control>> {
+  +compareAlternatives(base: Scenario, options: List<PaymentOption>): List<Projection>
+  +evaluateBestOption(results: List<Projection>): PaymentOption
+}
+class ProfileService <<Control>> {
+  +hasAssistantConsent(): Boolean
+}
+class FinancialProfile <<Entity>> {
+  -assistantConsent: Boolean
+}
+class FunctionCall <<Entity, in memoria>> {
+  -functionName: String
+  -parameters: Map<String, Object>
+}
+class FunctionResult <<Entity, in memoria>> {
+  -functionName: String
+  -aggregatedValues: Map<String, Object>
+}
+class GeminiReply <<Entity, in memoria>> {
+  -text: String
+  -functionCall: FunctionCall [0..1]
+}
+class Scenario <<Entity, in memoria>>
+class Projection <<Entity, in memoria>> {
+  -minBalance: Decimal
+  -criticalDate: Date
+  -sts: Decimal
+  -riskLevel: RiskLevel
+}
+enum RiskLevel {
+  SOSTENIBILE
+  ATTENZIONE
+  CRITICO
+}
+ChatUI "1" -- "1" AssistantService
+AssistantService --> ProfileService : verifica consenso
+ProfileService ..> FinancialProfile
+AssistantService "1" -- "1" GeminiAdapter
+GeminiAdapter ..> GeminiReply : crea
+GeminiReply o-- "0..1" FunctionCall
+AssistantService ..> FunctionCall : riceve
+AssistantService ..> FunctionResult : crea (solo valori aggregati)
+AssistantService --> CashFlowService
+AssistantService --> WhatIfSimulator
+AssistantService --> AlternativeSimulator
+AlternativeSimulator --> WhatIfSimulator
+WhatIfSimulator ..> Scenario : crea e scarta
+WhatIfSimulator --> CashFlowService
+CashFlowService ..> Projection : crea
+Projection --> RiskLevel
+@enduml

@@ -1,0 +1,19 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty description
+state Prevista : entry / inclusa nella proiezione\nupdatePlannedTransaction(id, data) / ricalcola STS e proiezione
+state "In attesa di conferma" as Attesa : entry / esclusa dalla proiezione\nentry / la dashboard chiede di confermare l'incasso o spostare la data
+state Registrata : entry / crea la Transaction corrispondente
+state Eliminata
+[*] --> Prevista : createPlannedTransaction(data) [dati validi]\noppure applyOption(option) dall'Alternative Simulator
+Prevista --> Registrata : runDailyChecks(date) [uscita e data prevista = oggi]\n/ executeDuePlannedTransactions(date)
+Prevista --> Registrata : confirmPlannedIncome(id) [entrata]
+Prevista --> Attesa : runDailyChecks(date) [entrata e data prevista superata\nsenza conferma]
+Attesa --> Registrata : confirmPlannedIncome(id)
+Attesa --> Prevista : postponePlannedIncome(id, newDate) [newDate futura]
+Prevista --> Eliminata : deletePlannedTransaction(id)
+Attesa --> Eliminata : deletePlannedTransaction(id)
+Registrata --> [*]
+Eliminata --> [*]
+@enduml

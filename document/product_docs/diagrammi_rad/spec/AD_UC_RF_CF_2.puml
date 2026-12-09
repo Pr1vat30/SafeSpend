@@ -1,0 +1,64 @@
+@startuml
+!include style.iuml
+|Utente|
+start
+:Accede alla sezione delle voci ricorrenti;
+if (Azione scelta?) then (Sospendi o Riattiva)
+  :Seleziona una voce esistente
+  e sceglie "Sospendi" o "Riattiva";
+  |Sistema|
+  :Chiede conferma;
+  |Utente|
+  if (Conferma?) then (sì)
+    |Sistema|
+    :Sospende la voce, oppure la riattiva
+    dalla prossima occorrenza futura;
+    :Ricalcola STS e proiezione
+    (le occorrenze già registrate restano invariate);
+  else (no)
+    |Sistema|
+    :Annulla l'operazione;
+  endif
+else (Nuova o Modifica)
+  |Utente|
+  :Seleziona "Nuova voce ricorrente"
+  oppure una voce esistente e "Modifica";
+  |Sistema|
+  :Mostra il modulo (tipo, importo, categoria,
+  data prima occorrenza, frequenza, data di fine);
+  repeat
+    |Utente|
+    :Compila o modifica i dati e prosegue;
+    |Sistema|
+    :Valida i dati;
+  backward :Mostra il messaggio accanto al campo;
+  repeat while (Dati validi?) is (no) not (sì)
+  :Simula in memoria la proiezione con la voce
+  e mostra STS prima e dopo, livello di rischio
+  e prime occorrenze nell'orizzonte;
+  if (Livello Attenzione o Critico?) then (sì)
+    :Mostra la Data Critica e l'avviso "Questa voce
+    porta il saldo sotto il Safety Buffer";
+  endif
+  |Utente|
+  if (Conferma?) then (sì)
+    |Sistema|
+    if (Salvataggio riuscito?) then (sì)
+      :Salva la voce, ricalcola STS e
+      proiezione e la mostra nel calendario;
+      |Scheduler|
+      :Alla data di ogni occorrenza la registra
+      come transazione, una sola volta (RNF_AF_6);
+    else (no)
+      |Sistema|
+      :Mostra "Impossibile salvare, riprova
+      più tardi" (nessun dato salvato);
+    endif
+  else (no)
+    |Sistema|
+    :Scarta la simulazione
+    (nessun dato salvato);
+  endif
+endif
+stop
+@enduml

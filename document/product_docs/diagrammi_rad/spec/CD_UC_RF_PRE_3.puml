@@ -1,0 +1,87 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty members
+class SimulationUI <<Boundary>> {
+  +requestComparison(options: List<PaymentOption>)
+  +renderComparison(results: List<Projection>, best: PaymentOption)
+  +askConfirmation(message: String): Boolean
+  +showInlineError(message: String)
+}
+class AlternativeSimulator <<Control>> {
+  +compareAlternatives(base: Scenario, options: List<PaymentOption>): List<Projection>
+  +evaluateBestOption(results: List<Projection>): PaymentOption
+  +applyOption(option: PaymentOption)
+  -validateOptions(options: List<PaymentOption>): Boolean
+  -totalCost(option: PaymentOption): Decimal
+}
+class WhatIfSimulator <<Control>> {
+  +createScenario(amount, date, category, frequency [0..1], endDate [0..1]): Scenario
+  +evaluateScenario(s: Scenario): Projection [2]
+  +discardScenario(s: Scenario)
+}
+class CashFlowService <<Control>> {
+  +calculateCashFlow(s: Scenario [0..1]): Projection
+  +classifyRisk(p: Projection): RiskLevel
+}
+class PlannedTransactionService <<Control>> {
+  +createPlannedTransaction(data): PlannedTransaction
+}
+class RecurringRuleService <<Control>> {
+  +createRule(data): RecurringRule
+}
+class PaymentOption <<Entity, in memoria>> {
+  -mode: PaymentMode
+  -deferredDate: Date [0..1]
+  -installments: int [0..1]
+  -taeg: Decimal [0..1]
+}
+class Scenario <<Entity, in memoria>> {
+  -amount: Decimal
+  -date: Date
+  -category: Category
+  -frequency: Frequency [0..1]
+  -endDate: Date [0..1]
+}
+class Projection <<Entity, in memoria>> {
+  -minBalance: Decimal
+  -criticalDate: Date
+  -sts: Decimal
+  -riskLevel: RiskLevel
+}
+class PlannedTransaction <<Entity>> {
+  -type: TransactionType
+  -amount: Decimal
+  -plannedDate: Date
+  -origin: Origin
+  -status: PlannedStatus
+}
+class RecurringRule <<Entity>> {
+  -amount: Decimal
+  -frequency: Frequency
+  -firstOccurrenceDate: Date
+  -endDate: Date [0..1]
+}
+enum PaymentMode {
+  IMMEDIATA
+  POSTICIPATA
+  RATE
+}
+enum RiskLevel {
+  SOSTENIBILE
+  ATTENZIONE
+  CRITICO
+}
+SimulationUI "1" -- "1" AlternativeSimulator
+AlternativeSimulator "1" -- "1..3" PaymentOption : confronta
+AlternativeSimulator "1" -- "1" WhatIfSimulator : uno scenario per modalità
+WhatIfSimulator "1" -- "1..3" Scenario : crea e scarta
+WhatIfSimulator "1" -- "1" CashFlowService
+CashFlowService ..> Projection : crea
+Projection --> RiskLevel
+PaymentOption --> PaymentMode
+AlternativeSimulator ..> PlannedTransactionService : applica (immediata o posticipata)
+AlternativeSimulator ..> RecurringRuleService : applica (a rate)
+PlannedTransactionService ..> PlannedTransaction : crea
+RecurringRuleService ..> RecurringRule : crea (con data di fine)
+@enduml

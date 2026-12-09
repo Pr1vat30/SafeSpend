@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 696" width="920" height="696" role="img" aria-labelledby="fig1-decomposizione-title fig1-decomposizione-desc">
+<title id="fig1-decomposizione-title">Decomposizione di SafeSpend in sottosistemi</title>
+<desc id="fig1-decomposizione-desc">Dipendenze tra i nove sottosistemi SS1-SS9: la dashboard e l'accesso al database sono legati al gruppo SS1-SS5, con la dipendenza reciproca tra SS3 e SS6 e le invocazioni dello Scheduler verso SS4 e SS5.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="32" y="136" width="640" height="336" rx="8" fill="#F7FBFD" stroke="#54A2C3" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="46" y="156" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="start" letter-spacing="0.12em">SS1 – SS5 · MODULI CON ACCESSO AI DATI</text>
+<path d="M236,104 L236,136" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M352,472 L352,520" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M736,104 L736,168 Q736,176 728,176 L152,176 Q144,176 144,184 L144,368" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M768,104 L768,184 Q768,192 760,192 L328,192 Q320,192 320,200 L320,232" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M856,104 L856,232" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M744,232 L744,216 Q744,208 736,208 L392,208 Q384,208 384,216 L384,232" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M440,268 L472,268" fill="none" stroke="#4C6774" stroke-width="1.6" stroke-dasharray="1.5,3" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M352,304 L352,368" fill="none" stroke="#4C6774" stroke-width="1.6" stroke-dasharray="1.5,3" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M288,304 L288,328 Q288,336 280,336 L208,336 Q200,336 200,344 L200,368" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M416,304 L416,328 Q416,336 424,336 L504,336 Q512,336 512,344 L512,368" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M568,304 L568,368" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M648,268 L712,268" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M264,404 L232,404" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M440,404 L472,404" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M776,304 L776,384 Q776,392 768,392 L648,392" fill="none" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-accent)"/>
+<path d="M648,416 L800,416 Q808,416 808,408 L808,304" fill="none" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-accent)"/>
+<rect x="152.0" y="289.5" width="49.5" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="156" y="300" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="start" letter-spacing="0.05em">CONSENSO</text>
+<rect x="676.9" y="370.5" width="70.2" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="712" y="381" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#B4532A" text-anchor="middle" letter-spacing="0.05em">SALVA SCELTA</text>
+<rect x="700.7" y="423.5" width="54.7" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="728" y="434" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#B4532A" text-anchor="middle" letter-spacing="0.05em">ANTEPRIMA</text>
+<rect x="32" y="32" width="408" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="32" y="32" width="408" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="42" y="42" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="55.0" y="52.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS9</text>
+<text x="44" y="68.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Dashboard</text>
+<text x="44" y="88.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start">Dashboard · Calendario (sola lettura) · DashboardUI · CalendarUI</text>
+<rect x="712" y="32" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="712" y="32" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="722" y="42" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="735.0" y="52.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS7</text>
+<text x="724" y="68.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Assistente</text>
+<text x="724" y="84.125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Conversazionale</text>
+<rect x="264" y="232" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="264" y="232" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="274" y="242" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="287.0" y="252.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS2</text>
+<text x="276" y="268.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Cashflow</text>
+<text x="276" y="284.125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">e Previsioni</text>
+<rect x="472" y="232" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="472" y="232" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="482" y="242" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="495.0" y="252.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS5</text>
+<text x="484" y="268.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Obiettivi</text>
+<rect x="712" y="232" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="712" y="232" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="722" y="242" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="735.0" y="252.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS6</text>
+<text x="724" y="268.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Simulazioni e</text>
+<text x="724" y="284.125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Valutazione Rischi</text>
+<rect x="56" y="368" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="56" y="368" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="66" y="378" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="79.0" y="388.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS1</text>
+<text x="68" y="404.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Autenticazione</text>
+<text x="68" y="420.125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">e Profilo</text>
+<rect x="264" y="368" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="264" y="368" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="274" y="378" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="287.0" y="388.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS4</text>
+<text x="276" y="404.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Achievements</text>
+<rect x="472" y="368" width="176" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="472" y="368" width="176" height="72" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="482" y="378" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="495.0" y="388.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS3</text>
+<text x="484" y="404.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Transazioni</text>
+<text x="484" y="420.125" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">e Ricorrenze</text>
+<rect x="32" y="520" width="640" height="72" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="32" y="520" width="640" height="72" rx="6" fill="#EEF2F4" stroke="#4C6774" stroke-width="1"/>
+<rect x="42" y="530" width="26" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="55.0" y="540.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SS8</text>
+<text x="44" y="556.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Accesso al Database</text>
+<text x="44" y="576.5" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start">un DAO per entità · ConnectionPool verso PostgreSQL 18</text>
+<line x1="32" y1="632" x2="888" y2="632" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="654" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,650 L128,650" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="136" y="654" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza «use»</text>
+<path d="M258.0,650 L284.0,650" stroke="#4C6774" stroke-width="1.6" stroke-dasharray="1.5,3" fill="none" marker-end="url(#open-muted)"/>
+<text x="292.0" y="654" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">invocazione dello Scheduler (SS2)</text>
+<path d="M507.5,650 L533.5,650" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-accent)"/>
+<text x="541.5" y="654" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza reciproca SS3 ⇄ SS6</text>
+<rect x="102" y="663" width="26" height="14" rx="3" fill="#F7FBFD" stroke="#54A2C3" stroke-dasharray="4,3"/>
+<text x="136" y="674" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">freccia sul riquadro: vale per ciascun sottosistema contenuto</text>
+</svg>

@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty members
+class SimulationUI <<Boundary>> {
+  +submitSimulation(amount, date, category)
+  +displayContext(balance, sts, buffer)
+  +displayResults(withExpense: Projection, withoutExpense: Projection)
+  +highlightCriticalDate(date: Date)
+  +highlightCompareButton()
+  +showInlineError(message: String)
+}
+class WhatIfSimulator <<Control>> {
+  +getFinancialContext()
+  +createScenario(amount, date, category, frequency [0..1], endDate [0..1]): Scenario
+  +evaluateScenario(s: Scenario): Projection [2]
+  +discardScenario(s: Scenario)
+  -validateParameters(amount, date): Boolean
+}
+class Scenario <<Entity, in memoria>> {
+  -amount: Decimal
+  -date: Date
+  -category: Category
+  -frequency: Frequency [0..1]
+  -endDate: Date [0..1]
+}
+class CashFlowService <<Control>> {
+  +calculateCashFlow(s: Scenario [0..1]): Projection
+  +classifyRisk(p: Projection): RiskLevel
+}
+class ForecastEngine <<Control>> {
+  +calculateForecast(horizonDays: int): ExpenseEstimate
+}
+class Projection <<Entity, in memoria>> {
+  -dailyBalances: Map<Date, Decimal>
+  -minBalance: Decimal
+  -criticalDate: Date
+  -sts: Decimal
+  -riskLevel: RiskLevel
+}
+class ProfileService <<Control>> {
+  +getProjectionSettings(): FinancialProfile
+}
+class FinancialProfile <<Entity>> {
+  -safetyBuffer: Decimal
+  -horizonDays: int
+}
+enum RiskLevel {
+  SOSTENIBILE
+  ATTENZIONE
+  CRITICO
+}
+SimulationUI "1" -- "1" WhatIfSimulator
+WhatIfSimulator "1" -- "0..1" Scenario : crea e scarta
+WhatIfSimulator "1" -- "1" CashFlowService
+CashFlowService "1" -- "1" ForecastEngine
+CashFlowService ..> Projection : crea
+WhatIfSimulator --> ProfileService : contesto
+CashFlowService --> ProfileService : legge le impostazioni
+ProfileService ..> FinancialProfile
+Projection --> RiskLevel
+@enduml

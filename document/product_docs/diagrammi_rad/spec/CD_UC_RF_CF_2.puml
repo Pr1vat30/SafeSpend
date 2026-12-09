@@ -1,0 +1,68 @@
+@startuml
+!pragma layout smetana
+!include style.iuml
+hide empty members
+class RecurringRuleUI <<Boundary>> {
+  +openForm(rule: RecurringRule [0..1])
+  +submit(data)
+  +showImpact(before: Projection, after: Projection)
+  +showWarning(criticalDate: Date)
+  +showInlineError(message: String)
+  +showConfirmation(sts: Decimal)
+}
+class RecurringRuleService <<Control>> {
+  +previewImpact(data): Projection [2]
+  +createRule(data): RecurringRule
+  +updateRule(id, data)
+  +suspendRule(id)
+  +resumeRule(id)
+  +deleteRule(id)
+  +registerDueOccurrences(date: Date)
+  -validate(data): Boolean
+}
+class WhatIfSimulator <<Control>> {
+  +createScenario(amount, date, category, frequency [0..1], endDate [0..1]): Scenario
+  +evaluateScenario(s: Scenario): Projection [2]
+  +discardScenario(s: Scenario)
+}
+class CashFlowService <<Control>> {
+  +calculateCashFlow(s: Scenario [0..1]): Projection
+}
+class Scheduler <<Control>> {
+  +runDailyChecks(date: Date)
+}
+class Scenario <<Entity, in memoria>>
+class Projection <<Entity, in memoria>>
+class RecurringRule <<Entity>> {
+  -type: TransactionType
+  -amount: Decimal
+  -frequency: Frequency
+  -firstOccurrenceDate: Date
+  -endDate: Date [0..1]
+  -status: RuleStatus
+}
+class Category <<Entity>>
+class Transaction <<Entity>>
+enum Frequency {
+  SETTIMANALE
+  MENSILE
+  ANNUALE
+}
+enum RuleStatus {
+  ATTIVA
+  SOSPESA
+  TERMINATA
+}
+RecurringRuleUI "1" -- "1" RecurringRuleService
+RecurringRuleService --> WhatIfSimulator : anteprima dell'impatto
+WhatIfSimulator ..> Scenario : crea e scarta
+WhatIfSimulator --> CashFlowService
+RecurringRuleService --> CashFlowService : ricalcola
+CashFlowService ..> Projection : crea
+RecurringRuleService ..> RecurringRule : crea / modifica / sospende / riattiva / elimina
+Scheduler ..> RecurringRuleService : registerDueOccurrences(date)
+RecurringRule "0..*" -- "1" Category
+RecurringRule --> Frequency
+RecurringRule --> RuleStatus
+RecurringRule "1" -- "0..*" Transaction : genera (una volta per data, RNF_AF_6)
+@enduml

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 522" width="920" height="522" role="img" aria-labelledby="fig17-di-title fig17-di-desc">
+<title id="fig17-di-title">Pattern Dependency Injection</title>
+<desc id="fig17-di-desc">I service ricevono DAO e orologio dal costruttore: in produzione li crea il factory usato da FastAPI Depends, nei test vengono passati DAO in memoria e una data fissa.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M290,92 L340,92" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M475.0,110 L475.0,200" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M770.0,110 L770.0,200" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M475,312 L475,368" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M770,312 L770,368" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="292.9" y="73.5" width="44.3" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="315.0" y="84" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="middle" letter-spacing="0.05em">Depends</text>
+<rect x="481.0" y="148.5" width="28.7" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="485.0" y="159.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="start" letter-spacing="0.05em">crea</text>
+<rect x="776.0" y="333.5" width="49.5" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="780" y="344.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="start" letter-spacing="0.05em">nei test</text>
+<rect x="40" y="40" width="250" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="40" width="250" height="70" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="165.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«controller»</text>
+<text x="165.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">profile_controller</text>
+<line x1="40" y1="84" x2="290" y2="84" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="52.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">service: ProfileServiceDep</text>
+<rect x="340" y="40" width="270" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="340" y="40" width="270" height="70" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="475.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«factory · Depends»</text>
+<text x="475.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">get_profile_service</text>
+<line x1="340" y1="84" x2="610" y2="84" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="352.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">(db: DbSession) -&gt; ProfileService</text>
+<text x="610" y="34" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">INJECTOR</text>
+<rect x="660" y="40" width="220" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="660" y="40" width="220" height="70" rx="6" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="770.0" y="57" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«test»</text>
+<text x="770.0" y="74" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">test di unità</text>
+<line x1="660" y1="84" x2="880" y2="84" stroke="#8D9CA4" stroke-width="0.8"/>
+<text x="672.0" y="100" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">ProfileService(dao finti)</text>
+<text x="880" y="34" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">INJECTOR</text>
+<rect x="340" y="200" width="540" height="112" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="340" y="200" width="540" height="112" rx="6" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.6"/>
+<text x="610.0" y="217" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«service»</text>
+<text x="610.0" y="234" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">ProfileService</text>
+<line x1="340" y1="244" x2="880" y2="244" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="352.0" y="260" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">- users: UserDAO · profiles: FinancialProfileDAO</text>
+<text x="352.0" y="276" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">- snapshots: BalanceSnapshotReader · export: UserDataExportDAO</text>
+<line x1="340" y1="286" x2="880" y2="286" stroke="#1F4E60" stroke-width="0.8"/>
+<text x="352.0" y="302" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">+ __init__(users, profiles, snapshots, export)</text>
+<text x="880" y="194" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">CLIENT</text>
+<rect x="340" y="368" width="270" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="340" y="368" width="270" height="70" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="475.0" y="385" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«DAO»</text>
+<text x="475.0" y="402" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">DAO reali (SS8)</text>
+<line x1="340" y1="412" x2="610" y2="412" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="352.0" y="428" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">UserDAO(db), FinancialProfileDAO(db) ...</text>
+<text x="610" y="362" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#B4532A" text-anchor="end" letter-spacing="0.06em">DIPENDENZA</text>
+<rect x="660" y="368" width="220" height="70" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="660" y="368" width="220" height="70" rx="6" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="770.0" y="385" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#2F6F8A" text-anchor="middle">«test»</text>
+<text x="770.0" y="402" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#1F3A45" text-anchor="middle">DAO in memoria</text>
+<line x1="660" y1="412" x2="880" y2="412" stroke="#8D9CA4" stroke-width="0.8"/>
+<text x="672.0" y="428" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">stesse operazioni, nessun DB</text>
+<text x="40" y="230" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Allo stesso modo i service</text>
+<text x="40" y="245" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">ricevono today() (data di</text>
+<text x="40" y="260" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Europe/Rome): i test usano</text>
+<text x="40" y="275" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">una data fissa e verificano</text>
+<text x="40" y="290" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">con esattezza i casi limite</text>
+<text x="40" y="305" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">sulle date.</text>
+<line x1="32" y1="478" x2="888" y2="478" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="500" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,496 L128,496" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="136" y="500" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza «use»</text>
+<rect x="258.0" y="489" width="26" height="14" rx="3" fill="#F4F5F6" stroke="#8D9CA4"/>
+<text x="292.0" y="500" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">sostituto nei test</text>
+</svg>

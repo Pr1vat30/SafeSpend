@@ -1,0 +1,74 @@
+@startuml
+!include style.iuml
+autonumber
+actor Utente
+boundary ":SimulationUI" as UI
+control ":AlternativeSimulator" as AS
+control ":WhatIfSimulator" as WIS
+control ":CashFlowService" as CFE
+control ":PlannedTransactionService" as PTC
+control ":RecurringRuleService" as RRC
+Utente -> UI : confrontaAlternative()
+activate UI
+UI --> Utente : modalità disponibili
+Utente -> UI : requestComparison(options)
+UI -> AS : compareAlternatives(base, options)
+activate AS
+AS -> AS : validateOptions(options)
+alt parametri non validi [4.a]
+  AS --> UI : errore di validazione
+  UI -> UI : showInlineError(messaggio)
+  UI --> Utente : errore accanto al campo
+else parametri validi
+  loop per ogni modalità (1..3)
+    AS -> WIS : createScenario(amount, date, category, frequency, endDate)
+    activate WIS
+    WIS --> AS : scenario
+    AS -> WIS : evaluateScenario(scenario)
+    WIS -> CFE : calculateCashFlow(scenario)
+    activate CFE
+    CFE -> CFE : classifyRisk(projection)
+    CFE --> WIS : projection
+    deactivate CFE
+    WIS --> AS : projection
+    deactivate WIS
+    AS -> AS : totalCost(option)
+  end
+  AS -> AS : evaluateBestOption(results)
+  AS --> UI : risultati, costi totali, modalità migliore
+  UI -> UI : renderComparison(results, best)
+  UI --> Utente : confronto affiancato e nota "non consulenza"
+  alt Utente applica una modalità [7]
+    Utente -> UI : applica(option)
+    UI -> UI : askConfirmation(cosa verrà salvato)
+    Utente -> UI : conferma
+    UI -> AS : applyOption(option)
+    alt modalità immediata o posticipata
+      AS -> PTC : createPlannedTransaction(data)
+      activate PTC
+      PTC --> AS : esito
+      deactivate PTC
+    else modalità a rate
+      AS -> RRC : createRule(data con data di fine)
+      activate RRC
+      RRC --> AS : esito
+      deactivate RRC
+    end
+    alt salvataggio riuscito
+      AS -> CFE : calculateCashFlow()
+      CFE --> AS : STS e proiezione ricalcolati
+      AS --> UI : ok
+      UI --> Utente : conferma del salvataggio
+    else salvataggio non riuscito [10.a]
+      AS --> UI : errore
+      UI --> Utente : "Impossibile salvare, riprova più tardi"
+    end
+  else nessuna modalità applicata [7.a]
+    Utente -> UI : chiudi()
+    UI -> AS : scarta i risultati
+    AS -> WIS : discardScenario(scenari)
+  end
+end
+deactivate AS
+deactivate UI
+@enduml

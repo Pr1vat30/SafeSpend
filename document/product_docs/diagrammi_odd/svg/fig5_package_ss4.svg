@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 435" width="920" height="435" role="img" aria-labelledby="fig5-ss4-title fig5-ss4-desc">
+<title id="fig5-ss4-title">Package di SS4 – Gestione Achievements</title>
+<desc id="fig5-ss4-desc">Controller, servizio, DAO e modelli degli achievement; lo Scheduler di SS2 invoca la verifica degli sblocchi, che legge i dati di SS1 e SS3.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M236,75.5 L260,75.5" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M138.0,93 L138.0,171" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M248.0,254 L248.0,302" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M456,337.5 L480,337.5" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M798.0,93 L798.0,124.0 Q798.0,132.0 790.0,132.0 L424,132.0 Q416,132.0 416,140.0 L416,171" fill="none" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-accent)"/>
+<path d="M456,214.0 L700,214.0" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="685.1" y="113.5" width="85.8" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="728.0" y="124.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#B4532A" text-anchor="middle" letter-spacing="0.05em">job giornaliero</text>
+<rect x="40" y="40" width="114" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="40" y="58" width="196" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="58" width="196" height="35" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="51" y="53" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">api/controller/</text>
+<text x="52" y="76" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">achievement/</text>
+<rect x="260" y="40" width="71" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="260" y="58" width="196" height="65" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="260" y="58" width="196" height="65" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="271" y="53" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">api/dto/</text>
+<text x="272" y="76" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">achievement/</text>
+<text x="272" y="91" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AchievementRead</text>
+<text x="272" y="106" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AchievementList</text>
+<rect x="700" y="40" width="40" height="22" rx="3" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<rect x="700" y="58" width="196" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="700" y="58" width="196" height="35" rx="4" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="711" y="53" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">SS2</text>
+<text x="712" y="76" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">SchedulerService</text>
+<rect x="40" y="171" width="144" height="22" rx="3" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.5"/>
+<rect x="40" y="189" width="416" height="65" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="189" width="416" height="65" rx="4" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.5"/>
+<text x="51" y="184" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">service/achievement/</text>
+<text x="52" y="207" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AchievementService</text>
+<text x="52" y="222" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  check_and_unlock_for_user</text>
+<text x="52" y="237" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  get_achievements</text>
+<rect x="700" y="171" width="77" height="22" rx="3" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<rect x="700" y="189" width="196" height="50" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="700" y="189" width="196" height="50" rx="4" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="711" y="184" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">SS1 · SS3</text>
+<text x="712" y="207" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">profilo, transazioni,</text>
+<text x="712" y="222" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">riconciliazioni</text>
+<rect x="40" y="302" width="120" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="40" y="320" width="416" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="320" width="416" height="35" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="51" y="315" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">dao/achievement/</text>
+<text x="52" y="338" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AchievementDAO</text>
+<text x="446" y="315" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="400" fill="#5F7A86" text-anchor="end">SS8</text>
+<rect x="480" y="302" width="138" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="480" y="320" width="416" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="480" y="320" width="416" height="35" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="491" y="315" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">models/achievement/</text>
+<text x="492" y="338" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">Achievement · UserAchievement</text>
+<line x1="32" y1="391" x2="888" y2="391" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="413" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,409 L128,409" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="136" y="413" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza «use»</text>
+<path d="M258.0,409 L284.0,409" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-accent)"/>
+<text x="292.0" y="413" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">invocazione dello Scheduler (SS2 → SS4)</text>
+<rect x="540.5" y="402" width="26" height="14" rx="3" fill="#F4F5F6" stroke="#8D9CA4"/>
+<text x="574.5" y="413" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">altri sottosistemi</text>
+</svg>

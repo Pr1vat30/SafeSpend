@@ -1,0 +1,44 @@
+@startuml
+' Trascritto dalla figura del RAD (nessuna sorgente). Testo del passo 2 allineato a UC_RF_CF_1 (B₀).
+|Utente|
+start
+:Apre la dashboard;
+|Sistema|
+:Recupera B₀ (saldo riconciliato e transazioni successive),
+voci ricorrenti, movimenti pianificati, accantonamenti
+e Safety Buffer;
+if (Storico di almeno 30 giorni
+o stima mensile disponibile?) then (sì)
+  :Stima le spese variabili (RF_PRE_1);
+else (no)
+  :Usa una stima pari a zero e mostra
+  l'avviso sulle spese variabili mancanti;
+endif
+:Esclude le eventuali entrate scadute
+con incasso non confermato;
+repeat
+  :Calcola la proiezione sull'orizzonte scelto
+  (30 giorni predefiniti), Saldo Minimo,
+  Data Critica, STS, STS giornaliero e rischio;
+  if (Calcolo riuscito?) then (no)
+    :Mostra l'errore senza valori parziali;
+    stop
+  endif
+  :Mostra STS, STS giornaliero, quota legata
+  alle entrate previste, rischio e grafico con Safety Buffer;
+  :Mostra le prossime 5 uscite, gli alert e gli eventuali
+  inviti a confermare o spostare gli incassi scaduti;
+  if (Ultima riconciliazione
+  oltre 7 giorni fa?) then (sì)
+    :Mostra il promemoria accanto al saldo;
+  endif
+  |Utente|
+backward |Sistema| :Salva l'orizzonte nel profilo;
+repeat while (Cambia orizzonte?) is (sì) not (no)
+if (Seleziona un giorno sul grafico?) then (sì)
+  |Sistema|
+  :Mostra entrate, uscite e saldo previsto
+  a fine giornata;
+endif
+stop
+@enduml

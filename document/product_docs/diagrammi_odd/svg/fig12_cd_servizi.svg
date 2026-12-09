@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1426 622" width="1426" height="622" role="img" aria-labelledby="fig12-cd-servizi-title fig12-cd-servizi-desc">
+<title id="fig12-cd-servizi-title">Class diagram ristrutturato – servizi e dipendenze</title>
+<desc id="fig12-cd-servizi-desc">Classi di servizio raggruppate per sottosistema con le dipendenze «use» tra loro; tutte accedono al database tramite i DAO di SS8.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="54.400000000000006" y="10" width="428.4" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="472.79999999999995" y="26" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS7 ASSISTENTE</text>
+<rect x="552.8" y="10" width="428.4000000000001" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="971.2" y="26" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS6 SIMULAZIONI</text>
+<rect x="1018.8" y="10" width="385.20000000000005" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="1394.0" y="26" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS9 DASHBOARD</text>
+<rect x="61.599999999999994" y="174" width="415.4" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="467.0" y="190" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS1 ACCOUNT E PROFILO</text>
+<rect x="549.2" y="174" width="844.0" height="248" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="1383.2" y="190" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS2 CASHFLOW, ALERT E SCHEDULER</text>
+<rect x="22.0" y="502" width="1159.3999999999999" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="1171.3999999999999" y="518" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS3 TRANSAZIONI E RICORRENZE</text>
+<rect x="331.0" y="338" width="146.0" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="467.0" y="354" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS5</text>
+<rect x="47.2" y="338" width="193.60000000000002" height="84" rx="8" fill="#FAFCFD" stroke="#54A2C3" stroke-width="1"/>
+<text x="230.8" y="354" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="end" letter-spacing="0.08em">SS4</text>
+<path d="M215.6,60 L343.2,60" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M168,80 L168,106.0 Q168,112.0 174,112.0 L599,112.0 Q605,112.0 605,106.0 L605,80" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M791.2,60 L706.8,60" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M673,80 L673,204" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M1108,80 L1108,130.0 Q1108,136.0 1102,136.0 L678,136.0 A5,5 0 0 0 668,136.0 L645,136.0 Q639,136.0 639,142.0 L639,204" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M1318,80 L1318,142.0 Q1318,148.0 1312,148.0 L679,148.0 Q673,148.0 673,154.0 L673,204" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M706.8,224 L812.8,224" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M1089,244 L1089,288.0 Q1089,294.0 1083,294.0 L667,294.0 Q661,294.0 661,288.0 L661,244" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M1165.6000000000001,224 L1260.8,224" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M404,408 L404,532" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M433,532 L433,476.0 Q433,470.0 439,470.0 L513.0,470.0 Q519.0,470.0 519.0,464.0 L519.0,166.0 Q519.0,160.0 525.0,160.0 L633,160.0 Q639,160.0 639,154.0 L639,80" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M639,408 L639,476.0 Q639,482.0 633,482.0 L438,482.0 A5,5 0 0 0 428,482.0 L409,482.0 A5,5 0 0 0 399,482.0 L150,482.0 Q144,482.0 144,476.0 L144,408" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M567.2,388 L524.0,388 A5,5 0 0 0 514.0,388 L459.0,388" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M639,368 L639,312.0 Q639,306.0 645,306.0 L1121,306.0 Q1127,306.0 1127,300.0 L1127,244" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M787.6,552 L717.6,552" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M616,244 L616,312.0 Q616,318.0 610,318.0 L524.0,318.0 A5,5 0 0 0 514.0,318.0 L150,318.0 Q144,318.0 144,312.0 L144,244" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M349.0,224 L208.4,224" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M120,80 L120,204" fill="none" stroke="#4C6774" stroke-width="1.1" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="72.4" y="40" width="143.2" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="72.4" y="40" width="143.2" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M72.4,80 L72.4,46 Q72.4,40 78.4,40 L209.6,40 Q215.6,40 215.6,46 L215.6,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="144.0" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="144.0" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AssistantService</text>
+<rect x="343.2" y="40" width="121.6" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="343.2" y="40" width="121.6" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M343.2,80 L343.2,46 Q343.2,40 349.2,40 L458.79999999999995,40 Q464.79999999999995,40 464.79999999999995,46 L464.79999999999995,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="404.0" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«adapter»</text>
+<text x="404.0" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">GeminiAdapter</text>
+<rect x="570.8" y="40" width="136.0" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="570.8" y="40" width="136.0" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M570.8,80 L570.8,46 Q570.8,40 576.8,40 L700.8,40 Q706.8,40 706.8,46 L706.8,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="638.8" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="638.8" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">WhatIfSimulator</text>
+<rect x="791.2" y="40" width="172.0" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="791.2" y="40" width="172.0" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M791.2,80 L791.2,46 Q791.2,40 797.2,40 L957.2,40 Q963.2,40 963.2,46 L963.2,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="877.2" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="877.2" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AlternativeSimulator</text>
+<rect x="1036.8" y="40" width="143.2" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1036.8" y="40" width="143.2" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1036.8,80 L1036.8,46 Q1036.8,40 1042.8,40 L1174.0,40 Q1180.0,40 1180.0,46 L1180.0,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1108.3999999999999" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="1108.3999999999999" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">DashboardService</text>
+<rect x="1250.0" y="40" width="136.0" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1250.0" y="40" width="136.0" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1250.0,80 L1250.0,46 Q1250.0,40 1256.0,40 L1380.0,40 Q1386.0,40 1386.0,46 L1386.0,80 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1318.0" y="55" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="1318.0" y="72" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">CalendarService</text>
+<rect x="349.0" y="368" width="110" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="349.0" y="368" width="110" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M349.0,408 L349.0,374 Q349.0,368 355.0,368 L453.0,368 Q459.0,368 459.0,374 L459.0,408 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="404.0" y="383" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="404.0" y="400" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">GoalService</text>
+<rect x="65.2" y="368" width="157.6" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="65.2" y="368" width="157.6" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M65.2,408 L65.2,374 Q65.2,368 71.2,368 L216.8,368 Q222.8,368 222.8,374 L222.8,408 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="144.0" y="383" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="144.0" y="400" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AchievementService</text>
+<rect x="570.8" y="204" width="136.0" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="570.8" y="204" width="136.0" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M570.8,244 L570.8,210 Q570.8,204 576.8,204 L700.8,204 Q706.8,204 706.8,210 L706.8,244 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="638.8" y="219" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="638.8" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">CashFlowService</text>
+<rect x="812.8" y="204" width="128.8" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="812.8" y="204" width="128.8" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M812.8,244 L812.8,210 Q812.8,204 818.8,204 L935.5999999999999,204 Q941.5999999999999,204 941.5999999999999,210 L941.5999999999999,244 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="877.1999999999999" y="219" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="877.1999999999999" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">ForecastEngine</text>
+<rect x="1051.2" y="204" width="114.39999999999999" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1051.2" y="204" width="114.39999999999999" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1051.2,244 L1051.2,210 Q1051.2,204 1057.2,204 L1159.6000000000001,204 Q1165.6000000000001,204 1165.6000000000001,210 L1165.6000000000001,244 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1108.4" y="219" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="1108.4" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AlertChecker</text>
+<rect x="1260.8" y="204" width="114.39999999999999" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1260.8" y="204" width="114.39999999999999" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1260.8,244 L1260.8,210 Q1260.8,204 1266.8,204 L1369.2,204 Q1375.2,204 1375.2,210 L1375.2,244 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1318.0" y="219" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="1318.0" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AlertService</text>
+<rect x="318.0" y="532" width="172.0" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="318.0" y="532" width="172.0" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M318.0,572 L318.0,538 Q318.0,532 324.0,532 L484.0,532 Q490.0,532 490.0,538 L490.0,572 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="404.0" y="547" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="404.0" y="564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">RecurringRuleService</text>
+<rect x="40.0" y="532" width="208.0" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40.0" y="532" width="208.0" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M40.0,572 L40.0,538 Q40.0,532 46.0,532 L242.0,532 Q248.0,532 248.0,538 L248.0,572 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="144.0" y="547" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="144.0" y="564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">PlannedTransactionService</text>
+<rect x="567.2" y="368" width="143.2" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="567.2" y="368" width="143.2" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M567.2,408 L567.2,374 Q567.2,368 573.2,368 L704.4000000000001,368 Q710.4000000000001,368 710.4000000000001,374 L710.4000000000001,408 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="638.8000000000001" y="383" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="638.8000000000001" y="400" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">SchedulerService</text>
+<rect x="560.0" y="532" width="157.6" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="560.0" y="532" width="157.6" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M560.0,572 L560.0,538 Q560.0,532 566.0,532 L711.6,532 Q717.6,532 717.6,538 L717.6,572 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="638.8" y="547" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="638.8" y="564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">TransactionService</text>
+<rect x="787.6" y="532" width="179.2" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="787.6" y="532" width="179.2" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M787.6,572 L787.6,538 Q787.6,532 793.6,532 L960.8,532 Q966.8,532 966.8,538 L966.8,572 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="877.2" y="547" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="877.2" y="564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">ReconciliationService</text>
+<rect x="1053.3999999999999" y="532" width="110" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="1053.3999999999999" y="532" width="110" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M1053.3999999999999,572 L1053.3999999999999,538 Q1053.3999999999999,532 1059.3999999999999,532 L1157.3999999999999,532 Q1163.3999999999999,532 1163.3999999999999,538 L1163.3999999999999,572 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="1108.3999999999999" y="547" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="1108.3999999999999" y="564" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">OcrService</text>
+<rect x="349.0" y="204" width="110" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="349.0" y="204" width="110" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M349.0,244 L349.0,210 Q349.0,204 355.0,204 L453.0,204 Q459.0,204 459.0,210 L459.0,244 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="404.0" y="219" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="404.0" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">AuthService</text>
+<rect x="79.6" y="204" width="128.8" height="40" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="79.6" y="204" width="128.8" height="40" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1.1"/>
+<path d="M79.6,244 L79.6,210 Q79.6,204 85.6,204 L202.4,204 Q208.4,204 208.4,210 L208.4,244 Z" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1.1"/>
+<text x="144.0" y="219" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="400" fill="#1F4E60" text-anchor="middle">«service»</text>
+<text x="144.0" y="236" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="middle">ProfileService</text>
+<rect x="245.5" y="45.5" width="67.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="279.4" y="54.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">LanguageModel</text>
+<rect x="352.6" y="97.5" width="67.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="386.5" y="106.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">FinancialData</text>
+<rect x="850.6" y="279.5" width="48.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="875.0" y="288.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">Projector</text>
+<rect x="407.0" y="464.5" width="72.5" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="410" y="473.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">accantonamento</text>
+<rect x="522.0" y="309.5" width="48.8" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="525.0" y="318.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">anteprima</text>
+<rect x="348.5" y="303.5" width="63.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="380.0" y="312.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="middle" font-style="italic">impostazioni</text>
+<rect x="123.0" y="136.5" width="44.0" height="12.3" fill="#FFFFFF" fill-opacity="0.92"/>
+<text x="126" y="145.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">consenso</text>
+<text x="1250.0" y="556.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">Tutti i service accedono ai dati</text>
+<text x="1250.0" y="569.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">tramite i DAO di SS8.</text>
+</svg>

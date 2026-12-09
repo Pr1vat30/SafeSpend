@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 944 1000" width="944" height="1000" role="img" aria-labelledby="fig3-deployment-title fig3-deployment-desc">
+<title id="fig3-deployment-title">Hardware/software mapping di SafeSpend</title>
+<desc id="fig3-deployment-desc">Il browser dell'utente raggiunge i container frontend e backend del progetto Docker Compose safespend; il backend usa il container db con il volume safespend_pgdata e Google Gemini API, lo scheduler lavora sullo stesso database, mentre i job db-init e seed e gli strumenti db-backup e db-restore lavorano sul database.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<rect x="32" y="32" width="600" height="144" rx="8" fill="#FFFFFF" stroke="#4C6774" stroke-width="1"/>
+<text x="46" y="52" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="start" letter-spacing="0.12em">«DEVICE» DISPOSITIVO UTENTE</text>
+<rect x="48" y="60" width="568" height="104" rx="8" fill="#F7FBFD" stroke="#54A2C3" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="62" y="80" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="start" letter-spacing="0.12em">«WEB BROWSER»</text>
+<text x="157.41" y="80" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">Chrome · Firefox · Safari · Edge</text>
+<rect x="32" y="216" width="880" height="700" rx="8" fill="#FFFFFF" stroke="#4C6774" stroke-width="1"/>
+<text x="46" y="236" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="start" letter-spacing="0.12em">«DEVICE» SERVER APPLICATIVO</text>
+<rect x="48" y="248" width="848" height="552" rx="8" fill="#F7FBFD" stroke="#54A2C3" stroke-width="1" stroke-dasharray="5,4"/>
+<text x="62" y="268" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9" font-weight="700" fill="#1F4E60" text-anchor="start" letter-spacing="0.12em">«EXECUTION ENVIRONMENT» DOCKER ENGINE</text>
+<text x="472" y="793" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="middle">progetto Compose safespend · rete safespend_default</text>
+<path d="M360,148 L360,296" fill="none" stroke="#2F6F8A" stroke-width="1.4" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M560,148 L560,296" fill="none" stroke="#2F6F8A" stroke-width="1.4" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M840,296 L840,152" fill="none" stroke="#2F6F8A" stroke-width="1.4" stroke-linecap="butt" marker-end="url(#solid-teal)"/>
+<path d="M560,424 L560,552" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M400,504 L400,552" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M264,584 L344,584" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M264,680 L312,680 Q320,680 320,672 L320,624 Q320,616 328,616 L344,616" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M688,584 L600,584" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M472,640 L472,680" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-linecap="butt" marker-end="url(#solid-muted)"/>
+<path d="M72,584 L65.0,584.0 Q58,584 58.0,591.0 L58.0,861.0 Q58,868 65.0,868.0 L72,868" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M784,616 L784,840" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="370.0" y="185.5" width="168.7" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="374" y="196" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#2F6F8A" text-anchor="start" letter-spacing="0.05em">HTTP(S) :3000 · PAGINE E BUNDLE</text>
+<rect x="570.0" y="185.5" width="142.8" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="574" y="196" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#2F6F8A" text-anchor="start" letter-spacing="0.05em">HTTP(S) :8000 · REST + JWT</text>
+<rect x="775.3" y="185.5" width="54.7" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="826.0" y="196" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#2F6F8A" text-anchor="end" letter-spacing="0.05em">HTTPS 443</text>
+<rect x="570.0" y="463.5" width="101.3" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="574" y="474" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="start" letter-spacing="0.05em">TCP 5432 · ASYNCPG</text>
+<rect x="345.7" y="521.5" width="44.3" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="386.0" y="532" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="end" letter-spacing="0.05em">ASYNCPG</text>
+<rect x="289.6" y="561.5" width="28.7" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="304" y="572" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="middle" letter-spacing="0.05em">PSQL</text>
+<rect x="269.9" y="657.5" width="44.3" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="292" y="668" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="middle" letter-spacing="0.05em">ASYNCPG</text>
+<rect x="608.9" y="561.5" width="70.2" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="644" y="572" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="middle" letter-spacing="0.05em">PG_DUMP/PSQL</text>
+<rect x="66.0" y="811.5" width="85.8" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="70" y="822" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="start" letter-spacing="0.05em">LEGGE ALL'AVVIO</text>
+<rect x="794.0" y="733.5" width="75.4" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="798" y="744" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#5F7A86" text-anchor="start" letter-spacing="0.05em">SALVA / LEGGE</text>
+<rect x="184" y="92" width="416" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="184" y="92" width="416" height="56" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="194" y="102" width="20" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="204.0" y="112.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">UI</text>
+<text x="222" y="113.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">Interfaccia SafeSpend</text>
+<text x="196" y="133" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">React · TypeScript, servita dal frontend</text>
+<rect x="688" y="88" width="200" height="64" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="688" y="88" width="200" height="64" rx="6" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<rect x="698" y="98" width="93" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="744.5" y="108.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">SERVIZIO ESTERNO</text>
+<text x="700" y="124.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1F3A45" text-anchor="start">Google Gemini API</text>
+<text x="700" y="144.0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#5F7A86" text-anchor="start">Function Calling</text>
+<rect x="72" y="296" width="360" height="88" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="72" y="296" width="360" height="88" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="82" y="306" width="67" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="115.5" y="316.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«container»</text>
+<text x="157" y="317.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">frontend</text>
+<text x="84" y="337" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">node:22-alpine · :3000 → host 3000</text>
+<rect x="84" y="346" width="336" height="26" rx="4" fill="#FFFFFF" stroke="#54A2C3" stroke-width="0.9"/>
+<text x="94" y="363" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Next.js App (server standalone)</text>
+<rect x="472" y="296" width="400" height="128" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="472" y="296" width="400" height="128" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="482" y="306" width="67" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="515.5" y="316.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«container»</text>
+<text x="557" y="317.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">backend</text>
+<text x="484" y="337" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">python:3.12-slim · Uvicorn · :8000 → host 8000</text>
+<rect x="484" y="346" width="376" height="26" rx="4" fill="#FFFFFF" stroke="#54A2C3" stroke-width="0.9"/>
+<text x="494" y="363" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">FastAPI App · Modular Monolith (/api/v1)</text>
+<rect x="484" y="378" width="376" height="26" rx="4" fill="#FFFFFF" stroke="#54A2C3" stroke-width="0.9"/>
+<text x="494" y="395" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Tesseract 5 + Poppler · OCR locale</text>
+<rect x="72" y="416" width="360" height="88" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="72" y="416" width="360" height="88" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="82" y="426" width="67" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="115.5" y="436.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«container»</text>
+<text x="157" y="437.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">scheduler</text>
+<text x="84" y="457" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">immagine del backend · nessuna porta</text>
+<rect x="84" y="466" width="336" height="26" rx="4" fill="#FFFFFF" stroke="#54A2C3" stroke-width="0.9"/>
+<text x="94" y="483" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">Scheduler giornaliero · 00:05 Europe/Rome</text>
+<rect x="72" y="552" width="192" height="64" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="72" y="552" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#2F6F8A" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="82" y="562" width="36" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="100.0" y="572.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«job»</text>
+<text x="126" y="573.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">db-init</text>
+<text x="84" y="593" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">postgres:18 · psql</text>
+<rect x="72" y="648" width="192" height="64" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="72" y="648" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#2F6F8A" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="82" y="658" width="36" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="100.0" y="668.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«job»</text>
+<text x="126" y="669.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">seed</text>
+<text x="84" y="689" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">immagine del backend</text>
+<rect x="344" y="552" width="256" height="88" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="344" y="552" width="256" height="88" rx="6" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="354" y="562" width="67" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="387.5" y="572.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«container»</text>
+<text x="429" y="573.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">db</text>
+<text x="356" y="593" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">postgres:18 · :5432 → host 5433</text>
+<rect x="356" y="602" width="232" height="26" rx="4" fill="#FFFFFF" stroke="#54A2C3" stroke-width="0.9"/>
+<text x="366" y="619" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#1F3A45" text-anchor="start">SafeSpend DB</text>
+<rect x="688" y="552" width="192" height="64" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="688" y="552" width="192" height="64" rx="6" fill="#FFFFFF" stroke="#2F6F8A" stroke-width="1" stroke-dasharray="4,3"/>
+<rect x="698" y="562" width="46" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="721.0" y="572.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«tools»</text>
+<text x="752" y="573.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">db-backup/restore</text>
+<text x="700" y="593" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">postgres:18 · profilo tools</text>
+<rect x="344" y="680" width="256" height="56" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="344" y="680" width="256" height="56" rx="6" fill="#EEF2F4" stroke="#4C6774" stroke-width="1"/>
+<rect x="354" y="690" width="51" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="379.5" y="700.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«volume»</text>
+<text x="413" y="701.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">safespend_pgdata</text>
+<text x="356" y="721" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">/var/lib/postgresql</text>
+<rect x="72" y="840" width="192" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="72" y="840" width="192" height="52" rx="6" fill="#FFFFFF" stroke="#4C6774" stroke-width="1"/>
+<rect x="82" y="850" width="62" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="113.0" y="860.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«cartella»</text>
+<text x="152" y="861.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">./database</text>
+<text x="84" y="881" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">schema.sql</text>
+<rect x="688" y="840" width="192" height="52" rx="6" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="688" y="840" width="192" height="52" rx="6" fill="#FFFFFF" stroke="#4C6774" stroke-width="1"/>
+<rect x="698" y="850" width="62" height="14" rx="2" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="0.8"/>
+<text x="729.0" y="860.2" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="600" fill="#1F4E60" text-anchor="middle" letter-spacing="0.06em">«cartella»</text>
+<text x="768" y="861.5" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#1F3A45" text-anchor="start">./database</text>
+<text x="700" y="881" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="9.5" font-weight="400" fill="#5F7A86" text-anchor="start">backups/</text>
+<text x="288" y="852" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">In produzione frontend e backend sono esposti in HTTPS (RNF_SE_2)</text>
+<text x="288" y="867" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10.5" font-weight="400" fill="#5F7A86" text-anchor="start" font-style="italic">tramite un reverse proxy con terminazione TLS.</text>
+<line x1="32" y1="940" x2="912" y2="940" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="962" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,958 L128,958" stroke="#2F6F8A" stroke-width="1.2" fill="none" marker-end="url(#solid-teal)"/>
+<text x="136" y="962" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">comunicazione di rete</text>
+<path d="M285.5,958 L311.5,958" stroke="#4C6774" stroke-width="1.2" fill="none" marker-end="url(#solid-muted)"/>
+<text x="319.5" y="962" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">comunicazione locale</text>
+<path d="M463.5,958 L489.5,958" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="497.5" y="962" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">lettura/scrittura su cartella</text>
+<rect x="102" y="971" width="26" height="14" rx="3" fill="#FFFFFF" stroke="#2F6F8A" stroke-dasharray="4,3"/>
+<text x="136" y="982" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">job (si avvia e termina) o strumento su richiesta</text>
+</svg>

@@ -1,0 +1,81 @@
+@startuml
+' Vista A del class diagram ristrutturato: modelli ORM (backend/app/models) e associazioni
+class User <<model>> {
+  name: str
+  surname: str
+  email: str
+  failed_login_attempts: int
+  locked_until: datetime [0..1]
+  tokens_valid_after: datetime [0..1]
+}
+class FinancialProfile <<model>> {
+  safety_buffer: Decimal
+  horizon_days: int
+  estimated_variable_expenses: Decimal [0..1]
+  ai_consent: bool
+}
+class Category <<model>> {
+  name: str
+  type: income | expense | both
+  is_default: bool
+}
+class Transaction <<model>> {
+  type: income | expense | adjustment
+  amount: Decimal
+  transaction_date: date
+  origin: str
+}
+class BalanceSnapshot <<model>> {
+  real_balance: Decimal
+  calculated_balance: Decimal
+  reconciliation_date: date
+}
+class RecurringRule <<model>> {
+  name: str
+  type: str
+  amount: Decimal
+  frequency: weekly | monthly | yearly
+  first_occurrence_date: date
+  end_date: date [0..1]
+  status: active | suspended | terminated
+}
+class PlannedTransaction <<model>> {
+  type: str
+  amount: Decimal
+  planned_date: date
+  status: planned | pending_confirmation | recorded | cancelled
+}
+class Goal <<model>> {
+  name: str
+  target_amount: Decimal
+  deadline: date
+  installment_amount: Decimal
+  status: active | completed | expired
+}
+class Alert <<model>> {
+  type: str
+  message: str
+  trigger_date: date
+  status: active | read | resolved
+}
+class Achievement <<model>> {
+  name: str
+  description: str
+  criterion: JSON
+}
+class UserAchievement <<model>> {
+  unlocked_at: datetime
+}
+User "1" -- "0..1" FinancialProfile
+User "1" -- "0..*" Alert
+User "1" -- "0..*" UserAchievement
+Achievement "1" -- "0..*" UserAchievement
+User "0..1" -- "0..*" Category : personali
+Category "1" -- "0..*" RecurringRule
+Category "1" -- "0..*" PlannedTransaction
+Category "0..1" -- "0..*" Transaction
+Goal "0..1" -- "0..1" RecurringRule : accantonamento
+RecurringRule "0..1" -- "0..*" Transaction : occorrenze
+PlannedTransaction "0..1" -- "0..1" Transaction : registrazione
+BalanceSnapshot "0..1" -- "0..1" Transaction : rettifica
+@enduml

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 510" width="920" height="510" role="img" aria-labelledby="fig7-ss6-title fig7-ss6-desc">
+<title id="fig7-ss6-title">Package di SS6 – Gestione Simulazione e Valutazione Rischi</title>
+<desc id="fig7-ss6-desc">What-if Simulator e Alternative Simulator calcolano gli scenari con il Cash Flow Engine di SS2; la modalità scelta è salvata tramite SS3.</desc>
+<defs><marker id="open-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#4C6774" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-muted" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#4C6774"/></marker><marker id="open-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#2F6F8A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-teal" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#2F6F8A"/></marker><marker id="open-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#B4532A" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-accent" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#B4532A"/></marker><marker id="open-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9" fill="none" stroke="#1F3A45" stroke-width="1.3" stroke-linejoin="round"/></marker><marker id="solid-ink" markerWidth="12" markerHeight="12" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L9,5 L1,9 Z" fill="#1F3A45"/></marker><marker id="hollow-tri" markerWidth="16" markerHeight="16" refX="13" refY="7" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,1 L13,7 L1,13 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1" stroke-linejoin="round"/></marker><marker id="hollow-diamond" markerWidth="18" markerHeight="12" refX="1" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1,6 L8,1 L15,6 L8,11 Z" fill="#FFFFFF" stroke="#1F3A45" stroke-width="1.1"/></marker></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<path d="M236,75.5 L260,75.5" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M138.0,93 L138.0,186" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M138.0,329 L138.0,377" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M798.0,108 L798.0,154.0 Q798.0,162.0 790.0,162.0 L214,162.0 Q206,162.0 206,170.0 L206,186" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<path d="M236,229.0 L480,229.0" fill="none" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-accent)"/>
+<path d="M236,270 L790.0,270 Q798.0,270 798.0,262 L798.0,254" fill="none" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" stroke-linecap="butt" marker-end="url(#open-muted)"/>
+<rect x="322.9" y="210.5" width="70.2" height="14.5" rx="2" fill="#FFFFFF"/>
+<text x="358.0" y="221.0" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="500" fill="#B4532A" text-anchor="middle" letter-spacing="0.05em">apply_option</text>
+<rect x="40" y="40" width="114" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="40" y="58" width="196" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="58" width="196" height="35" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="51" y="53" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">api/controller/</text>
+<text x="52" y="76" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">simulation/</text>
+<rect x="260" y="40" width="71" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="260" y="58" width="196" height="80" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="260" y="58" width="196" height="80" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="271" y="53" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">api/dto/</text>
+<text x="272" y="76" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">simulation/</text>
+<text x="272" y="91" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">SimulationRequest</text>
+<text x="272" y="106" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AlternativesRequest</text>
+<text x="272" y="121" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">ApplyOptionRequest · *Read</text>
+<rect x="700" y="40" width="77" height="22" rx="3" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<rect x="700" y="58" width="196" height="50" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="700" y="58" width="196" height="50" rx="4" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="711" y="53" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">SS3 · SS7</text>
+<text x="712" y="76" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">RecurringRuleService</text>
+<text x="712" y="91" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AssistantTools</text>
+<rect x="40" y="186" width="138" height="22" rx="3" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.5"/>
+<rect x="40" y="204" width="196" height="125" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="204" width="196" height="125" rx="4" fill="#C6E0EB" stroke="#1F4E60" stroke-width="1.5"/>
+<text x="51" y="199" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">service/simulation/</text>
+<text x="52" y="222" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">WhatIfSimulator</text>
+<text x="52" y="237" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  submit_simulation</text>
+<text x="52" y="252" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  evaluate_scenario</text>
+<text x="52" y="267" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">AlternativeSimulator</text>
+<text x="52" y="282" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  compare_alternatives</text>
+<text x="52" y="297" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  evaluate_best_option</text>
+<text x="52" y="312" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">  apply_option</text>
+<rect x="480" y="186" width="40" height="22" rx="3" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<rect x="480" y="204" width="196" height="50" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="480" y="204" width="196" height="50" rx="4" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="491" y="199" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">SS3</text>
+<text x="492" y="222" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">TransactionService</text>
+<text x="492" y="237" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">RecurringRuleService</text>
+<rect x="700" y="186" width="40" height="22" rx="3" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<rect x="700" y="204" width="196" height="50" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="700" y="204" width="196" height="50" rx="4" fill="#F4F5F6" stroke="#8D9CA4" stroke-width="1"/>
+<text x="711" y="199" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">SS2</text>
+<text x="712" y="222" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">CashFlowService</text>
+<text x="712" y="237" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">CashFlowDAO</text>
+<rect x="40" y="377" width="114" height="22" rx="3" fill="#C6E0EB" stroke="#2F6F8A" stroke-width="1"/>
+<rect x="40" y="395" width="196" height="35" rx="4" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<rect x="40" y="395" width="196" height="35" rx="4" fill="#F4FAFC" stroke="#2F6F8A" stroke-width="1"/>
+<text x="51" y="390" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="700" fill="#1F4E60" text-anchor="start">dao/simulation/</text>
+<text x="52" y="413" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">SimulationDAO</text>
+<text x="226" y="390" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="400" fill="#5F7A86" text-anchor="end">SS8</text>
+<line x1="32" y1="466" x2="888" y2="466" stroke="#D3E2E9" stroke-width="1"/>
+<text x="32" y="488" font-family="Menlo, 'SF Mono', Consolas, monospace" font-size="8.5" font-weight="700" fill="#5F7A86" text-anchor="start" letter-spacing="0.14em">LEGENDA</text>
+<path d="M102,484 L128,484" stroke="#4C6774" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-muted)"/>
+<text x="136" y="488" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">dipendenza «use»</text>
+<path d="M258.0,484 L284.0,484" stroke="#B4532A" stroke-width="1.2" stroke-dasharray="5,4" fill="none" marker-end="url(#open-accent)"/>
+<text x="292.0" y="488" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">salvataggio della modalità scelta (SS6 → SS3)</text>
+<rect x="573.5" y="477" width="26" height="14" rx="3" fill="#F4F5F6" stroke="#8D9CA4"/>
+<text x="607.5" y="488" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="10" font-weight="400" fill="#1F3A45" text-anchor="start">altri sottosistemi</text>
+</svg>

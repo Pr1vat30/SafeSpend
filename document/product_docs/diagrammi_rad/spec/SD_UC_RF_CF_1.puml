@@ -1,0 +1,86 @@
+@startuml
+!include style.iuml
+autonumber
+actor Utente
+boundary ":DashboardUI" as UI
+control ":CashFlowService" as CFE
+control ":ForecastEngine" as FE
+control ":ProfileService" as FPC
+entity ":FinancialProfile" as FP
+control ":AlertService" as AC
+Utente -> UI : open()
+activate UI
+UI -> CFE : calculateCashFlow()
+activate CFE
+CFE -> FPC : getProjectionSettings()
+activate FPC
+FPC -> FP : legge buffer, orizzonte, stima mensile
+FPC --> CFE : Safety Buffer, orizzonte, stima mensile
+deactivate FPC
+alt dati necessari non leggibili [3.a]
+  CFE -> CFE : prepara esito di errore
+else dati disponibili
+  CFE -> FE : calculateForecast(horizonDays)
+  activate FE
+  FE --> CFE : ExpenseEstimate (eventuale stima mancante)
+  deactivate FE
+  opt entrate scadute con incasso non confermato [4.b]
+    CFE -> CFE : esclude le entrate scadute dalla proiezione
+  end
+  loop per ogni giorno dell'orizzonte
+    CFE -> CFE : estimateDailyBalance(giorno)
+  end
+  CFE -> CFE : calcola Saldo Minimo, Data Critica,\nSTS e STS giornaliero
+  CFE -> CFE : classifyRisk(projection)
+end
+CFE --> UI : esito (Projection oppure errore)
+deactivate CFE
+alt calcolo non riuscito [3.a]
+  UI --> Utente : showError("Impossibile calcolare la proiezione, riprova")
+else proiezione disponibile
+  UI -> AC : activeAlerts()
+  activate AC
+  AC --> UI : alert attivi
+  deactivate AC
+  UI -> UI : renderDashboard(projection, nextExpenses(5), alerts)
+  UI --> Utente : STS, rischio, grafico, prossime uscite, alert
+  opt stima mancante [2.a]
+    UI --> Utente : showWarning("Proiezione senza spese variabili:\ninserisci una stima nel profilo")
+  end
+  opt ultima riconciliazione oltre 7 giorni [4.a]
+    UI --> Utente : invito a riconciliare accanto al saldo
+  end
+  opt entrata scaduta con incasso non confermato [4.b]
+    UI --> Utente : "Conferma l'incasso o sposta la data"
+  end
+end
+deactivate UI
+opt cambio di orizzonte [5-6]
+  Utente -> UI : selectHorizon(60)
+  activate UI
+  UI -> FPC : setHorizon(60)
+  activate FPC
+  FPC -> FP : salva orizzonte di 60 giorni
+  FPC --> UI : conferma
+  deactivate FPC
+  UI -> CFE : calculateCashFlow()
+  activate CFE
+  CFE --> UI : esito del ricalcolo
+  deactivate CFE
+  alt proiezione disponibile
+    UI -> AC : activeAlerts()
+    AC --> UI : alert aggiornati
+    UI --> Utente : renderDashboard(...) sul nuovo orizzonte
+  else calcolo non riuscito [3.a]
+    UI --> Utente : showError("Impossibile calcolare la proiezione, riprova")
+  end
+  deactivate UI
+end
+opt selezione di un giorno [7-8]
+  Utente -> UI : showDayDetail(giorno)
+  activate UI
+  UI -> UI : projection.dayDetail(giorno)
+  UI --> Utente : entrate e uscite previste,\nsaldo previsto a fine giornata
+  deactivate UI
+end
+@enduml
