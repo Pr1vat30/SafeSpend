@@ -57,7 +57,8 @@ export function AlertsPanel() {
   }
 
   return (
-    <section className={lists.section} aria-label="Alert">
+    // styles.screen carries the colour tokens, so the panel also works inside the dashboard.
+    <section className={`${styles.screen} ${lists.section}`} aria-label="Alert">
       {error && (
         <p className={styles.errorBox} role="alert">
           {error}
@@ -79,7 +80,7 @@ export function AlertsPanel() {
                   <Link href="/simulation" className={`${styles.btn} ${styles.btnSmall}`}>
                     Simula una spesa
                   </Link>
-                  <Link href="/alternatives" className={`${styles.btn} ${styles.btnSecondary} ${styles.btnSmall}`}>
+                  <Link href="/simulation" className={`${styles.btn} ${styles.btnSecondary} ${styles.btnSmall}`}>
                     Confronta alternative
                   </Link>
                 </div>
