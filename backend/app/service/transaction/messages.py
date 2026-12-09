@@ -45,7 +45,13 @@ OCR_UNREADABLE = (
 
 def reconciliation_description(calculated: Decimal, real: Decimal) -> str:
     """Default description for an automatic balance reconciliation adjustment (max 140 chars)."""
-    return f"Rettifica saldo (da {calculated:.2f} € a {real:.2f} €)"[:140]
+    return f"Rettifica saldo (da {_euro(calculated)} a {_euro(real)})"[:140]
+
+
+def _euro(amount: Decimal) -> str:
+    """RNF_IN_4: Italian format with thousands dot and decimal comma, e.g. -1.234,56 €."""
+    text = f"{amount:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    return f"{text} €"
 
 
 def transaction_before_reconciliation(base_message: str, reconciliation_date: date) -> str:
