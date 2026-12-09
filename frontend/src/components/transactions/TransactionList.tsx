@@ -43,7 +43,10 @@ export function TransactionList({ items, onEdit, onDelete }: TransactionListProp
               <tr key={item.id_transaction}>
                 <td>{formatDate(item.transaction_date)}</td>
                 <td>{item.category_name ?? "Rettifica saldo"}</td>
-                <td>{item.description ?? ""}</td>
+                <td>
+                  {item.description ?? ""}
+                  {item.origin === "ocr" && <span className={styles.badge}>OCR</span>}
+                </td>
                 <td className={`${styles.amount} ${positive ? styles.income : styles.expense}`}>
                   {sign}
                   {formatEuro(item.amount)}
