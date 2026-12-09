@@ -1,18 +1,19 @@
-"""Unit tests of token creation and revocation (RNF_SE_1, RF_AUT_3). No database needed."""
+"""Unit tests of token creation and logout revocation (RNF_SE_1, RF_AUT_3). No database needed."""
 
-import time
+from datetime import UTC, datetime, timedelta
 
 from app.service.profile import security
 
 
-def test_token_roundtrip_and_unique_ids():
-    first, expires_in = security.create_access_token(42)
-    second, _ = security.create_access_token(42)
+def test_token_roundtrip_keeps_user_and_issue_instant():
+    before = datetime.now(UTC).timestamp()
+    token, expires_in = security.create_access_token(42)
 
-    claims = security.decode_access_token(first)
+    claims = security.decode_access_token(token)
     assert claims is not None and claims.id_user == 42
     assert expires_in == 3600
-    assert claims.jti != security.decode_access_token(second).jti
+    assert before <= claims.issued_at <= datetime.now(UTC).timestamp()
+    assert 3599 < claims.expires_at - claims.issued_at <= 3600  # exp is in whole seconds
 
 
 def test_tampered_or_garbage_token_is_rejected():
@@ -21,21 +22,19 @@ def test_tampered_or_garbage_token_is_rejected():
     assert security.decode_access_token("non-un-token") is None
 
 
-def test_revoked_token_is_rejected_and_others_are_not():
-    revoked, _ = security.create_access_token(7)
-    other, _ = security.create_access_token(7)
-    claims = security.decode_access_token(revoked)
+def test_token_issued_before_logout_is_revoked_and_later_ones_are_not():
+    old = security.decode_access_token(security.create_access_token(7)[0])
+    logout_at = datetime.now(UTC) + timedelta(microseconds=1)
+    new = security.decode_access_token(security.create_access_token(7)[0])
 
-    security.revoked_tokens.revoke(claims.jti, claims.expires_at)
+    assert security.is_revoked(old, logout_at)
+    assert not security.is_revoked(new, datetime.fromtimestamp(old.issued_at, UTC))
+    assert not security.is_revoked(old, None)  # never logged out
 
-    assert security.decode_access_token(revoked) is None
-    assert security.decode_access_token(other) is not None
 
+def test_issue_instant_keeps_fractions_of_a_second():
+    """A login in the same second as the logout must not be rejected."""
+    claims = security.decode_access_token(security.create_access_token(3)[0])
+    same_second = datetime.fromtimestamp(int(claims.issued_at), UTC)
 
-def test_revocation_list_forgets_expired_tokens():
-    revocations = security.RevokedTokens()
-    revocations.revoke("scaduto", time.time() - 1)
-    revocations.revoke("valido", time.time() + 60)  # adding purges the expired entries
-
-    assert not revocations.is_revoked("scaduto")
-    assert revocations.is_revoked("valido")
+    assert not security.is_revoked(claims, same_second)

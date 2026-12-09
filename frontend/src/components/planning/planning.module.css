@@ -1,0 +1,302 @@
+/*
+ * Look of the planning pages (recurring rules, planned items, alerts), from DESIGN.md
+ * ("Precision in Darkness") and the mock-ups UI_RC_0 / UI_RC_1 / UI_RC_4 of the RAD.
+ * Tokens are scoped to .screen so no global file has to change.
+ * Rules: borders instead of shadows, violet only for interaction, green for success,
+ * red for errors and Critico, amber (functional) for Attenzione.
+ */
+
+.screen {
+  --bg: #09090b;
+  --surface-lowest: #0c0c0f;
+  --surface: #111114;
+  --surface-high: #18181b;
+  --surface-highest: #27272a;
+  --border: #27272a;
+  --text: #fafafa;
+  --text-2: #a1a1aa;
+  --primary: #a78bfa;
+  --success: #34d399;
+  --error: #ef4444;
+  --warn: #fbbf24;
+  --radius: 8px;
+
+  color-scheme: dark;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Geist", "Geist Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.screen h1,
+.screen h2,
+.screen h3 {
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.screen *:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mono {
+  font-family: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+/* ---- top bar and tabs ---------------------------------------------------------------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.brand {
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tab {
+  padding: 6px 12px;
+  border-radius: var(--radius);
+  color: var(--text-2);
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+
+.tab:hover {
+  background: var(--surface-high);
+  color: var(--text);
+}
+
+.tabActive {
+  color: var(--primary);
+  background: var(--surface-high);
+  border-color: var(--border);
+}
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px;
+  display: grid;
+  gap: 24px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--text-2);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* ---- buttons ------------------------------------------------------------------------- */
+
+.btn {
+  font: inherit;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  background: var(--primary);
+  color: #09090b;
+}
+
+.btn:hover:not(:disabled) {
+  background: #b9a3fc;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btnSecondary {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.btnSecondary:hover:not(:disabled) {
+  background: var(--surface-high);
+}
+
+.btnGhost {
+  background: transparent;
+  color: var(--text-2);
+  padding: 6px 10px;
+}
+
+.btnGhost:hover:not(:disabled) {
+  background: var(--surface-high);
+  color: var(--text);
+}
+
+.btnDanger {
+  background: transparent;
+  color: var(--error);
+  border-color: var(--error);
+}
+
+.btnDanger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.btnSmall {
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+/* ---- cards and stats ----------------------------------------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.statLabel {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.statValue {
+  margin-top: 6px;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.statHint {
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.positive {
+  color: var(--success);
+}
+
+.negative {
+  color: var(--text);
+}
+
+/* ---- badges -------------------------------------------------------------------------- */
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-high);
+  color: var(--text-2);
+}
+
+.badgeOk {
+  color: var(--success);
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.badgeWarn {
+  color: var(--warn);
+  border-color: rgba(251, 191, 36, 0.4);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.badgeCritical {
+  color: var(--error);
+  border-color: rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.badgePrimary {
+  color: var(--primary);
+  border-color: rgba(167, 139, 250, 0.4);
+  background: rgba(167, 139, 250, 0.08);
+}
+
+/* ---- messages ------------------------------------------------------------------------ */
+
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(52, 211, 153, 0.08);
+  color: var(--success);
+}
+
+.errorBox {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--error);
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 20px 16px;
+  }
+  .topbar {
+    padding: 12px 16px;
+  }
+}

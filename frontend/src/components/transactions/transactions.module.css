@@ -1,7 +1,43 @@
 .page {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 16px 64px;
+  --bg: #09090b;
+  --surface: #0c0c0f;
+  --surface-2: #18181b;
+  --surface-3: #27272a;
+  --border: #27272a;
+  --text: #fafafa;
+  --text-muted: #a1a1aa;
+  --primary: #a78bfa;
+  --success: #34d399;
+  --danger: #ef4444;
+
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+  font-family: "Geist", system-ui, sans-serif;
+  padding: 24px max(16px, calc((100% - 960px) / 2)) 64px;
+}
+
+.page h1,
+.page h2 {
+  color: var(--text);
+  letter-spacing: -0.02em;
+  margin-top: 0;
+}
+
+.page a {
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.page a:hover {
+  text-decoration: underline;
+}
+
+.page a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .header {
@@ -19,11 +55,11 @@
 }
 
 .panel {
-  border: 1px solid #d0d5dd;
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 16px;
   margin: 16px 0;
-  background: #fff;
+  background: var(--surface);
 }
 
 .fields {
@@ -35,16 +71,71 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
   font-size: 14px;
+  color: var(--text-muted);
 }
 
 .field input,
-.field select {
-  padding: 8px;
-  border: 1px solid #98a2b3;
-  border-radius: 6px;
+.field select,
+.inline input {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
+}
+
+.field input:hover:not(:disabled),
+.field select:hover:not(:disabled),
+.inline input:hover:not(:disabled) {
+  background: var(--surface-2);
+  border-color: var(--surface-3);
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.inline input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"],
+.inline input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
+.field input:disabled,
+.field select:disabled,
+.inline input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.field input::placeholder,
+.inline input::placeholder {
+  color: var(--text-muted);
+}
+
+.field input[type="file"] {
+  padding: 6px 8px;
+}
+
+.field input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.field input[type="file"]::file-selector-button:hover {
+  background: var(--surface-3);
 }
 
 .actions {
@@ -56,27 +147,65 @@
 
 .button {
   padding: 8px 14px;
-  border: 1px solid #1d4ed8;
-  border-radius: 6px;
-  background: #1d4ed8;
-  color: #fff;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--bg);
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
+.button:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .secondary {
-  background: #fff;
-  color: #1d4ed8;
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.secondary:hover:not(:disabled) {
+  filter: none;
+  background: var(--surface-2);
+  border-color: var(--surface-3);
+}
+
+.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.ghost:hover:not(:disabled) {
+  filter: none;
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 .danger {
-  border-color: #b42318;
-  background: #b42318;
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.danger:hover:not(:disabled) {
+  filter: none;
+  background: var(--surface-2);
 }
 
 .totals {
@@ -89,19 +218,26 @@
 .total {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   font-size: 14px;
+  color: var(--text-muted);
 }
 
 .total strong {
   font-size: 20px;
+  color: var(--text);
+}
+
+.total strong.income {
+  color: var(--success);
 }
 
 .income {
-  color: #067647;
+  color: var(--success);
 }
 
 .expense {
-  color: #b42318;
+  color: var(--text);
 }
 
 .tableWrap {
@@ -114,11 +250,20 @@
   font-size: 14px;
 }
 
+.table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 .table th,
 .table td {
-  padding: 8px;
-  border-bottom: 1px solid #eaecf0;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
   text-align: left;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
 }
 
 .amount {
@@ -127,18 +272,23 @@
 }
 
 .error {
-  color: #b42318;
+  color: var(--danger);
   margin: 8px 0;
 }
 
+.field .error {
+  margin: 0;
+  font-size: 12px;
+}
+
 .muted {
-  color: #667085;
+  color: var(--text-muted);
 }
 
 .overlay {
   position: fixed;
   inset: 0;
-  background: rgba(16, 24, 40, 0.5);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -147,7 +297,9 @@
 }
 
 .dialog {
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
   border-radius: 8px;
   padding: 20px;
   max-width: 420px;
@@ -172,7 +324,48 @@
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 8px 0;
-  border-bottom: 1px solid #eaecf0;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
   flex-wrap: wrap;
+}
+
+.notice {
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  padding: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.notice p {
+  margin: 4px 0;
+}
+
+.fieldCheck {
+  color: var(--text);
+}
+
+.fieldCheck input {
+  border-color: var(--primary);
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.hint {
+  color: var(--primary);
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 6px;
+  border: 1px solid var(--primary);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
 }

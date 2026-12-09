@@ -1,10 +1,81 @@
+/*
+ * Global theme of SafeSpend, from DESIGN.md ("Obsidian — Precision in Darkness").
+ * The token names are the ones already used by the module styles (planning, transactions), so a
+ * module can use them directly instead of redefining them.
+ *
+ * Rules: near-black surfaces, borders instead of shadows, violet only for interaction, green for
+ * success, red for errors (and the "Critico" risk level), amber only for the "Attenzione" level.
+ */
+
+:root {
+  --bg: #09090b;
+  --surface-lowest: #0c0c0f;
+  --surface: #111114;
+  --surface-high: #18181b;
+  --surface-highest: #27272a;
+  --border: #27272a;
+  --text: #fafafa;
+  --text-2: #a1a1aa;
+  --primary: #a78bfa;
+  --primary-ink: #09090b; /* text on a solid violet button */
+  --success: #34d399;
+  --error: #ef4444;
+  --warn: #fbbf24;
+  --radius: 8px;
+
+  --font-sans: var(--font-geist-sans), "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  font-family: system-ui, sans-serif;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--primary);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+.mono {
+  font-family: var(--font-mono);
 }
