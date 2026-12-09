@@ -21,15 +21,15 @@ interface ScreenProps {
   children: ReactNode;
 }
 
-/** Page frame of the planning module: top bar with the three sections, header and content. */
+/**
+ * Page frame of the planning module, shown inside the AppShell: tabs of the three sections,
+ * header and content. Brand and main menu come from the AppShell, so they are not repeated here.
+ */
 export function Screen({ eyebrow, title, subtitle, actions, children }: ScreenProps) {
   const pathname = usePathname();
   return (
     <div className={styles.screen}>
       <header className={styles.topbar}>
-        <Link href="/" className={styles.brand}>
-          SafeSpend
-        </Link>
         <nav className={styles.tabs} aria-label="Pianificazione">
           {TABS.map((tab) => (
             <Link
