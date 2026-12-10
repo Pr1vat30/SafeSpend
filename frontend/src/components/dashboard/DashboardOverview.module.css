@@ -4,7 +4,7 @@
   color: var(--text);
   color-scheme: dark;
   font-family: var(--font-sans);
-  padding: 24px clamp(16px, 3vw, 36px) 40px;
+  padding: 24px 0 40px;
   font-variant-numeric: tabular-nums;
 }
 .content { max-width: 1360px; margin-inline: auto; display: grid; gap: 20px; }

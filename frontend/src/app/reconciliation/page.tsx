@@ -69,7 +69,7 @@ export default function ReconciliationPage() {
   }
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <h1>Riconciliazione saldo</h1>
       <nav className={styles.nav}>
         <Link href="/transactions">← Transazioni</Link>
@@ -94,6 +94,6 @@ export default function ReconciliationPage() {
       ) : (
         !error && <p className={styles.muted}>Caricamento…</p>
       )}
-    </main>
+    </div>
   );
 }
