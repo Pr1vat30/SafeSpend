@@ -236,6 +236,10 @@ for all: `SafeSpend2026`):
 | Gilberto | `gilberto.demo@safespend.test` | SC_RF_PRE_2, SC_RF_PRE_3: balance 1500 EUR, rent before payday; compare the alternatives for a 900 EUR laptop |
 | Luca | `luca.demo@safespend.test` | SC_RF_CF_5: irregular income; a tax payment in 75 days appears with the 90-day horizon |
 
+For the users it creates, the seed also saves yesterday's daily STS and runs the alert checks
+once, so Chiara's risk alert is already in the dashboard and Marco's 45 EUR expense triggers the
+STS drop alert on a brand-new database, without waiting for the Scheduler's run at 00:05.
+
 The script is idempotent (a user whose email already exists is skipped; a demo user created
 without B0 by an older version gets it) and never deletes data.
 Run `init_db` first, so the schema and the default categories exist.
