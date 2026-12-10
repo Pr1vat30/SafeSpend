@@ -4,7 +4,7 @@ Run via (after init_db):
     uv run python -m app.core.seed
 
 - Chiara (SC_RF_CG_3, SC_RF_CF_6): a salary, an insurance and a shoe purchase close in time, so
-  the dashboard shows a risk alert (RF_CG_3 a/b) as soon as the Scheduler runs.
+  the dashboard shows a risk alert (RF_CG_3 a/b) right after the seed.
 - Marco (SC_RF_CF_4): a student with a small budget. Registering a 45 EUR expense makes the daily
   STS drop by more than 30% and triggers the STS drop alert (RF_CG_3 c).
 - Gilberto (SC_RF_PRE_2, SC_RF_PRE_3, SC_RF_CF_1): fixed salary, rent before payday; simulating
@@ -14,6 +14,12 @@ Run via (after init_db):
 
 Every user starts from a reconciled balance (B0, RF_AUT_5), so dashboard and simulations work
 right after the seed.
+
+Alerts are ready right after the seed too (`_prepare_alerts`): for every user just created the
+seed saves yesterday's daily STS, the reference of condition (c), and runs the alert checks once.
+Without it a new database shows no alert until the Scheduler's next run at 00:05, and the STS drop
+of Marco's scenario cannot be detected on the first day, because there is no previous value yet.
+Real users are never touched: only the demo users created by this run.
 
 Dates are relative to today, so the scenarios stay meaningful whenever the seed is run.
 The script is idempotent: a user whose email already exists is skipped, so running it twice (or on
@@ -32,7 +38,12 @@ from decimal import Decimal
 import asyncpg
 from sqlalchemy.engine import make_url
 
+from app.config.database import AsyncSessionLocal, engine
 from app.config.settings import settings
+from app.core.clock import today_rome
+from app.dao.alert.daily_sts_dao import DailyStsDAO
+from app.service.alert.alert_job import refresh_user_alerts
+from app.service.alert.cashflow_projector import make_projector
 from app.service.profile.security import hash_password
 
 DEMO_PASSWORD = "SafeSpend2026"
@@ -183,8 +194,8 @@ async def _category_ids(conn: asyncpg.Connection) -> dict[tuple[str, str], int]:
 
 async def _seed_user(
     conn: asyncpg.Connection, user: DemoUser, cats: dict[tuple[str, str], int], today: date
-) -> bool:
-    """Insert one demo user with its data. Returns False if the email already exists."""
+) -> int | None:
+    """Insert one demo user with its data. Returns its id, or None if the email already exists."""
     now = datetime.now(UTC)
     async with conn.transaction():
         user_id = await conn.fetchval(
@@ -202,7 +213,7 @@ async def _seed_user(
             now,
         )
         if user_id is None:
-            return False
+            return None
 
         await conn.execute(
             """
@@ -264,7 +275,7 @@ async def _seed_user(
                 today + timedelta(days=p.in_days),
                 p.description,
             )
-    return True
+    return user_id
 
 
 def _initial_balance_date(user: DemoUser, today: date) -> date:
@@ -306,6 +317,31 @@ async def _add_missing_initial_balance(
     return True
 
 
+async def _prepare_alerts(user_ids: list[int], today: date) -> None:
+    """Make the alerts of the demo users just created work from the first minute (RF_CG_3).
+
+    1. Save yesterday's daily STS, equal to today's: condition (c) compares today's daily STS with
+       the previous day's, so a demo expense (Marco's 45 EUR) can show the STS drop alert at once.
+       Being equal to today's, it raises no drop alert by itself.
+    2. Run the alert checks once, as the Scheduler would do at night: Chiara's risk alert is
+       already in the dashboard at the first login.
+    """
+    for user_id in user_ids:
+        async with AsyncSessionLocal() as session:
+            projector = make_projector(session)
+            if projector is None:
+                print("Cash Flow Engine not available: alerts left to the Scheduler.")
+                return
+            projection = await projector(user_id, today)
+            if projection is None:
+                continue  # initial configuration not complete: no alert to show
+            await DailyStsDAO(session).save(
+                user_id, today - timedelta(days=1), projection.daily_safe_to_spend
+            )
+            await session.commit()
+        await refresh_user_alerts(user_id)
+
+
 async def seed() -> None:
     url = make_url(settings.DATABASE_URL)
     conn = await asyncpg.connect(
@@ -322,8 +358,11 @@ async def seed() -> None:
             print("Default categories not found: run `uv run python -m app.core.init_db` first.")
             sys.exit(1)
         today = date.today()
+        created: list[int] = []
         for user in DEMO_USERS:
-            if await _seed_user(conn, user, cats, today):
+            user_id = await _seed_user(conn, user, cats, today)
+            if user_id is not None:
+                created.append(user_id)
                 status = "created"
             elif await _add_missing_initial_balance(conn, user, today):
                 status = "already present, initial balance added"
@@ -333,6 +372,13 @@ async def seed() -> None:
         print(f"Demo password: {DEMO_PASSWORD}")
     finally:
         await conn.close()
+    if created:
+        try:
+            await _prepare_alerts(created, today_rome())
+        except Exception as exc:  # the demo data are in: never block the start of the backend
+            print(f"Alerts not prepared ({exc}): the Scheduler will check them at its next run.")
+        finally:
+            await engine.dispose()
 
 
 def main() -> None:
