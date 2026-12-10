@@ -5,7 +5,6 @@ import type { ReactNode } from "react";
 import styles from "./frame.module.css";
 
 interface ScreenProps {
-  eyebrow: string;
   title: string;
   subtitle: string;
   actions?: ReactNode;
@@ -13,13 +12,12 @@ interface ScreenProps {
 }
 
 /** Content of the calendar and assistant pages, inside the AppShell menu: header and content. */
-export function Screen({ eyebrow, title, subtitle, actions, children }: ScreenProps) {
+export function Screen({ title, subtitle, actions, children }: ScreenProps) {
   return (
     <div className={styles.screen}>
       <div className={styles.page}>
         <div className={styles.header}>
           <div>
-            <p className={`${styles.eyebrow} ${styles.mono}`}>{eyebrow}</p>
             <h1 className={styles.title}>{title}</h1>
             <p className={styles.subtitle}>{subtitle}</p>
           </div>

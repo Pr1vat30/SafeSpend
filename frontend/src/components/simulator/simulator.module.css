@@ -495,9 +495,9 @@
 
 /* What-if Simulator outcome (UC_RF_PRE_2, step 7) */
 .page {
+ padding-block: 24px 40px;
  display: flex;
  flex-direction: column;
- max-width: 1120px;
 }
 
 .whatIf {

@@ -208,7 +208,7 @@ export default function TransactionsPage() {
   const balance = data ? Number(data.totals.income) - Number(data.totals.expense) : 0;
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.header}>
         <h1>Transazioni</h1>
         <div className={styles.inline}>
@@ -329,6 +329,6 @@ export default function TransactionsPage() {
           onCancel={() => setToDelete(null)}
         />
       )}
-    </main>
+    </div>
   );
 }

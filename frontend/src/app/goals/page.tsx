@@ -161,9 +161,6 @@ export default function GoalsPage() {
     <div className={frame.screen}>
       <div className={frame.page}>
         <header className={styles.header}>
-          <p className={styles.kicker}>
-            Pianificazione finanziaria · Target &amp; accantonamenti
-          </p>
           <h1>Gestione Obiettivi di Risparmio</h1>
           <p className={styles.lead}>
             Definisci traguardi di accumulo con accantonamento periodico

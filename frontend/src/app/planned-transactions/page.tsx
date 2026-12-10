@@ -113,7 +113,6 @@ export default function PlannedTransactionsPage() {
 
   return (
     <Screen
-      eyebrow="Pianificazione finanziaria"
       title="Movimenti pianificati"
       subtitle="Entrate e uscite future non ricorrenti: entrano nella proiezione e nel Safe-to-Spend."
       actions={
