@@ -91,10 +91,10 @@ class AlertDAO:
     async def find_planned_expenses(
         self, user_id: int, start: date, end: date
     ) -> list[PlannedExpenseRow]:
-        """Planned expenses still to be registered, due in [start, end]."""
+        """Planned expenses still to be registered, due in [start, end], with their name."""
         result = await self.db.execute(
             text(
-                "SELECT COALESCE(description, name) AS name, amount, planned_date "
+                "SELECT name, amount, planned_date "
                 "FROM planned_transaction "
                 "WHERE id_user = :uid AND type = 'expense' AND status = 'planned' "
                 "AND planned_date BETWEEN :start AND :end"
