@@ -1,10 +1,10 @@
 /* Initial setup and financial profile (UI_RC_6), DESIGN.md: bordered cards, violet only for actions. */
 
 .page {
+  padding-block: 24px 40px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 760px;
 }
 
 .header {

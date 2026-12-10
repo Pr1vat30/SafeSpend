@@ -15,7 +15,7 @@
   color: var(--text);
   color-scheme: dark;
   font-family: "Geist", system-ui, sans-serif;
-  padding: 24px max(16px, calc((100% - 960px) / 2)) 64px;
+  padding-block: 24px 64px;
 }
 
 .page h1,

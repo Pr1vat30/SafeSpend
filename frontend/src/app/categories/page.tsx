@@ -32,7 +32,7 @@ export default function CategoriesPage() {
   }, [version]);
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <h1>Categorie</h1>
       <nav className={styles.nav}>
         <Link href="/transactions">← Transazioni</Link>
@@ -43,6 +43,6 @@ export default function CategoriesPage() {
       {categories && (
         <CategoryManager categories={categories} onChanged={() => setVersion((v) => v + 1)} />
       )}
-    </main>
+    </div>
   );
 }

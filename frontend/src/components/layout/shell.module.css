@@ -8,6 +8,7 @@
 
 .main {
   min-width: 0;
+  padding-inline: max(clamp(16px, 3vw, 36px), calc((100% - 1360px) / 2));
 }
 
 .loading {

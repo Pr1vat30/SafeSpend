@@ -145,7 +145,6 @@ export default function RecurringRulesPage() {
 
   return (
     <Screen
-      eyebrow="Pianificazione finanziaria"
       title="Voci ricorrenti"
       subtitle="Abbonamenti, affitto, stipendio: lo Scheduler li registra ogni volta alla data prevista."
       actions={
